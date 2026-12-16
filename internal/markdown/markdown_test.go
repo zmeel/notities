@@ -79,3 +79,22 @@ func TestToggleTask(t *testing.T) {
 		t.Fatalf("got %v for a missing task", err)
 	}
 }
+
+func TestTitleAndBody(t *testing.T) {
+	long := strings.Repeat("woord ", 20)
+	cases := []struct{ title, content, wantTitle, wantBody string }{
+		{"Eigen titel", "# Kop\ntekst", "Eigen titel", "# Kop\ntekst"},
+		{"", "# Dakgoot\nIn mei", "Dakgoot", "In mei"},
+		{"", "\nBandenspanning #fiets\n4 bar", "Bandenspanning", "4 bar"},
+		{"", "- [ ] melk\n- [ ] brood", "melk", "- [ ] melk\n- [ ] brood"},
+		{"", "> citaat", "citaat", "> citaat"},
+		{"", long, "woord woord woord woord woord woord woord woord woord woord woord woord woord w…", long},
+		{"", "", "", ""},
+	}
+	for _, c := range cases {
+		title, body := TitleAndBody(c.title, c.content)
+		if title != c.wantTitle || body != c.wantBody {
+			t.Errorf("TitleAndBody(%q, %q) = %q, %q", c.title, c.content, title, body)
+		}
+	}
+}

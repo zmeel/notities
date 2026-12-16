@@ -21,6 +21,8 @@ type page struct {
 	Unsorted     int    // number of unsorted notes, shown in the sidebar
 	CurrentTopic int64  // highlighted in the sidebar; offered as search scope
 	Query        string // shown in the search field
+	SearchTopic  int64  // search only within this topic (search page only)
+	Path         string // URL path, to highlight the current menu item
 	Flash        string // one-time message after an action
 	Data         any
 }
@@ -65,7 +67,7 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 	if err != nil {
 		return nil, err
 	}
-	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: popFlash(w, r)}, nil
+	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: popFlash(w, r), Path: r.URL.Path}, nil
 }
 
 // execute renders into a buffer first, so a template error never leaves

@@ -1,9 +1,14 @@
 {{define "content"}}
-<h1>Notities</h1>
-{{with .Data}}<p class="error" role="alert">{{.}}</p>{{end}}
-<form method="post" action="/login" class="form">
-  <label for="password">Wachtwoord</label>
-  <input id="password" type="password" name="password" autocomplete="current-password" required autofocus>
-  <p class="actions"><button type="submit">Inloggen</button></p>
-</form>
+<div class="login-card">
+  <p class="logo">
+    <span class="logo-mark" aria-hidden="true">N</span>
+    <span><b>Notities</b><small>Persoonlijke wiki</small></span>
+  </p>
+  {{with .Data}}<p class="error" role="alert">{{.}}</p>{{end}}
+  <form method="post" action="/login" class="form">
+    <label for="password">Wachtwoord</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required autofocus>
+    <p class="actions"><button type="submit" class="button primary">Inloggen</button></p>
+  </form>
+</div>
 {{end}}

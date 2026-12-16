@@ -2,38 +2,42 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>{{if .Title}}{{.Title}} · {{end}}Notities</title>
+  <link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/app.css">
+  <script>document.documentElement.classList.add("js")</script>
   <script type="module" src="/static/js/app.js"></script>
 </head>
 <body>
 {{if .LoggedIn}}
-  <header class="site-header">
-    <a class="site-name" href="/">Notities</a>
-    <form class="search-form" action="/search" method="get" role="search">
-      <label class="visually-hidden" for="search-input">Zoeken</label>
-      <input id="search-input" type="search" name="q" value="{{.Query}}"
-             placeholder="Zoeken ( / )" autocomplete="off">
-      {{with .CurrentTopic}}
-        <label class="search-scope">
-          <input type="checkbox" name="topic" value="{{.}}"> alleen in {{$.Tree.PathName .}}
-        </label>
-      {{end}}
-      <button type="submit">Zoek</button>
-    </form>
-    <a class="jump-to-topics" href="#topics">Onderwerpen</a>
-  </header>
-  <div class="layout">
-    <main id="main">
-      {{with .Flash}}<p class="flash" role="status">{{.}}</p>{{end}}
-      {{template "content" .}}
-    </main>
-    <nav id="topics" class="sidebar" aria-label="Onderwerpen">
+  <a class="skip-link" href="#main">Naar de inhoud</a>
+  <div class="shell">
+    <div class="page">
+      <header class="topbar">
+        <a class="menu-button" href="#sidebar" data-menu aria-label="Menu" aria-controls="sidebar" aria-expanded="false">
+          {{template "icon-menu"}}
+        </a>
+        <form class="search" action="/search" method="get" role="search" data-search-form>
+          {{template "icon-search"}}
+          <label class="visually-hidden" for="search-input">Zoeken</label>
+          <input id="search-input" type="search" name="q" value="{{.Query}}"
+                 placeholder="Doorzoek je notities" autocomplete="off">
+          {{with .SearchTopic}}<input type="hidden" name="topic" value="{{.}}">{{end}}
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+      </header>
+      <main id="main" class="view">
+        {{with .Flash}}<p class="flash" role="status">{{.}}</p>{{end}}
+        {{template "content" .}}
+      </main>
+    </div>
+    <nav id="sidebar" class="sidebar" aria-label="Navigatie">
       {{template "sidebar" .}}
     </nav>
   </div>
+  <div class="scrim" data-scrim hidden></div>
 {{else}}
   <main class="login">
     {{template "content" .}}

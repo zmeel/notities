@@ -1,47 +1,71 @@
 {{define "content"}}
-<h1>Notities</h1>
+<div class="tabs"><span class="tab" aria-current="page">Hoofdpagina</span></div>
 
 {{if and (not .Tree.Roots) (not .Data.Recent)}}
-  <section class="intro">
-    <p>Er zijn nog geen notities.</p>
-    <p>
-      <a class="button" href="/import">Importeren uit Memos</a>
-      <a class="button secondary" href="/notes/new">Nieuwe notitie</a>
+  <section class="hero">
+    <h1>Welkom bij je notities</h1>
+    <p class="lead">Er zijn nog geen notities. Begin met je notities uit Memos, of schrijf de eerste zelf.</p>
+    <p class="actions">
+      <a class="button primary" href="/import">Importeren uit Memos</a>
+      <a class="button" href="/notes/new">Nieuwe notitie</a>
     </p>
   </section>
 {{else}}
-  <p class="actions">
-    <a class="button" href="/notes/new">Nieuwe notitie</a>
-    <a class="button secondary" href="/topics/new">Nieuw onderwerp</a>
-  </p>
-
-  {{if .Unsorted}}
-    <p class="notice">
-      <a href="/unsorted">{{.Unsorted}} {{if eq .Unsorted 1}}notitie heeft{{else}}notities hebben{{end}} nog geen onderwerp.</a>
+  <section class="hero">
+    <h1>Welkom bij je notities</h1>
+    <p class="stats">
+      <span><b>{{.Data.Notes}}</b> notities</span>
+      <span><b>{{.Tree.Len}}</b> onderwerpen</span>
+      {{with .Unsorted}}<a href="/unsorted"><b>{{.}}</b> ongesorteerd</a>{{end}}
+      {{if not .Data.LastChange.IsZero}}<span>bijgewerkt {{ago .Data.LastChange}}</span>{{end}}
     </p>
-  {{end}}
+  </section>
 
-  <section>
-    <h2>Onderwerpen</h2>
-    {{if .Tree.Roots}}
-      <ul class="topic-list">
-        {{range .Tree.Roots}}
-          <li>
-            <a href="/topics/{{.ID}}">{{.Name}}</a> <span class="count">{{.TotalCount}}</span>
-            {{with .Children}}
-              <span class="subtopics">{{range $i, $c := .}}{{if $i}} · {{end}}<a href="/topics/{{$c.ID}}">{{$c.Name}}</a>{{end}}</span>
+  <div class="columns">
+    <div class="column">
+      <section class="card">
+        <header class="card-header">{{template "icon-grid"}}<h2>Onderwerpen</h2></header>
+        <div class="card-body">
+          {{range .Tree.Roots}}
+            <div class="portal">
+              <h3><a href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}} <span class="count">{{.TotalCount}}</span></a></h3>
+              {{with .Children}}{{template "topic-pills" .}}{{end}}
+            </div>
+          {{else}}
+            <p class="empty">Nog geen onderwerpen.</p>
+          {{end}}
+          <p class="card-more"><a href="/topics/new">Nieuw onderwerp →</a></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="column">
+      {{if .Unsorted}}
+        <section class="card accent-blue">
+          <header class="card-header">{{template "icon-inbox"}}<h2>Nog te sorteren</h2></header>
+          <div class="card-body">
+            <p>{{.Unsorted}} {{if eq .Unsorted 1}}notitie heeft{{else}}notities hebben{{end}} nog geen onderwerp.</p>
+            <p class="card-more"><a href="/unsorted">Sorteren →</a></p>
+          </div>
+        </section>
+      {{end}}
+      <section class="card accent-blue">
+        <header class="card-header">{{template "icon-clock"}}<h2>Recent gewijzigd</h2></header>
+        <div class="card-body">
+          <ul class="recent-list">
+            {{range .Data.Recent}}
+              <li>
+                <time datetime="{{.UpdatedAt.Format "2006-01-02T15:04"}}">{{ago .UpdatedAt}}</time>
+                <a href="/notes/{{.ID}}">{{title .}}</a>
+                <span class="recent-topic">{{with mainTopic $.Tree .TopicID}}{{.Name}}{{else}}Ongesorteerd{{end}}</span>
+              </li>
+            {{else}}
+              <li class="empty">Nog niets gewijzigd.</li>
             {{end}}
-          </li>
-        {{end}}
-      </ul>
-    {{else}}
-      <p class="muted">Nog geen onderwerpen.</p>
-    {{end}}
-  </section>
-
-  <section>
-    <h2>Recent gewijzigd</h2>
-    {{template "note-list" (noteList .Data.Recent .Tree "" true)}}
-  </section>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
 {{end}}
 {{end}}

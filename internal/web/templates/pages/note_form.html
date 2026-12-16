@@ -1,23 +1,35 @@
 {{define "content"}}
 {{$n := .Data}}
-<h1>{{.Title}}</h1>
-<form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="form note-form">
-  <label for="note-title">Titel <span class="muted">(optioneel: anders wordt de eerste regel de titel)</span></label>
-  <input id="note-title" type="text" name="title" value="{{$n.Title}}">
+<nav class="tabs" aria-label="Notitie">
+  <span class="tab">Notitie</span>
+  <span class="tabs-spacer"></span>
+  {{if $n.ID}}<a class="tab" href="/notes/{{$n.ID}}">Lezen</a>{{end}}
+  <span class="tab" aria-current="page">{{if $n.ID}}Bewerken{{else}}Nieuw{{end}}</span>
+</nav>
 
-  <label for="note-content">Tekst <span class="muted">(Markdown, #tags werken ook)</span></label>
-  <textarea id="note-content" name="content" rows="18" {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
+<form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="editor">
+  <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
+  <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"
+         placeholder="Titel (optioneel)">
 
-  <label for="note-topic">Onderwerp</label>
-  <select id="note-topic" name="topic">
-    {{range topicOptions .Tree $n.TopicID 0 "Ongesorteerd"}}
-      <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
-    {{end}}
-  </select>
+  <div class="editor-row">
+    <label for="note-topic">Onderwerp</label>
+    <select id="note-topic" name="topic">
+      {{range topicOptions .Tree $n.TopicID 0 "Ongesorteerd"}}
+        <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+      {{end}}
+    </select>
+    <span class="editor-actions">
+      <a href="{{if $n.ID}}/notes/{{$n.ID}}{{else if $n.TopicID}}/topics/{{$n.TopicID}}{{else}}/{{end}}">Annuleren</a>
+      <button type="submit" class="button primary">Opslaan</button>
+    </span>
+  </div>
 
-  <p class="actions">
-    <button type="submit">Opslaan</button>
-    <a href="{{if $n.ID}}/notes/{{$n.ID}}{{else if $n.TopicID}}/topics/{{$n.TopicID}}{{else}}/{{end}}">Annuleren</a>
+  <label for="note-content" class="visually-hidden">Tekst</label>
+  <textarea id="note-content" name="content" rows="18" data-autogrow {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
+  <p class="hint">
+    Markdown: <code>## kop</code> · <code>- [ ] vinkje</code> · <code>**vet**</code> · <code>#tag</code>
+    · zonder titel wordt de eerste regel de titel
   </p>
 </form>
 {{end}}

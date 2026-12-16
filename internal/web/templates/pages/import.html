@@ -1,5 +1,6 @@
 {{define "content"}}
-<h1>Importeren uit Memos</h1>
+<div class="tabs"><span class="tab" aria-current="page">Importeren</span></div>
+<h1 class="page-title">Importeren uit Memos</h1>
 {{with .Data}}<p class="error" role="alert">{{.}}</p>{{end}}
 
 <p class="lead">
@@ -16,10 +17,10 @@
   <li>Kies het bestand hieronder.</li>
 </ol>
 
-<form method="post" action="/import/preview" enctype="multipart/form-data" class="form">
+<form method="post" action="/import/preview" enctype="multipart/form-data" class="form card-form">
   <label for="memos-file">Memos-database</label>
   <input id="memos-file" type="file" name="file" accept=".db,.sqlite,.sqlite3" required>
-  <p class="actions"><button type="submit">Voorbeeld bekijken</button></p>
+  <p class="actions"><button type="submit" class="button primary">Voorbeeld bekijken</button></p>
 </form>
 
 <p class="muted">

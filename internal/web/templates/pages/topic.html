@@ -1,26 +1,31 @@
 {{define "content"}}
 {{with .Data.Topic}}
+  <nav class="tabs" aria-label="Onderwerp">
+    <span class="tab">Onderwerp</span>
+    <span class="tabs-spacer"></span>
+    <a class="tab" href="/topics/{{.ID}}" aria-current="page">Lezen</a>
+    <a class="tab" href="/topics/{{.ID}}/edit">Bewerken</a>
+    <a class="tab" href="/notes/new?topic={{.ID}}">Nieuwe notitie</a>
+    <a class="tab" href="/topics/new?parent={{.ID}}">Subonderwerp</a>
+  </nav>
+  <h1 class="page-title">{{.Name}}</h1>
   {{template "breadcrumb" (crumbs $.Tree .ID false)}}
-  <h1>{{.Name}}</h1>
   {{with .Description}}<div class="markdown description">{{markdown .}}</div>{{end}}
-  <p class="actions">
-    <a class="button" href="/notes/new?topic={{.ID}}">Nieuwe notitie</a>
-    <a class="button secondary" href="/topics/new?parent={{.ID}}">Nieuw subonderwerp</a>
-    <a class="button secondary" href="/topics/{{.ID}}/edit">Wijzigen</a>
-  </p>
 {{end}}
 
 {{with $.Tree.Node .Data.Topic.ID}}{{with .Children}}
-  <section>
+  <section class="section">
     <h2>Subonderwerpen</h2>
-    <ul class="topic-list">
-      {{range .}}<li><a href="/topics/{{.ID}}">{{.Name}}</a> <span class="count">{{.TotalCount}}</span></li>{{end}}
-    </ul>
+    {{template "topic-pills" .}}
   </section>
 {{end}}{{end}}
 
-<section>
+<section class="section">
   <h2>Notities</h2>
-  {{template "note-list" (noteList .Data.Notes .Tree (printf "/topics/%d" .Data.Topic.ID) false)}}
+  {{if or .Data.Notes (not ($.Tree.Node .Data.Topic.ID).Children)}}
+    {{template "note-list" (noteList .Data.Notes .Tree (printf "/topics/%d" .Data.Topic.ID) false)}}
+  {{else}}
+    <p class="empty">Geen notities direct onder {{.Data.Topic.Name}}; ze staan in de subonderwerpen.</p>
+  {{end}}
 </section>
 {{end}}

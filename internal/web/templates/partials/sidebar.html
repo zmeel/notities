@@ -1,29 +1,62 @@
 {{define "sidebar"}}
-<p class="sidebar-unsorted">
-  <a href="/unsorted">Ongesorteerd</a> <span class="count">{{.Unsorted}}</span>
-</p>
+<a class="logo" href="/">
+  <span class="logo-mark" aria-hidden="true">N</span>
+  <span><b>Notities</b><small>Persoonlijke wiki</small></span>
+</a>
+
+<ul class="menu">
+  <li><a href="/"{{if eq .Path "/"}} aria-current="page"{{end}}>{{template "icon-home"}}Hoofdpagina</a></li>
+  <li>
+    <a href="/unsorted"{{if eq .Path "/unsorted"}} aria-current="page"{{end}}>
+      {{template "icon-inbox"}}Ongesorteerd{{with .Unsorted}} <span class="count">{{.}}</span>{{end}}
+    </a>
+  </li>
+  <li><a href="/notes/new"{{if eq .Path "/notes/new"}} aria-current="page"{{end}}>{{template "icon-plus"}}Nieuwe notitie</a></li>
+</ul>
+
 <h2 class="sidebar-heading">Onderwerpen</h2>
 {{if .Tree.Roots}}
-  {{template "topic-tree" (treeData .Tree.Roots .CurrentTopic)}}
+  {{template "topic-tree" (treeData .Tree .Tree.Roots .CurrentTopic)}}
 {{else}}
-  <p class="muted">Nog geen onderwerpen.</p>
+  <p class="sidebar-empty">Nog geen onderwerpen.</p>
 {{end}}
-<p><a href="/topics/new">+ Nieuw onderwerp</a></p>
-<hr>
-<p><a href="/import">Importeren uit Memos</a></p>
-<form method="post" action="/logout">
-  <button type="submit" class="link-button">Uitloggen</button>
-</form>
+<a class="add-topic" href="/topics/new">{{template "icon-plus"}}Nieuw onderwerp</a>
+
+<div class="sidebar-foot">
+  <a href="/import"{{if eq .Path "/import"}} aria-current="page"{{end}}>Importeren uit Memos</a>
+  <form method="post" action="/logout">
+    <button type="submit" class="link-button">Uitloggen</button>
+  </form>
+</div>
 {{end}}
 
+{{/* The topic tree. A topic with subtopics is a <details>, so it folds
+     open and shut without JavaScript; it is open around the current page. */}}
 {{define "topic-tree"}}
 <ul class="tree">
   {{range .Nodes}}
     <li>
-      <a href="/topics/{{.ID}}"{{if eq .ID $.Current}} aria-current="page"{{end}}>{{.Name}}</a>
-      <span class="count">{{.TotalCount}}</span>
-      {{with .Children}}{{template "topic-tree" (treeData . $.Current)}}{{end}}
+      {{if .Children}}
+        <details{{if $.Open .ID}} open{{end}}>
+          <summary>{{template "tree-link" (treeLink $.Tree . $.Current)}}</summary>
+          {{template "topic-tree" (treeData $.Tree .Children $.Current)}}
+        </details>
+      {{else}}
+        <span class="tree-leaf">{{template "tree-link" (treeLink $.Tree . $.Current)}}</span>
+      {{end}}
     </li>
   {{end}}
 </ul>
 {{end}}
+
+{{define "tree-link"}}
+{{with .Node}}
+  <a href="/topics/{{.ID}}"{{if eq .ID $.Current}} aria-current="page"{{end}}>
+    {{if not .Parent}}{{template "topic-mark" (mark $.Tree .ID)}}{{end}}
+    <span class="tree-name">{{.Name}}</span>
+    <span class="count">{{.TotalCount}}</span>
+  </a>
+{{end}}
+{{end}}
+
+{{define "topic-mark"}}{{with .Letter}}<span class="topic-mark hue-{{$.Hue}}" aria-hidden="true">{{.}}</span>{{end}}{{end}}

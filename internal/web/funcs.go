@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
@@ -22,7 +23,11 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"date":         shortDate,
 		"datetime":     longDate,
 		"crumbs":       crumbs,
+		"mark":         newTopicMark,
+		"mainTopic":    mainTopic,
+		"ago":          ago,
 		"treeData":     newTreeData,
+		"treeLink":     newTreeLink,
 		"noteList":     newNoteList,
 		"topicOptions": topicOptions,
 	}
@@ -49,12 +54,24 @@ func (s *Server) renderMarkdown(source string) template.HTML {
 	return html
 }
 
-// highlightSnippet escapes a search snippet and turns the match markers
-// from the store into <mark> elements.
+// highlightSnippet removes Markdown syntax from a search snippet, escapes
+// it and turns the match markers from the store into <mark> elements.
 func highlightSnippet(snippet string) template.HTML {
-	escaped := template.HTMLEscapeString(snippet)
+	escaped := template.HTMLEscapeString(plainSnippet(snippet))
 	marked := strings.NewReplacer(store.SnippetStart, "<mark>", store.SnippetEnd, "</mark>").Replace(escaped)
 	return template.HTML(marked) //nolint:gosec // the text was escaped above
+}
+
+// plainSnippet turns the lines of a snippet into one line of plain text,
+// like the summaries in note lists.
+func plainSnippet(snippet string) string {
+	var parts []string
+	for _, line := range strings.Split(snippet, "\n") {
+		if text := markdown.PlainText(line); text != "" {
+			parts = append(parts, text)
+		}
+	}
+	return strings.Join(parts, " · ")
 }
 
 var shortMonths = [...]string{"jan", "feb", "mrt", "apr", "mei", "jun",
@@ -81,31 +98,116 @@ type crumb struct {
 	URL   string
 }
 
+// trail is the breadcrumb above a page: the mark of the main topic and the
+// steps leading to the page.
+type trail struct {
+	Mark  topicMark
+	Steps []crumb
+}
+
 // crumbs returns the trail to a topic. With includeSelf false the topic
 // itself is left out, because the page heading already shows it.
-func crumbs(tree *store.Tree, topicID int64, includeSelf bool) []crumb {
+func crumbs(tree *store.Tree, topicID int64, includeSelf bool) trail {
 	if topicID == 0 {
-		return []crumb{{"Ongesorteerd", "/unsorted"}}
+		return trail{Steps: []crumb{{"Ongesorteerd", "/unsorted"}}}
 	}
 	path := tree.Path(topicID)
 	if !includeSelf && len(path) > 0 {
 		path = path[:len(path)-1]
 	}
-	trail := make([]crumb, 0, len(path))
+	steps := make([]crumb, 0, len(path))
 	for _, node := range path {
-		trail = append(trail, crumb{node.Name, "/topics/" + strconv.FormatInt(node.ID, 10)})
+		steps = append(steps, crumb{node.Name, topicURL(node.ID)})
 	}
-	return trail
+	return trail{Mark: newTopicMark(tree, topicID), Steps: steps}
+}
+
+// hueCount is the number of colours for main topics, as defined in app.css.
+const hueCount = 6
+
+// topicMark is the coloured square with the first letter of a main topic.
+// Everything below "Huis" shares the colour of "Huis".
+type topicMark struct {
+	Letter string // "" when the note or topic has no main topic
+	Hue    int
+}
+
+func newTopicMark(tree *store.Tree, topicID int64) topicMark {
+	root := mainTopic(tree, topicID)
+	if root == nil {
+		return topicMark{}
+	}
+	letter, _ := utf8.DecodeRuneInString(root.Name)
+	return topicMark{Letter: strings.ToUpper(string(letter)), Hue: rootIndex(tree, root.ID) % hueCount}
+}
+
+// mainTopic returns the top-level topic above a topic, or nil for unsorted.
+func mainTopic(tree *store.Tree, topicID int64) *store.TopicNode {
+	path := tree.Path(topicID)
+	if len(path) == 0 {
+		return nil
+	}
+	return path[0]
+}
+
+func rootIndex(tree *store.Tree, id int64) int {
+	for i, root := range tree.Roots {
+		if root.ID == id {
+			return i
+		}
+	}
+	return 0
+}
+
+// ago describes how long ago something happened, like "3 uur geleden".
+func ago(t time.Time) string {
+	return agoAt(t, time.Now())
+}
+
+func agoAt(t, now time.Time) string {
+	elapsed := now.Sub(t)
+	days := int(elapsed.Hours() / 24)
+	switch {
+	case elapsed < time.Minute:
+		return "zojuist"
+	case elapsed < time.Hour:
+		return fmt.Sprintf("%d min geleden", int(elapsed.Minutes()))
+	case elapsed < 24*time.Hour:
+		return fmt.Sprintf("%d uur geleden", int(elapsed.Hours()))
+	case days == 1:
+		return "gisteren"
+	case days < 7:
+		return fmt.Sprintf("%d dagen geleden", days)
+	}
+	return shortDate(t)
 }
 
 // treeData feeds the recursive "topic-tree" template.
 type treeData struct {
+	Tree    *store.Tree
 	Nodes   []*store.TopicNode
 	Current int64
 }
 
-func newTreeData(nodes []*store.TopicNode, current int64) treeData {
-	return treeData{Nodes: nodes, Current: current}
+func newTreeData(tree *store.Tree, nodes []*store.TopicNode, current int64) treeData {
+	return treeData{Tree: tree, Nodes: nodes, Current: current}
+}
+
+// Open reports whether a topic is unfolded in the sidebar: it is when the
+// current page lies inside it.
+func (d treeData) Open(id int64) bool {
+	return d.Current != 0 && d.Tree.IsInside(d.Current, id)
+}
+
+// treeLink feeds the "tree-link" template: one topic in the sidebar.
+type treeLink struct {
+	Tree    *store.Tree
+	Node    *store.TopicNode
+	Current int64
+}
+
+func newTreeLink(tree *store.Tree, node *store.TopicNode, current int64) treeLink {
+	return treeLink{Tree: tree, Node: node, Current: current}
 }
 
 // noteList feeds the "note-list" template.

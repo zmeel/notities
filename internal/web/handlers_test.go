@@ -16,9 +16,9 @@ func TestEmptyHomeOffersImport(t *testing.T) {
 func TestCreateTopicAndSubtopic(t *testing.T) {
 	app := loggedIn(t)
 	status, body := app.post("/topics", url.Values{"name": {"Huis"}})
-	expectPage(t, status, body, http.StatusOK, "<h1>Huis</h1>", "Nieuw subonderwerp")
+	expectPage(t, status, body, http.StatusOK, `<h1 class="page-title">Huis</h1>`, "Subonderwerp")
 	status, body = app.post("/topics", url.Values{"name": {"Tuin"}, "parent": {"1"}})
-	expectPage(t, status, body, http.StatusOK, "<h1>Tuin</h1>", `href="/topics/1">Huis</a>`)
+	expectPage(t, status, body, http.StatusOK, `<h1 class="page-title">Tuin</h1>`, `href="/topics/1">Huis</a>`)
 }
 
 func TestDuplicateTopicNameShowsError(t *testing.T) {
@@ -33,7 +33,7 @@ func TestDeleteTopicGoesToParent(t *testing.T) {
 	huis := app.topic(0, "Huis")
 	tuin := app.topic(huis, "Tuin")
 	status, body := app.post(fmt.Sprintf("/topics/%d/delete", tuin), nil)
-	expectPage(t, status, body, http.StatusOK, "<h1>Huis</h1>", "is verwijderd")
+	expectPage(t, status, body, http.StatusOK, `<h1 class="page-title">Huis</h1>`, "is verwijderd")
 }
 
 func TestUnknownPagesAreNotFound(t *testing.T) {
@@ -51,7 +51,7 @@ func TestCreateAndEditNote(t *testing.T) {
 	huis := app.topic(0, "Huis")
 	form := url.Values{"topic": {fmt.Sprint(huis)}, "content": {"# Dakgoot\nSchoonmaken in **mei** #klus"}}
 	status, body := app.post("/notes", form)
-	expectPage(t, status, body, http.StatusOK, "<h1>Dakgoot</h1>", "<strong>mei</strong>", "#klus")
+	expectPage(t, status, body, http.StatusOK, `<h1 class="page-title">Dakgoot</h1>`, "<strong>mei</strong>", "#klus")
 	form.Set("content", "# Dakgoot\nSchoonmaken in juni")
 	status, body = app.post("/notes/1", form)
 	expectPage(t, status, body, http.StatusOK, "Schoonmaken in juni")

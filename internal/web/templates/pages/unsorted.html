@@ -1,12 +1,13 @@
 {{define "content"}}
-<h1>Ongesorteerd</h1>
+<div class="tabs"><span class="tab" aria-current="page">Ongesorteerd</span></div>
+<h1 class="page-title">Ongesorteerd</h1>
 <p class="lead">
   Notities zonder onderwerp. Kies een tag om alleen die notities te zien,
-  selecteer ze en verplaats ze naar een onderwerp.
+  vink ze aan en verplaats ze naar een onderwerp.
 </p>
 
 {{if .Data.Tags}}
-  <nav class="tag-filter" aria-label="Filter op tag">
+  <nav class="filter-pills" aria-label="Filter op tag">
     <a href="/unsorted"{{if not .Data.Tag}} aria-current="page"{{end}}>Alle <span class="count">{{.Unsorted}}</span></a>
     {{range .Data.Tags}}
       <a href="/unsorted?tag={{.Tag}}"{{if eq .Tag $.Data.Tag}} aria-current="page"{{end}}>#{{.Tag}} <span class="count">{{.Count}}</span></a>
@@ -14,6 +15,6 @@
   </nav>
 {{end}}
 
-{{if .Data.Tag}}<h2>Met tag #{{.Data.Tag}}</h2>{{end}}
+{{if .Data.Tag}}<h2 class="list-heading">Met tag #{{.Data.Tag}}</h2>{{end}}
 {{template "note-list" (noteList .Data.Notes .Tree .Data.Back false)}}
 {{end}}

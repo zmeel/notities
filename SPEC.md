@@ -275,7 +275,6 @@ inhoud, dus de importer gebruikt die direct.
 ### Fase 3: verder uitbouwen
 
 - Bijlagen en afbeeldingen, inclusief import uit Memos.
-- Uitgewerkte vormgeving (richting: het moderne wiki-prototype).
 - Geschiedenis van wijzigingen per notitie.
 
 ## 5. Pagina's en routes
@@ -330,17 +329,28 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
   labels bij alle invoervelden.
 - **Telefoon**: bruikbaar vanaf 360 px breed.
 
-## 8. Vormgeving (fase 1)
+## 8. Vormgeving
 
-Bewust sober, zodat de structuur eerst goed staat. Later volgt een eigen ontwerp.
+Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 
-- Systeemlettertype, één tekstkleur, één accentkleur voor links en knoppen.
-- Op brede schermen: links de onderwerpenboom, rechts de inhoud (max. 760 px breed).
-  Op de telefoon klapt de boom in achter een menuknop.
-- Lijsten van notities: titel, onderwerp-pad, datum en een regel voorproefje.
+- **Lettertypes**: Inter voor tekst, Source Serif 4 voor titels en koppen. Ze worden
+  door de app zelf geleverd (`static/fonts/`), niet door Google: dat is privé en werkt
+  ook zonder internet.
+- **Kleuren**: rustig grijs met blauwe links. Elk hoofdonderwerp krijgt een eigen kleur
+  en een tegel met de eerste letter; alles eronder deelt die kleur.
+- **Indeling**: links een lichte zijbalk met het menu en de onderwerpenboom (in- en
+  uitklapbaar, open rond de huidige pagina). Bovenin een vaste zoekbalk (`/` of
+  Ctrl+K). Op de telefoon schuift de zijbalk in achter een menuknop.
+- **Pagina's** hebben tabbladen zoals een wiki (Lezen, Bewerken, …), een grote
+  serif-titel en daaronder het pad (`Notities / Huis / Tuin`).
+- **Notities**: leesbreedte van ca. 70 tekens. Bij twee of meer koppen verschijnt
+  rechts een inhoudsopgave die meeloopt met het lezen (op smallere schermen boven de
+  tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
+- **Hoofdpagina**: welkomstkop met cijfers, en kaarten voor onderwerpen,
+  nog te sorteren notities en recent gewijzigd.
 - Licht en donker thema volgen de instelling van het apparaat.
-- Alle maten en kleuren als CSS-variabelen, zodat een nieuw ontwerp vooral een nieuw
-  CSS-bestand is.
+- Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
+  ontwerp vooral een nieuw CSS-bestand is.
 
 ## 9. Beslissingen
 
@@ -355,6 +365,9 @@ Bewust sober, zodat de structuur eerst goed staat. Later volgt een eigen ontwerp
 | 2026-12-16 | Memos-reacties worden onderdeel van de oorspronkelijke notitie | Een reactie zonder context is als losse notitie niet bruikbaar. |
 | 2026-12-16 | Titel = eerste regel tekst als er geen titel is ingevuld | Eenvoudig en voorspelbaar; werkt ook voor Memos-notities zonder kop. |
 | 2026-12-16 | Vastzetten en archiveren als losse acties op de notitiepagina | Memos kent beide; zo gaat er bij de import niets verloren. |
+| 2026-12-16 | Vormgeving van het moderne wiki-prototype | Gekozen door de gebruiker. Naar voren gehaald uit fase 3. |
+| 2026-12-16 | Lettertypes zelf leveren in plaats van via Google Fonts | Geen verzoeken naar Google, en het werkt zonder internet. |
+| 2026-12-16 | Een korte eerste regel die als titel dient, staat niet nog eens in de tekst | Anders staat de titel van Memos-notities er twee keer. Lijsten en lange regels blijven staan. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

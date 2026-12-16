@@ -95,7 +95,7 @@ internal/memos/        import uit een Memos-database
 internal/markdown/     Markdown naar HTML, titel afleiden uit inhoud
 internal/web/          HTTP-server, handlers, sessies
 internal/web/templates/      layout, pagina's en partials
-internal/web/static/   css/, js/
+internal/web/static/   css/, js/, fonts/ (Inter en Source Serif 4, OFL-licentie)
 Dockerfile
 compose.yaml
 ```

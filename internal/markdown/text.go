@@ -22,6 +22,23 @@ func DisplayTitle(title, content string) string {
 	return shorten(PlainText(first), titleLength)
 }
 
+// TitleAndBody splits a note into the title shown above it and the text
+// rendered below it. Without a title field, a short first line of plain
+// text or a heading becomes the title and is left out of the body, so it
+// is not shown twice. A list item, quote or long line stays in the body:
+// removing it would lose text or change the order of task checkboxes.
+func TitleAndBody(title, content string) (string, string) {
+	if title = strings.TrimSpace(title); title != "" {
+		return title, content
+	}
+	first, rest := splitFirstLine(content)
+	plain := PlainText(first)
+	if listOrQuote.MatchString(first) || utf8.RuneCountInString(plain) > titleLength {
+		return shorten(plain, titleLength), content
+	}
+	return plain, rest
+}
+
 // Summary returns a short piece of plain text to show below a title in a
 // list. When the title was derived from the first line, that line is skipped.
 func Summary(title, content string) string {
@@ -55,6 +72,7 @@ var (
 	mdLink      = regexp.MustCompile(`!?\[([^\]]*)\]\([^)]*\)`)
 	emphasis    = regexp.MustCompile("\\*\\*|__|~~|`")
 	spaces      = regexp.MustCompile(`\s+`)
+	listOrQuote = regexp.MustCompile(`^\s*(?:>|[-*+]\s|\d+[.)]\s)`)
 )
 
 // PlainText strips Markdown syntax and tags from one line of text.

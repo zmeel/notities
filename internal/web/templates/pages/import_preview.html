@@ -1,6 +1,7 @@
 {{define "content"}}
 {{$p := .Data.Preview}}
-<h1>Voorbeeld van de import</h1>
+<div class="tabs"><span class="tab" aria-current="page">Importeren</span></div>
+<h1 class="page-title">Voorbeeld van de import</h1>
 
 {{if gt (len $p.Creators) 1}}
   <form method="post" action="/import/preview" class="form inline-form">
@@ -11,7 +12,7 @@
         <option value="{{.ID}}"{{if eq .ID $p.CreatorID}} selected{{end}}>{{.Username}} ({{.Memos}} memo's)</option>
       {{end}}
     </select>
-    <button type="submit" class="secondary">Toon</button>
+    <button type="submit" class="button">Toon</button>
   </form>
 {{end}}
 
@@ -66,7 +67,7 @@
   {{end}}
 
   <p class="actions">
-    <button type="submit">Importeren</button>
+    <button type="submit" class="button primary">Importeren</button>
     <a href="/import">Ander bestand kiezen</a>
   </p>
 </form>

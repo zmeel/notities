@@ -25,10 +25,9 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 }
 
 type noteData struct {
-	Note      store.Note
-	Title     string
-	ShowTitle bool // false when the content itself starts with the title
-	HTML      template.HTML
+	Note  store.Note
+	Title string
+	HTML  template.HTML // the text below the title
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -36,12 +35,11 @@ func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	data := noteData{
-		Note:      note,
-		Title:     noteTitle(note),
-		ShowTitle: note.Title != "",
-		HTML:      s.renderMarkdown(note.Content),
+	title, body := markdown.TitleAndBody(note.Title, note.Content)
+	if title == "" {
+		title = noteTitle(note)
 	}
+	data := noteData{Note: note, Title: title, HTML: s.renderMarkdown(body)}
 	s.renderInTopic(w, r, "note", data.Title, note.TopicID, data)
 }
 

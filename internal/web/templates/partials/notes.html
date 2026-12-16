@@ -17,8 +17,8 @@
           {{if .Pinned}}<span class="badge">vastgezet</span>{{end}}
           {{with summary .}}<p class="note-summary">{{.}}</p>{{end}}
           <p class="note-meta">
-            {{if $.ShowPath}}{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}} · {{end}}
-            {{date .UpdatedAt}}
+            {{if $.ShowPath}}{{template "topic-mark" (mark $.Tree .TopicID)}}{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}} · {{end}}
+            {{ago .UpdatedAt}}
             {{range .Tags}}<span class="tag">#{{.}}</span> {{end}}
           </p>
         </div>
@@ -27,33 +27,42 @@
   </ul>
   {{if .Back}}</form>{{end}}
 {{else}}
-  <p class="muted">Geen notities.</p>
+  <p class="empty">Geen notities.</p>
 {{end}}
 {{end}}
 
 {{define "move-bar"}}
 <fieldset class="move-bar">
-  <legend>Geselecteerde notities verplaatsen</legend>
+  <legend class="visually-hidden">Geselecteerde notities verplaatsen</legend>
   <label class="select-all" hidden>
-    <input type="checkbox" data-select-all> Alles selecteren
-    (<span data-selected-count>0</span> gekozen)
+    <input type="checkbox" data-select-all> Alles
+    <span class="selected-count">(<span data-selected-count>0</span>)</span>
   </label>
-  <label for="move-target">Naar</label>
+  <label for="move-target" class="move-label">Verplaats naar</label>
   <select id="move-target" name="target" data-move-target>
     <option value="" selected>Kies een onderwerp…</option>
     {{range topicOptions .Tree -1 0 "Ongesorteerd"}}
       <option value="{{.Value}}">{{.Label}}</option>
     {{end}}
   </select>
-  <label for="move-new">of nieuw onderwerp</label>
-  <input id="move-new" type="text" name="new_topic" placeholder="bijv. Huis/Tuin">
-  <button type="submit">Verplaatsen</button>
+  <label for="move-new" class="visually-hidden">of een nieuw onderwerp</label>
+  <input id="move-new" type="text" name="new_topic" placeholder="of nieuw: Huis/Tuin">
+  <button type="submit" class="button">Verplaatsen</button>
 </fieldset>
 {{end}}
 
+{{/* The line above a page title: where this page lives. */}}
 {{define "breadcrumb"}}
 <nav class="breadcrumb" aria-label="Kruimelpad">
-  <a href="/">Alle onderwerpen</a>
-  {{range .}} › <a href="{{.URL}}">{{.Label}}</a>{{end}}
+  {{template "topic-mark" .Mark}}
+  <a href="/">Notities</a>
+  {{range .Steps}}<span class="separator" aria-hidden="true">/</span><a href="{{.URL}}">{{.Label}}</a>{{end}}
 </nav>
+{{end}}
+
+{{/* Pills that link to topics, such as the subtopics of a topic. */}}
+{{define "topic-pills"}}
+<ul class="pills">
+  {{range .}}<li><a class="pill" href="/topics/{{.ID}}">{{.Name}} <span class="count">{{.TotalCount}}</span></a></li>{{end}}
+</ul>
 {{end}}

@@ -1,11 +1,12 @@
 {{define "content"}}
-<h1>Import klaar</h1>
+<div class="tabs"><span class="tab" aria-current="page">Importeren</span></div>
+<h1 class="page-title">Import klaar</h1>
 <ul class="summary-list">
   <li><strong>{{.Data.Result.Imported}}</strong> {{if eq .Data.Result.Imported 1}}notitie{{else}}notities{{end}} geïmporteerd</li>
   {{with .Data.Result.Existing}}<li><strong>{{.}}</strong> waren al eerder geïmporteerd en zijn overgeslagen</li>{{end}}
 </ul>
 <p class="actions">
-  <a class="button" href="/">Naar het overzicht</a>
-  {{if .Unsorted}}<a class="button secondary" href="/unsorted">Ongesorteerd bekijken ({{.Unsorted}})</a>{{end}}
+  <a class="button primary" href="/">Naar het overzicht</a>
+  {{if .Unsorted}}<a class="button" href="/unsorted">Ongesorteerd bekijken ({{.Unsorted}})</a>{{end}}
 </p>
 {{end}}

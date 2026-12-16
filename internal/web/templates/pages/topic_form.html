@@ -1,26 +1,33 @@
 {{define "content"}}
 {{$t := .Data.Topic}}
-<h1>{{.Title}}</h1>
+<nav class="tabs" aria-label="Onderwerp">
+  <span class="tab">Onderwerp</span>
+  <span class="tabs-spacer"></span>
+  {{if $t.ID}}<a class="tab" href="/topics/{{$t.ID}}">Lezen</a>{{end}}
+  <span class="tab" aria-current="page">{{if $t.ID}}Bewerken{{else}}Nieuw{{end}}</span>
+</nav>
 {{with .Data.Error}}<p class="error" role="alert">{{.}}</p>{{end}}
 
-<form method="post" action="{{if $t.ID}}/topics/{{$t.ID}}{{else}}/topics{{end}}" class="form">
-  <label for="topic-name">Naam</label>
-  <input id="topic-name" type="text" name="name" value="{{$t.Name}}" required autofocus>
+<form method="post" action="{{if $t.ID}}/topics/{{$t.ID}}{{else}}/topics{{end}}" class="editor">
+  <label for="topic-name" class="visually-hidden">Naam</label>
+  <input id="topic-name" class="title-input" type="text" name="name" value="{{$t.Name}}"
+         placeholder="Naam van het onderwerp" required autofocus>
 
-  <label for="topic-parent">Valt onder</label>
-  <select id="topic-parent" name="parent">
-    {{range topicOptions .Tree $t.ParentID $t.ID "Niets: dit is een hoofdonderwerp"}}
-      <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
-    {{end}}
-  </select>
+  <div class="editor-row">
+    <label for="topic-parent">Valt onder</label>
+    <select id="topic-parent" name="parent">
+      {{range topicOptions .Tree $t.ParentID $t.ID "Niets: dit is een hoofdonderwerp"}}
+        <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+      {{end}}
+    </select>
+    <span class="editor-actions">
+      <a href="{{if $t.ID}}/topics/{{$t.ID}}{{else}}/{{end}}">Annuleren</a>
+      <button type="submit" class="button primary">Opslaan</button>
+    </span>
+  </div>
 
   <label for="topic-description">Beschrijving <span class="muted">(optioneel, Markdown)</span></label>
-  <textarea id="topic-description" name="description" rows="4">{{$t.Description}}</textarea>
-
-  <p class="actions">
-    <button type="submit">Opslaan</button>
-    <a href="{{if $t.ID}}/topics/{{$t.ID}}{{else}}/{{end}}">Annuleren</a>
-  </p>
+  <textarea id="topic-description" name="description" rows="5" data-autogrow>{{$t.Description}}</textarea>
 </form>
 
 {{if $t.ID}}
@@ -34,7 +41,7 @@
         {{else}}Notities gaan naar Ongesorteerd, subonderwerpen worden hoofdonderwerpen.{{end}}
         Er gaat geen notitie verloren.
       </p>
-      <button type="submit" class="danger">Ja, verwijder dit onderwerp</button>
+      <button type="submit" class="button danger">Ja, verwijder dit onderwerp</button>
     </form>
   </details>
 {{end}}

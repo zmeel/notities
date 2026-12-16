@@ -1,9 +1,11 @@
 package web
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/zmeel/notities/internal/store"
 )
@@ -11,17 +13,28 @@ import (
 const recentLimit = 15
 
 type homeData struct {
-	Recent []store.Note
+	Recent     []store.Note
+	Notes      int // notes that are not archived
+	LastChange time.Time
 }
 
 // home shows the topics, the number of unsorted notes and recent changes.
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	recent, err := s.store.RecentNotes(r.Context(), recentLimit)
-	if err != nil {
+	p, baseErr := s.basePage(w, r)
+	if err = errors.Join(err, baseErr); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, "home", "", homeData{Recent: recent})
+	data := homeData{Recent: recent, Notes: p.Unsorted}
+	for _, root := range p.Tree.Roots {
+		data.Notes += root.TotalCount
+	}
+	if len(recent) > 0 {
+		data.LastChange = recent[0].UpdatedAt
+	}
+	p.Data = data
+	s.execute(w, r, "home", "layout.html", p, http.StatusOK)
 }
 
 type unsortedData struct {
@@ -89,7 +102,7 @@ func (s *Server) renderSearchPage(w http.ResponseWriter, r *http.Request, data s
 		s.fail(w, r, err)
 		return
 	}
-	p.Title, p.Query, p.CurrentTopic, p.Data = "Zoeken", data.Query, data.TopicID, data
+	p.Title, p.Query, p.SearchTopic, p.Data = "Zoeken", data.Query, data.TopicID, data
 	s.execute(w, r, "search", "layout.html", p, http.StatusOK)
 }
 
@@ -101,7 +114,6 @@ func (s *Server) renderResults(w http.ResponseWriter, r *http.Request, data sear
 		s.fail(w, r, err)
 		return
 	}
-	data.Back = strings.Replace(data.Back, "partial=1", "partial=0", 1)
 	p := &page{LoggedIn: true, Tree: tree, Data: data}
 	s.execute(w, r, "search", "results", p, http.StatusOK)
 }
