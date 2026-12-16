@@ -16,6 +16,7 @@
     <p class="stats">
       <span><b>{{.Data.Notes}}</b> notities</span>
       <span><b>{{.Tree.Len}}</b> onderwerpen</span>
+      {{with .Data.TaskCount}}<a href="/tasks"><b>{{.}}</b> open taken</a>{{end}}
       {{with .Unsorted}}<a href="/unsorted"><b>{{.}}</b> ongesorteerd</a>{{end}}
       {{if not .Data.LastChange.IsZero}}<span>bijgewerkt {{ago .Data.LastChange}}</span>{{end}}
     </p>
@@ -34,12 +35,33 @@
           {{else}}
             <p class="empty">Nog geen onderwerpen.</p>
           {{end}}
-          <p class="card-more"><a href="/topics/new">Nieuw onderwerp →</a></p>
+          <p class="card-more">
+            <a href="/topics/order">Volgorde aanpassen</a>
+            <a href="/topics/new">Nieuw onderwerp →</a>
+          </p>
         </div>
       </section>
     </div>
 
     <div class="column">
+      <section class="card accent-blue">
+        <header class="card-header">{{template "icon-check"}}<h2>Openstaande taken</h2></header>
+        <div class="card-body">
+          {{if .Data.Tasks}}
+            <ul class="task-list">
+              {{range .Data.Tasks}}
+                <li data-task-url="/notes/{{.Note.ID}}/task">
+                  <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
+                  <a class="task-source" href="/notes/{{.Note.ID}}">{{title .Note}}</a>
+                </li>
+              {{end}}
+            </ul>
+            <p class="card-more">{{if gt .Data.TaskCount (len .Data.Tasks)}}en nog {{minus .Data.TaskCount (len .Data.Tasks)}} · {{end}}<a href="/tasks">Alle taken →</a></p>
+          {{else}}
+            <p class="empty">Alles is afgevinkt.</p>
+          {{end}}
+        </div>
+      </section>
       {{if .Unsorted}}
         <section class="card accent-blue">
           <header class="card-header">{{template "icon-inbox"}}<h2>Nog te sorteren</h2></header>

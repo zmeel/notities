@@ -1,0 +1,36 @@
+{{define "content"}}
+{{$parent := .Data.Parent}}
+<h1 class="page-title">Volgorde van {{if $parent.ID}}{{$parent.Name}}{{else}}de onderwerpen{{end}}</h1>
+{{if $parent.ID}}{{template "breadcrumb" (crumbs $.Tree $parent.ID true)}}{{end}}
+<p class="lead">Zet de {{if $parent.ID}}subonderwerpen{{else}}hoofdonderwerpen{{end}} in de volgorde die jij wilt.
+  {{if .Data.Manual}}Nieuwe onderwerpen komen onderaan.{{else}}Nu staan ze op alfabet.{{end}}</p>
+
+{{$last := minus (len .Data.Children) 1}}
+<ol class="order-list">
+  {{range $i, $topic := .Data.Children}}
+  <li id="topic-{{.ID}}">
+    {{if not $parent.ID}}{{template "topic-mark" (mark $.Tree .ID)}}{{end}}
+    <a href="/topics/{{.ID}}">{{.Name}}</a>
+    <span class="count">{{.TotalCount}}</span>
+    <form method="post" action="/topics/{{.ID}}/order" class="order-buttons">
+      <button type="submit" name="direction" value="up" class="icon-button"
+              aria-label="{{.Name}} omhoog" {{if eq $i 0}}disabled{{end}}>↑</button>
+      <button type="submit" name="direction" value="down" class="icon-button"
+              aria-label="{{.Name}} omlaag" {{if eq $i $last}}disabled{{end}}>↓</button>
+    </form>
+  </li>
+  {{else}}
+  <li class="empty">Er zijn nog geen onderwerpen om te ordenen.</li>
+  {{end}}
+</ol>
+
+<div class="actions">
+  <a class="button primary" href="{{if $parent.ID}}/topics/{{$parent.ID}}{{else}}/{{end}}">Klaar</a>
+  {{if .Data.Manual}}
+  <form method="post" action="/topics/order">
+    <input type="hidden" name="parent" value="{{$parent.ID}}">
+    <button type="submit" class="button">Op alfabet zetten</button>
+  </form>
+  {{end}}
+</div>
+{{end}}

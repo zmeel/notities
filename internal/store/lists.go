@@ -106,3 +106,18 @@ func (s *Store) UnsortedTags(ctx context.Context) ([]TagCount, error) {
 	}
 	return tags, rows.Err()
 }
+
+// NotesWithOpenTasks returns the active notes that may contain an unticked
+// task ("[ ]"), most recently changed first. The caller reads the tasks.
+func (s *Store) NotesWithOpenTasks(ctx context.Context) ([]Note, error) {
+	query := `SELECT ` + noteColumns + ` FROM notes
+		WHERE archived = 0 AND instr(content, '[ ]') > 0
+		ORDER BY updated_at DESC, id DESC`
+	return queryNotes(ctx, s.db, query)
+}
+
+// AllNotes returns every note, archived ones too, oldest first. It is meant
+// for exporting.
+func (s *Store) AllNotes(ctx context.Context) ([]Note, error) {
+	return queryNotes(ctx, s.db, `SELECT `+noteColumns+` FROM notes ORDER BY created_at, id`)
+}

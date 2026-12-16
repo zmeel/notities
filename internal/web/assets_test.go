@@ -1,8 +1,10 @@
 package web
 
 import (
+	"io"
 	"net/http"
 	"regexp"
+	"strings"
 	"testing"
 	"testing/fstest"
 )
@@ -31,5 +33,21 @@ func TestPagesUseVersionedAssets(t *testing.T) {
 	_ = resp.Body.Close()
 	if resp.StatusCode != http.StatusOK || resp.Header.Get("Cache-Control") != versionedCache {
 		t.Errorf("status %d, Cache-Control %q", resp.StatusCode, resp.Header.Get("Cache-Control"))
+	}
+}
+
+func TestInstallFilesArePublic(t *testing.T) {
+	app := newTestApp(t)
+	for _, path := range []string{"/manifest.webmanifest", "/sw.js"} {
+		resp, err := app.client.Get(app.url + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		html := strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html")
+		if resp.StatusCode != http.StatusOK || html || strings.Contains(string(body), `"dev"`) {
+			t.Errorf("%s: status %d, body %.80s", path, resp.StatusCode, body)
+		}
 	}
 }

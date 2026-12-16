@@ -27,6 +27,7 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"mark":         newTopicMark,
 		"mainTopic":    mainTopic,
 		"ago":          ago,
+		"minus":        func(a, b int) int { return a - b },
 		"treeData":     newTreeData,
 		"treeLink":     newTreeLink,
 		"noteList":     newNoteList,
@@ -139,7 +140,7 @@ func newTopicMark(tree *store.Tree, topicID int64) topicMark {
 		return topicMark{}
 	}
 	letter, _ := utf8.DecodeRuneInString(root.Name)
-	return topicMark{Letter: strings.ToUpper(string(letter)), Hue: rootIndex(tree, root.ID) % hueCount}
+	return topicMark{Letter: strings.ToUpper(string(letter)), Hue: creationRank(tree, root.ID) % hueCount}
 }
 
 // mainTopic returns the top-level topic above a topic, or nil for unsorted.
@@ -151,13 +152,17 @@ func mainTopic(tree *store.Tree, topicID int64) *store.TopicNode {
 	return path[0]
 }
 
-func rootIndex(tree *store.Tree, id int64) int {
-	for i, root := range tree.Roots {
-		if root.ID == id {
-			return i
+// creationRank counts the main topics made before this one. Colours follow
+// that rank rather than the sidebar order, so a topic keeps its colour when
+// the user changes the order.
+func creationRank(tree *store.Tree, id int64) int {
+	rank := 0
+	for _, root := range tree.Roots {
+		if root.ID < id {
+			rank++
 		}
 	}
-	return 0
+	return rank
 }
 
 // ago describes how long ago something happened, like "3 uur geleden".

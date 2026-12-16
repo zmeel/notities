@@ -43,7 +43,7 @@ Tijden zijn Unix-tijden in seconden (UTC), net als in Memos.
 | `parent_id` | INTEGER NULL | Verwijst naar `topics.id`. `NULL` = hoofdonderwerp. |
 | `name` | TEXT | Verplicht. Uniek binnen hetzelfde bovenliggende onderwerp (in code gecontroleerd, omdat SQLite `NULL`-waarden in een `UNIQUE`-index als verschillend ziet). |
 | `description` | TEXT | Optioneel, Markdown. |
-| `position` | INTEGER | Volgorde binnen het bovenliggende onderwerp. Standaard op naam gesorteerd. |
+| `position` | INTEGER | Volgorde binnen het bovenliggende onderwerp. 0 = op naam gesorteerd (zie 4.15). |
 | `created_at`, `updated_at` | INTEGER | |
 
 Een onderwerp kan nooit onder zichzelf of onder een eigen subonderwerp worden
@@ -59,6 +59,7 @@ geplaatst; dat controleert de code bij elke verplaatsing.
 | `content` | TEXT | Markdown. |
 | `pinned` | INTEGER | 0 of 1. Vastgezette notities staan bovenaan in hun onderwerp. |
 | `archived` | INTEGER | 0 of 1. Gearchiveerde notities zijn verborgen in lijsten, wel vindbaar met zoeken. |
+| `title_key` | TEXT | De volledige titel in kleine letters, voor het opzoeken van wiki-links. |
 | `source` | TEXT | Herkomst, bijvoorbeeld `memos`. Leeg voor notities die in de app zijn gemaakt. |
 | `source_id` | TEXT | Het id in de bron. Samen met `source` uniek, zodat een import nooit dubbel wordt uitgevoerd. |
 | `created_at`, `updated_at` | INTEGER | Bij import overgenomen uit de bron. |
@@ -75,6 +76,16 @@ Is die regel een kop, dan is dat dus de kop. Memos-notities hebben geen titel, d
 | `tag` | TEXT |
 
 Primaire sleutel: `(note_id, tag)`.
+
+### note_links
+
+| Kolom | Type |
+|---|---|
+| `note_id` | INTEGER, verwijst naar `notes.id` (`ON DELETE CASCADE`) |
+| `target_key` | TEXT, de titel waarnaar de notitie linkt, in kleine letters |
+
+Primaire sleutel: `(note_id, target_key)`. Wordt bij elke wijziging van een notitie
+opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 
 ### notes_fts
 
@@ -257,20 +268,73 @@ inhoud, dus de importer gebruikt die direct.
 - Eén Docker-image op basis van een minimale image (bijv. `distroless/static`).
 - De app staat op de NAS in `/volume1/docker/notities`; de data in de submap
   `data/` daarvan (`./data` in `compose.yaml`, genegeerd door git).
+- Back-ups staan in `data/backups/` (zie 4.13).
 - `compose.yaml` als voorbeeld. Omdat de map van root is, draait de container
   als root (`user: "0:0"`). Wie dat niet wil, geeft `data/` eenmalig aan
   uid 65532 (de `nonroot`-gebruiker van de image) en haalt die regel weg.
 
 ### Fase 2: wiki en gemak
 
-- **Wiki-links**: `[[Titel van notitie]]` linkt naar een notitie; bestaat die niet,
-  dan is de link rood en maakt een klik de notitie aan.
-- **Links naar deze notitie** onderaan elke notitie.
-- Overzicht van **openstaande taken** uit alle notities op de startpagina.
-- **Export** naar `.md`-bestanden in een mappenstructuur per onderwerp, als zip.
-- **Automatische back-up**: dagelijks een kopie van de database in de datamap.
-- **Installeerbaar als app** op de telefoon (PWA: manifest en icoon).
-- Onderwerpen handmatig ordenen (slepen of omhoog/omlaag).
+#### 4.9 Wiki-links
+
+- `[[Titel van notitie]]` linkt naar de notitie met die titel (hoofdletters maken
+  niet uit). Met `[[Titel|andere tekst]]` staat er een andere tekst in de link.
+- Bestaat de notitie niet, dan is de link rood. Een klik opent het formulier voor
+  een nieuwe notitie met die titel, in hetzelfde onderwerp.
+- Een link die eindigt op `…` (zoals de Memos-import ingekorte titels schrijft)
+  vindt de notitie waarvan de titel zo begint.
+- Hebben meerdere notities dezelfde titel, dan wint een niet-gearchiveerde, daarna
+  de laatst gewijzigde.
+- Links in code (blokken of `inline`) blijven gewone tekst.
+- Tijdens het typen van `[[` stelt de editor bestaande titels voor.
+
+#### 4.10 Links naar deze notitie
+
+Onderaan elke notitie staat welke notities ernaar linken.
+
+#### 4.11 Openstaande taken
+
+- De startpagina toont de eerste 7 open afvinkvakjes (`- [ ]`) uit alle
+  niet-gearchiveerde notities, met de notitie erbij; `/tasks` toont ze allemaal,
+  per notitie. Afvinken kan op beide plekken direct.
+
+#### 4.12 Export
+
+- "Exporteren als Markdown" in de zijbalk downloadt een zip met een map per
+  onderwerp (`Huis/Tuin/Titel.md`) en `Ongesorteerd/` voor de rest.
+- Elk bestand begint met de gegevens van de notitie (datums, tags, vastgezet,
+  gearchiveerd) tussen `---`-regels. De beschrijving van een onderwerp staat in
+  `_onderwerp.md` in de map van dat onderwerp.
+- Tekens die niet in bestandsnamen mogen, worden vervangen; dubbele namen krijgen
+  ` (2)`, ` (3)`, ….
+
+#### 4.13 Automatische back-up
+
+- Bij het starten en daarna elk uur kijkt de app of er al een kopie van vandaag is.
+  Zo niet, dan maakt hij `data/backups/notities-JJJJ-MM-DD.db`.
+- De kopie wordt gemaakt met `VACUUM INTO`: een volledige, kloppende database,
+  terwijl de app gewoon doorwerkt. Hij wordt eerst onder een tijdelijke naam
+  geschreven, zodat een halve kopie nooit voor een back-up wordt aangezien.
+- De nieuwste 7 kopieën blijven bewaard (`NOTITIES_BACKUPS`; 0 zet het uit).
+- Terugzetten: stop de container en kopieer een back-up over `data/notities.db`.
+
+#### 4.14 Installeerbaar als app
+
+- Een manifest (`/manifest.webmanifest`) en iconen maken de app installeerbaar,
+  op de telefoon via "Zet op beginscherm".
+- Een kleine service worker (`/sw.js`) toont een nette pagina als de server niet
+  bereikbaar is. Pagina's komen verder altijd van de server, zodat je nooit een
+  oude versie van een notitie ziet.
+
+#### 4.15 Onderwerpen ordenen
+
+- Standaard staan onderwerpen op alfabet. Via "Volgorde aanpassen" (op de
+  startpagina en bij de subonderwerpen van een onderwerp) zet je ze met ↑ en ↓ in
+  een eigen volgorde.
+- Vanaf dan komen nieuwe of verplaatste onderwerpen onderaan dat niveau.
+- "Op alfabet zetten" zet een niveau weer terug.
+- De kleur van een hoofdonderwerp hangt af van wanneer het is gemaakt, niet van
+  zijn plek, zodat ordenen de kleuren niet verandert.
 
 ### Fase 3: verder uitbouwen
 
@@ -283,15 +347,21 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 
 | Methode en pad | Pagina of actie |
 |---|---|
-| `GET /` | Startpagina: onderwerpenboom, aantal ongesorteerde notities, recent gewijzigd |
+| `GET /` | Startpagina: onderwerpen, open taken, aantal ongesorteerde notities, recent gewijzigd |
+| `GET /tasks` | Alle openstaande taken, per notitie |
+| `GET /export` | Alle notities als zip met Markdown-bestanden |
 | `GET /topics/{id}` | Onderwerp: kruimelpad, beschrijving, subonderwerpen, notities |
 | `GET /topics/new?parent={id}` | Formulier nieuw onderwerp |
 | `POST /topics` | Onderwerp aanmaken |
 | `GET /topics/{id}/edit` | Formulier onderwerp wijzigen of verplaatsen |
 | `POST /topics/{id}` | Onderwerp opslaan |
 | `POST /topics/{id}/delete` | Onderwerp verwijderen |
+| `GET /topics/order?parent={id}` | Volgorde van de subonderwerpen (zonder `parent`: de hoofdonderwerpen) |
+| `POST /topics/{id}/order` | Onderwerp één plek omhoog of omlaag (`direction=up` of `down`) |
+| `POST /topics/order` | Onderwerpen onder `parent` weer op alfabet |
 | `GET /notes/{id}` | Notitie bekijken |
-| `GET /notes/new?topic={id}` | Formulier nieuwe notitie |
+| `GET /notes/new?topic={id}&title={titel}` | Formulier nieuwe notitie (titel ingevuld bij een rode link) |
+| `GET /notes/titles?q={tekst}` | Titels die op de tekst lijken, als JSON (voorstellen bij `[[`) |
 | `POST /notes` | Notitie aanmaken |
 | `GET /notes/{id}/edit` | Notitie bewerken |
 | `POST /notes/{id}` | Notitie opslaan |
@@ -306,7 +376,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /import/preview` | Memos-bestand uploaden en voorbeeld tonen |
 | `POST /import/run` | Import uitvoeren |
 | `GET /login`, `POST /login`, `POST /logout` | Inloggen en uitloggen |
-| `GET /static/…` | CSS en JavaScript |
+| `GET /static/…` | CSS, JavaScript, lettertypes, iconen en de offline-pagina |
+| `GET /manifest.webmanifest`, `GET /sw.js` | Om de app te installeren (zonder inloggen bereikbaar) |
 
 ## 6. Configuratie
 
@@ -317,6 +388,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_PASSWORD` | (verplicht) | Wachtwoord om in te loggen |
 | `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand |
+| `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
 
 ## 7. Kwaliteitseisen
 
@@ -347,7 +419,9 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   rechts een inhoudsopgave die meeloopt met het lezen (op smallere schermen boven de
   tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
 - **Hoofdpagina**: welkomstkop met cijfers, en kaarten voor onderwerpen,
-  nog te sorteren notities en recent gewijzigd.
+  openstaande taken, nog te sorteren notities en recent gewijzigd.
+- **Wiki-links** zijn blauw; links naar een notitie die nog niet bestaat zijn rood.
+- **App-icoon**: de logotegel, een witte serif-"N" op donkergrijs.
 - Licht en donker thema volgen de instelling van het apparaat.
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
   ontwerp vooral een nieuw CSS-bestand is.
@@ -368,6 +442,11 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Vormgeving van het moderne wiki-prototype | Gekozen door de gebruiker. Naar voren gehaald uit fase 3. |
 | 2026-12-16 | Lettertypes zelf leveren in plaats van via Google Fonts | Geen verzoeken naar Google, en het werkt zonder internet. |
 | 2026-12-16 | Een korte eerste regel die als titel dient, staat niet nog eens in de tekst | Anders staat de titel van Memos-notities er twee keer. Lijsten en lange regels blijven staan. |
+| 2026-12-16 | Wiki-links opzoeken via `title_key` en een tabel `note_links` | Snel, ook bij veel notities, en "Links naar deze notitie" is één query. |
+| 2026-12-16 | Een link die op `…` eindigt, zoekt op het begin van de titel | De Memos-import schrijft verwijzingen met ingekorte titels. |
+| 2026-12-16 | Back-up met `VACUUM INTO`, één per dag, nieuwste 7 bewaard | Een kloppende kopie zonder de app te stoppen, zonder extra software. |
+| 2026-12-16 | Service worker alleen voor een offline-pagina, geen offline lezen | Notities komen altijd vers van de server; offline bewerken vraagt om synchronisatie. |
+| 2026-12-16 | Onderwerpen ordenen met ↑/↓ in plaats van slepen | Werkt zonder JavaScript, met het toetsenbord en op de telefoon. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

@@ -29,6 +29,15 @@
   <aside class="toc" data-toc hidden aria-label="Inhoud"></aside>
 </div>
 
+{{with .Data.Backlinks}}
+  <section class="section backlinks">
+    <h2>Links naar deze notitie</h2>
+    <ul class="pills">
+      {{range .}}<li><a class="pill" href="/notes/{{.ID}}">{{title .}}</a></li>{{end}}
+    </ul>
+  </section>
+{{end}}
+
 <footer class="note-footer">
   <p class="note-facts">
     {{with mainTopic .Tree $n.TopicID}}

@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/zmeel/notities/internal/backup"
 	"github.com/zmeel/notities/internal/store"
 	"github.com/zmeel/notities/internal/web"
 )
@@ -29,9 +30,10 @@ func main() {
 
 // config is everything read from the environment.
 type config struct {
-	addr string
-	data string
-	web  web.Config
+	addr    string
+	data    string
+	backups int
+	web     web.Config
 }
 
 func run() error {
@@ -46,6 +48,7 @@ func run() error {
 		return err
 	}
 	defer st.Close()
+	startBackups(ctx, st, cfg)
 	handler, err := web.New(cfg.web, st)
 	if err != nil {
 		return err
@@ -55,22 +58,43 @@ func run() error {
 
 // loadConfig reads the NOTITIES_* variables described in SPEC.md.
 func loadConfig() (config, error) {
-	password := os.Getenv("NOTITIES_PASSWORD")
-	if password == "" {
-		return config{}, errors.New("NOTITIES_PASSWORD is not set")
-	}
-	maxUpload, err := maxUploadBytes()
+	data := envOr("NOTITIES_DATA", "./data")
+	webCfg, err := loadWebConfig(data)
 	if err != nil {
 		return config{}, err
 	}
-	data := envOr("NOTITIES_DATA", "./data")
-	webCfg := web.Config{
+	backups, err := backupCount()
+	if err != nil {
+		return config{}, err
+	}
+	addr := envOr("NOTITIES_ADDR", ":8080")
+	return config{addr: addr, data: data, backups: backups, web: webCfg}, nil
+}
+
+func loadWebConfig(data string) (web.Config, error) {
+	password := os.Getenv("NOTITIES_PASSWORD")
+	if password == "" {
+		return web.Config{}, errors.New("NOTITIES_PASSWORD is not set")
+	}
+	maxUpload, err := maxUploadBytes()
+	if err != nil {
+		return web.Config{}, err
+	}
+	return web.Config{
 		Password:     password,
 		SecureCookie: envOr("NOTITIES_SECURE_COOKIE", "true") != "false",
 		UploadDir:    filepath.Join(data, "uploads"),
 		MaxUpload:    maxUpload,
+	}, nil
+}
+
+// backupCount is how many daily copies to keep; 0 turns backups off.
+func backupCount() (int, error) {
+	count, err := strconv.Atoi(envOr("NOTITIES_BACKUPS", "7"))
+	if err != nil || count < 0 {
+		return 0, errors.New("NOTITIES_BACKUPS must be 0 or a positive number")
 	}
-	return config{addr: envOr("NOTITIES_ADDR", ":8080"), data: data, web: webCfg}, nil
+	return count, nil
 }
 
 func maxUploadBytes() (int64, error) {
@@ -102,6 +126,21 @@ func openStore(ctx context.Context, data string) (*store.Store, error) {
 		slog.Warn("delete expired sessions", "error", err)
 	}
 	return st, nil
+}
+
+// startBackups keeps daily copies of the database in data/backups until ctx
+// ends.
+func startBackups(ctx context.Context, st *store.Store, cfg config) {
+	if cfg.backups == 0 {
+		return
+	}
+	daily := backup.Daily{
+		Store: st,
+		Dir:   filepath.Join(cfg.data, "backups"),
+		Keep:  cfg.backups,
+		Now:   time.Now,
+	}
+	go daily.Run(ctx)
 }
 
 // serve runs the HTTP server until ctx is cancelled, then lets running

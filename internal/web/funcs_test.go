@@ -32,10 +32,10 @@ func TestTopicMarkFollowsMainTopic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := newTopicMark(tree, tuin); got != (topicMark{"H", 1}) {
+	if got := newTopicMark(tree, tuin); got != (topicMark{"H", 0}) {
 		t.Errorf("mark of Tuin = %+v, want H in the colour of Huis", got)
 	}
-	if got := newTopicMark(tree, fiets); got != (topicMark{"F", 0}) {
+	if got := newTopicMark(tree, fiets); got != (topicMark{"F", 1}) {
 		t.Errorf("mark of Fiets = %+v", got)
 	}
 	if got := newTopicMark(tree, 0); got.Letter != "" {

@@ -98,3 +98,31 @@ func TestTitleAndBody(t *testing.T) {
 		}
 	}
 }
+
+func TestOpenTasks(t *testing.T) {
+	content := "- [x] klaar\n- [ ] **melk** halen\n```\n- [ ] code\n```\n1. [ ] brood\n- [ ]geen taak"
+	want := []Task{{1, "melk halen"}, {2, "brood"}}
+	if got := OpenTasks(content); !slices.Equal(got, want) {
+		t.Errorf("OpenTasks = %+v, want %+v", got, want)
+	}
+}
+
+func TestWikiLinks(t *testing.T) {
+	content := "Zie [[Tuin]] en [[ huis  Plan |het plan]].\n`[[code]]`\n```\n[[blok]]\n```"
+	if got := LinkTargets(content); !slices.Equal(got, []string{"tuin", "huis plan"}) {
+		t.Errorf("LinkTargets = %q", got)
+	}
+	got := ResolveWikiLinks(content, map[string]int64{"tuin": 7}, 3)
+	want := "Zie [Tuin](/notes/7) en [het plan](/notes/new?title=huis+Plan&topic=3 \"Bestaat nog niet\").\n" +
+		"`[[code]]`\n```\n[[blok]]\n```"
+	if got != want {
+		t.Errorf("ResolveWikiLinks =\n%q\nwant\n%q", got, want)
+	}
+}
+
+func TestWikiLinkLabelIsEscaped(t *testing.T) {
+	got := ResolveWikiLinks("[[a*b]]", map[string]int64{"a*b": 1}, 0)
+	if got != `[a\*b](/notes/1)` {
+		t.Errorf("got %q", got)
+	}
+}

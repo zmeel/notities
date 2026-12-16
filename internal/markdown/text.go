@@ -18,8 +18,7 @@ func DisplayTitle(title, content string) string {
 	if title = strings.TrimSpace(title); title != "" {
 		return title
 	}
-	first, _ := splitFirstLine(content)
-	return shorten(PlainText(first), titleLength)
+	return shorten(FullTitle(title, content), titleLength)
 }
 
 // TitleAndBody splits a note into the title shown above it and the text

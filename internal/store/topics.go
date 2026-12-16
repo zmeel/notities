@@ -86,10 +86,14 @@ func createTopic(ctx context.Context, q querier, parentID int64, name, descripti
 	if err := validateTopicName(ctx, q, parentID, name, 0); err != nil {
 		return 0, err
 	}
-	const insert = `INSERT INTO topics (parent_id, name, description, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?)`
+	position, err := nextPosition(ctx, q, parentID)
+	if err != nil {
+		return 0, err
+	}
+	const insert = `INSERT INTO topics (parent_id, name, description, position, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?)`
 	stamp := now()
-	result, err := q.ExecContext(ctx, insert, nullID(parentID), name, description, stamp, stamp)
+	result, err := q.ExecContext(ctx, insert, nullID(parentID), name, description, position, stamp, stamp)
 	if err != nil {
 		return 0, fmt.Errorf("insert topic: %w", err)
 	}
@@ -149,14 +153,33 @@ func (s *Store) UpdateTopic(ctx context.Context, id, parentID int64, name, descr
 		if err := validateTopicName(ctx, tx, parentID, name, id); err != nil {
 			return err
 		}
-		const update = `UPDATE topics SET parent_id = ?, name = ?, description = ?, updated_at = ?
-			WHERE id = ?`
-		_, err := tx.ExecContext(ctx, update, nullID(parentID), name, description, now(), id)
-		if err != nil {
+		if err := joinParent(ctx, tx, id, parentID); err != nil {
+			return err
+		}
+		const update = `UPDATE topics SET name = ?, description = ?, updated_at = ? WHERE id = ?`
+		if _, err := tx.ExecContext(ctx, update, name, description, now(), id); err != nil {
 			return fmt.Errorf("update topic %d: %w", id, err)
 		}
 		return nil
 	})
+}
+
+// joinParent moves a topic below parentID, at the end of a manually ordered
+// level. A topic that stays where it is keeps its place.
+func joinParent(ctx context.Context, q querier, id, parentID int64) error {
+	topic, err := topicByID(ctx, q, id)
+	if err != nil || topic.ParentID == parentID {
+		return err
+	}
+	position, err := nextPosition(ctx, q, parentID)
+	if err != nil {
+		return err
+	}
+	const update = `UPDATE topics SET parent_id = ?, position = ? WHERE id = ?`
+	if _, err := q.ExecContext(ctx, update, nullID(parentID), position, id); err != nil {
+		return fmt.Errorf("move topic %d: %w", id, err)
+	}
+	return nil
 }
 
 // checkNoCycle returns ErrCycle when newParentID is the topic itself or lies
@@ -214,7 +237,7 @@ func (s *Store) DeleteTopic(ctx context.Context, id int64) error {
 // moveChildTopicsUp gives the subtopics of topic the topic's own parent,
 // renaming them when the new parent already has a topic with that name.
 func moveChildTopicsUp(ctx context.Context, q querier, topic Topic) error {
-	children, err := childTopics(ctx, q, topic.ID)
+	children, err := orderedChildren(ctx, q, topic.ID)
 	if err != nil {
 		return err
 	}
@@ -223,9 +246,12 @@ func moveChildTopicsUp(ctx context.Context, q querier, topic Topic) error {
 		if err != nil {
 			return err
 		}
-		const update = `UPDATE topics SET parent_id = ?, name = ? WHERE id = ?`
-		if _, err := q.ExecContext(ctx, update, nullID(topic.ParentID), name, child.ID); err != nil {
-			return fmt.Errorf("move topic %d: %w", child.ID, err)
+		const rename = `UPDATE topics SET name = ? WHERE id = ?`
+		if _, err := q.ExecContext(ctx, rename, name, child.ID); err != nil {
+			return fmt.Errorf("rename topic %d: %w", child.ID, err)
+		}
+		if err := joinParent(ctx, q, child.ID, topic.ParentID); err != nil {
+			return err
 		}
 	}
 	return nil

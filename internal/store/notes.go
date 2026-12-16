@@ -92,6 +92,9 @@ func insertNote(ctx context.Context, q querier, n Note) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("read new note id: %w", err)
 	}
+	if err := saveLinks(ctx, q, id, n.Title, n.Content); err != nil {
+		return 0, err
+	}
 	return id, replaceTags(ctx, q, id, n.Tags)
 }
 
@@ -126,6 +129,9 @@ func (s *Store) UpdateNote(ctx context.Context, id int64, in NoteInput) error {
 			return fmt.Errorf("update note %d: %w", id, err)
 		}
 		if err := expectOneRow(result); err != nil {
+			return err
+		}
+		if err := saveLinks(ctx, tx, id, in.Title, in.Content); err != nil {
 			return err
 		}
 		return replaceTags(ctx, tx, id, in.Tags)

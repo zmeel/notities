@@ -61,11 +61,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.handler.ServeHTTP(w, r)
 }
 
-// routes connects URLs to handlers. Everything except the login page and
-// static files requires a session. Cross-origin form posts are refused.
+// routes connects URLs to handlers. Everything except the login page,
+// static files and the files that make the app installable requires a
+// session. Cross-origin form posts are refused.
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", staticHandler(s.static))
+	mux.HandleFunc("GET /manifest.webmanifest", s.webManifest)
+	mux.HandleFunc("GET /sw.js", s.serviceWorker)
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.HandleFunc("POST /login", s.login)
 	mux.Handle("/", s.requireLogin(s.appRoutes()))
@@ -77,6 +80,8 @@ func (s *Server) appRoutes() http.Handler {
 	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("GET /unsorted", s.unsorted)
 	mux.HandleFunc("GET /search", s.search)
+	mux.HandleFunc("GET /tasks", s.tasks)
+	mux.HandleFunc("GET /export", s.exportNotes)
 	mux.HandleFunc("POST /logout", s.logout)
 	s.topicRoutes(mux)
 	s.noteRoutes(mux)

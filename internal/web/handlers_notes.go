@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
@@ -13,6 +14,7 @@ import (
 
 func (s *Server) noteRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /notes/new", s.newNote)
+	mux.HandleFunc("GET /notes/titles", s.noteTitles)
 	mux.HandleFunc("POST /notes", s.createNote)
 	mux.HandleFunc("POST /notes/move", s.moveNotes)
 	mux.HandleFunc("GET /notes/{id}", s.showNote)
@@ -25,9 +27,10 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 }
 
 type noteData struct {
-	Note  store.Note
-	Title string
-	HTML  template.HTML // the text below the title
+	Note      store.Note
+	Title     string
+	HTML      template.HTML // the text below the title
+	Backlinks []store.Note  // notes that link to this one
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -39,7 +42,13 @@ func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
 	if title == "" {
 		title = noteTitle(note)
 	}
-	data := noteData{Note: note, Title: title, HTML: s.renderMarkdown(body)}
+	html, err := s.renderLinked(r.Context(), body, note.TopicID)
+	backlinks, backlinksErr := s.store.Backlinks(r.Context(), note.ID)
+	if err = errors.Join(err, backlinksErr); err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
 	s.renderInTopic(w, r, "note", data.Title, note.TopicID, data)
 }
 
@@ -58,7 +67,8 @@ func (s *Server) loadNote(w http.ResponseWriter, r *http.Request) (store.Note, b
 }
 
 func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
-	note := store.Note{TopicID: formID(r, "topic")}
+	// A red wiki link sends the title along, so the new note gets it.
+	note := store.Note{TopicID: formID(r, "topic"), Title: strings.TrimSpace(r.FormValue("title"))}
 	s.renderInTopic(w, r, "note_form", "Nieuwe notitie", note.TopicID, note)
 }
 

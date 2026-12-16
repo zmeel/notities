@@ -39,7 +39,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
 	s := &Store{db: db}
-	if err := s.migrate(ctx); err != nil {
+	if err := s.prepare(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
@@ -55,6 +55,15 @@ func dataSourceName(path string) string {
 		"&_pragma=synchronous(NORMAL)" +
 		"&_pragma=busy_timeout(5000)" +
 		"&_txlock=immediate"
+}
+
+// prepare brings the database up to date: the schema first, then data
+// that newer versions derive from the notes.
+func (s *Store) prepare(ctx context.Context) error {
+	if err := s.migrate(ctx); err != nil {
+		return err
+	}
+	return s.backfillLinks(ctx)
 }
 
 // Close closes the database.
@@ -94,4 +103,13 @@ func unix(seconds int64) time.Time {
 // now returns the current time as a Unix timestamp.
 func now() int64 {
 	return time.Now().Unix()
+}
+
+// Backup writes a complete, consistent copy of the database to path, which
+// must not exist yet. The app keeps running while it is made.
+func (s *Store) Backup(ctx context.Context, path string) error {
+	if _, err := s.db.ExecContext(ctx, `VACUUM INTO ?`, path); err != nil {
+		return fmt.Errorf("back up database to %s: %w", path, err)
+	}
+	return nil
 }

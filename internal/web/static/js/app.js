@@ -122,16 +122,18 @@ async function refreshResults(form, results, state) {
   }
 }
 
-// Makes task checkboxes in a note clickable. The page shows them in the
-// same order as the server counts them.
+// Makes task checkboxes clickable. In a note the page shows them in the
+// same order as the server counts them; in task lists each box carries its
+// number in data-task-index.
 function setupTasks() {
-  const note = document.querySelector("[data-task-url]");
-  if (!note) return;
-  const boxes = note.querySelectorAll('input[type="checkbox"]');
-  boxes.forEach((box, index) => {
-    box.disabled = false;
-    box.addEventListener("change", () => saveTask(note.dataset.taskUrl, box, index));
-  });
+  for (const container of document.querySelectorAll("[data-task-url]")) {
+    const boxes = container.querySelectorAll('input[type="checkbox"]');
+    boxes.forEach((box, position) => {
+      const index = box.dataset.taskIndex ?? position;
+      box.disabled = false;
+      box.addEventListener("change", () => saveTask(container.dataset.taskUrl, box, index));
+    });
+  }
 }
 
 async function saveTask(url, box, index) {
@@ -204,6 +206,68 @@ function setupAutogrow() {
   }
 }
 
+// Suggests note titles while you type a [[wiki link]] in the editor.
+function setupLinkSuggestions() {
+  const editor = document.querySelector("[data-link-editor]");
+  const box = document.querySelector("[data-link-suggestions]");
+  if (!editor || !box) return;
+  let timer = 0;
+  const check = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => suggestLinks(editor, box), LIVE_SEARCH_DELAY);
+  };
+  editor.addEventListener("input", check);
+  editor.addEventListener("click", check);
+  box.addEventListener("mousedown", (event) => event.preventDefault());
+  box.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-title]");
+    if (button) insertLink(editor, box, button.dataset.title);
+  });
+}
+
+const OPEN_LINK = /\[\[([^\]\n|]*)$/;
+
+// openLinkText returns what was typed after an unfinished "[[", if any.
+function openLinkText(editor) {
+  return editor.value.slice(0, editor.selectionStart).match(OPEN_LINK)?.[1];
+}
+
+async function suggestLinks(editor, box) {
+  const text = openLinkText(editor);
+  if (text === undefined) {
+    box.hidden = true;
+    return;
+  }
+  const response = await fetch("/notes/titles?q=" + encodeURIComponent(text));
+  showSuggestions(box, response.ok ? await response.json() : []);
+}
+
+function showSuggestions(box, titles) {
+  const label = document.createElement("span");
+  label.textContent = "Link naar";
+  const buttons = titles.map((title) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.title = title;
+    button.textContent = title;
+    return button;
+  });
+  box.replaceChildren(label, ...buttons);
+  box.hidden = titles.length === 0;
+}
+
+// insertLink completes the link at the cursor with the chosen title.
+function insertLink(editor, box, title) {
+  const cursor = editor.selectionStart;
+  const before = editor.value.slice(0, cursor).replace(OPEN_LINK, () => "[[" + title + "]]");
+  const after = editor.value.slice(cursor).replace(/^\]\]/, "");
+  editor.value = before + after;
+  editor.setSelectionRange(before.length, before.length);
+  box.hidden = true;
+  editor.focus();
+  editor.dispatchEvent(new Event("input"));
+}
+
 // In the import preview, the "new topic" field only matters for "new".
 function setupImportChoices() {
   for (const select of document.querySelectorAll("[data-import-choice]")) {
@@ -214,6 +278,13 @@ function setupImportChoices() {
   }
 }
 
+// registerServiceWorker makes the app installable and shows an offline page
+// instead of a browser error when the server cannot be reached.
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
 setupSearchShortcut();
 setupMenu();
 setupMoveForms();
@@ -221,4 +292,6 @@ setupLiveSearch();
 setupTasks();
 setupTableOfContents();
 setupAutogrow();
+setupLinkSuggestions();
 setupImportChoices();
+registerServiceWorker();

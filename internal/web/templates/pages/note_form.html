@@ -25,10 +25,11 @@
     </span>
   </div>
 
+  <div class="link-suggestions" data-link-suggestions hidden aria-live="polite"></div>
   <label for="note-content" class="visually-hidden">Tekst</label>
-  <textarea id="note-content" name="content" rows="18" data-autogrow {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
+  <textarea id="note-content" name="content" rows="18" data-autogrow data-link-editor {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
   <p class="hint">
-    Markdown: <code>## kop</code> · <code>- [ ] vinkje</code> · <code>**vet**</code> · <code>#tag</code>
+    Markdown: <code>## kop</code> · <code>- [ ] vinkje</code> · <code>**vet**</code> · <code>#tag</code> · <code>[[</code> om te linken
     · zonder titel wordt de eerste regel de titel
   </p>
 </form>

@@ -1,7 +1,9 @@
 package web
 
 import (
+	"context"
 	"errors"
+	"html/template"
 	"net/http"
 	"strings"
 
@@ -10,6 +12,9 @@ import (
 
 func (s *Server) topicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /topics/new", s.newTopic)
+	mux.HandleFunc("GET /topics/order", s.topicOrder)
+	mux.HandleFunc("POST /topics/order", s.sortTopicsByName)
+	mux.HandleFunc("POST /topics/{id}/order", s.moveTopic)
 	mux.HandleFunc("POST /topics", s.createTopic)
 	mux.HandleFunc("GET /topics/{id}", s.showTopic)
 	mux.HandleFunc("GET /topics/{id}/edit", s.editTopic)
@@ -18,31 +23,38 @@ func (s *Server) topicRoutes(mux *http.ServeMux) {
 }
 
 type topicData struct {
-	Topic store.Topic
-	Notes []store.Note
+	Topic       store.Topic
+	Description template.HTML
+	Notes       []store.Note
 }
 
 func (s *Server) showTopic(w http.ResponseWriter, r *http.Request) {
 	id, err := pathID(r)
+	var data topicData
+	if err == nil {
+		data, err = s.loadTopicPage(r.Context(), id)
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	topic, err := s.store.Topic(r.Context(), id)
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	notes, err := s.store.Notes(r.Context(), store.NoteFilter{TopicID: id})
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	s.renderInTopic(w, r, "topic", topic.Name, id, topicData{Topic: topic, Notes: notes})
+	s.renderInTopic(w, r, "topic", data.Topic.Name, id, data)
 }
 
-// renderInTopic renders a page that belongs to a topic, so the sidebar
-// highlights it and search can be limited to it.
+// loadTopicPage reads a topic, its rendered description and its notes.
+func (s *Server) loadTopicPage(ctx context.Context, id int64) (topicData, error) {
+	topic, err := s.store.Topic(ctx, id)
+	if err != nil {
+		return topicData{}, err
+	}
+	description, err := s.renderLinked(ctx, topic.Description, id)
+	if err != nil {
+		return topicData{}, err
+	}
+	notes, err := s.store.Notes(ctx, store.NoteFilter{TopicID: id})
+	return topicData{Topic: topic, Description: description, Notes: notes}, err
+}
+
 func (s *Server) renderInTopic(w http.ResponseWriter, r *http.Request, name, title string, topicID int64, data any) {
 	p, err := s.basePage(w, r)
 	if err != nil {

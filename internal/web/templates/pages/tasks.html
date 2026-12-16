@@ -1,0 +1,19 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Taken</span></div>
+<h1 class="page-title">Openstaande taken</h1>
+<p class="lead">Alle vinkjes die nog open staan, per notitie. Afvinken kan hier direct.</p>
+
+{{range .Data}}
+  <section class="task-group">
+    <h2><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h2>
+    <p class="task-path">{{template "topic-mark" (mark $.Tree .Note.TopicID)}}{{with $.Tree.PathName .Note.TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</p>
+    <ul class="task-list" data-task-url="/notes/{{.Note.ID}}/task">
+      {{range .Tasks}}
+        <li><label><input type="checkbox" data-task-index="{{.Index}}" disabled> <span>{{.Text}}</span></label></li>
+      {{end}}
+    </ul>
+  </section>
+{{else}}
+  <p class="empty">Alles is afgevinkt.</p>
+{{end}}
+{{end}}

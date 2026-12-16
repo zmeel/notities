@@ -31,9 +31,15 @@ sudo docker compose up -d --build
 
 Open daarna `http://<adres-van-de-nas>:8080` en log in.
 
-De database staat in `/volume1/docker/notities/data/notities.db`. Maak van de map
-`data/` een back-up; meer is niet nodig. Git negeert `data/` en `.env`, dus
-`git pull` raakt ze niet aan.
+De database staat in `/volume1/docker/notities/data/notities.db`. Git negeert
+`data/` en `.env`, dus `git pull` raakt ze niet aan.
+
+**Back-ups.** De app maakt elke dag zelf een kopie van de database in
+`data/backups/` en bewaart de nieuwste 7. Die staan wel op dezelfde schijf: neem
+de map `data/` daarom ook mee in de back-up van de NAS (bijv. Hyper Backup).
+Terugzetten: `sudo docker compose stop`, kopieer een bestand uit `data/backups/`
+over `data/notities.db`, verwijder `data/notities.db-wal` en `data/notities.db-shm`
+als die er nog staan, en `sudo docker compose start`.
 
 **HTTPS.** Het sessiecookie wordt standaard alleen over HTTPS verstuurd. Zet de
 app dus achter een reverse proxy met HTTPS (bijvoorbeeld die van de NAS). Wil je
@@ -51,6 +57,22 @@ eerst zonder HTTPS testen op je eigen netwerk, zet dan in `compose.yaml`
 
 Importeer je later nog eens, dan worden memo's die er al zijn overgeslagen.
 
+## Als app op je telefoon
+
+Open Notities in de browser van je telefoon en kies **Zet op beginscherm**
+(Safari: deelknop; Chrome: menu ⋮ → *App installeren*). Dit werkt alleen via
+HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
+
+## Wiki-links, taken en export
+
+- Typ `[[` in een notitie en kies een titel om naar een andere notitie te linken.
+  Een rode link wijst naar een notitie die nog niet bestaat; klik erop om hem te
+  maken. Onderaan elke notitie zie je welke notities ernaar linken.
+- `- [ ] Iets doen` is een taak. Openstaande taken staan op de startpagina en
+  onder **Taken**; je kunt ze daar direct afvinken.
+- **Exporteren als Markdown** (onderin de zijbalk) geeft een zip met een map per
+  onderwerp en een `.md`-bestand per notitie.
+
 ## Notities ordenen
 
 - **Ongesorteerd** toont notities zonder onderwerp, te filteren op tag.
@@ -59,6 +81,8 @@ Importeer je later nog eens, dan worden memo's die er al zijn overgeslagen.
   wordt dat aangemaakt.
 - Ook vanuit zoekresultaten en vanuit een onderwerp kun je zo verplaatsen.
 - Druk op `/` om te zoeken.
+- Onderwerpen staan op alfabet. Met **Volgorde aanpassen** (op de startpagina en
+  bij subonderwerpen) zet je ze met ↑ en ↓ in je eigen volgorde.
 
 ## Ontwikkelen
 
@@ -81,3 +105,4 @@ golangci-lint run
 | `NOTITIES_PASSWORD` | verplicht | Wachtwoord om in te loggen |
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand |
+| `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
