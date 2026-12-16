@@ -1,0 +1,356 @@
+# SPEC: Notities
+
+Dit document beschrijft wat de app doet. Hoe we het bouwen staat in [CLAUDE.md](CLAUDE.md).
+
+## 1. Doel
+
+Een snelle, eenvoudige notitie-app met een wiki-achtige opbouw, als vervanger van Memos.
+
+- Notities zijn ingedeeld in **onderwerpen**. Een onderwerp kan **subonderwerpen**
+  hebben, zo diep als nodig.
+- **Snel terugvinden** is het belangrijkste: een duidelijk overzicht per onderwerp en
+  zoeken dat direct resultaat geeft.
+- **Bestaande Memos-notities importeren** komt als eerste, zodat de gebruiker met
+  echte notities kan bepalen hoe de indeling moet worden.
+- Notities zijn **makkelijk te verplaatsen**, ook veel tegelijk.
+
+### Niet in scope (voorlopig)
+
+- Meerdere gebruikers, delen of samenwerken.
+- Een eigen mobiele app (de webapp werkt op de telefoon).
+- Offline bewerken met synchronisatie.
+- Een uitgewerkte vormgeving: de layout is eerst bewust sober (zie §8).
+
+## 2. Begrippen
+
+| Begrip | Betekenis |
+|---|---|
+| **Onderwerp** | Een map in de boom. Heeft een naam, optioneel een korte beschrijving, en kan subonderwerpen en notities bevatten. |
+| **Hoofdonderwerp** | Een onderwerp zonder bovenliggend onderwerp, bijvoorbeeld "Huis". |
+| **Notitie** | Een stuk tekst in Markdown. Hoort bij precies één onderwerp, of bij geen onderwerp. |
+| **Ongesorteerd** | De verzameling notities zonder onderwerp. Geïmporteerde notities komen hier terecht, tenzij ze bij de import aan een onderwerp zijn gekoppeld. |
+| **Tag** | Een `#woord` uit Memos. Blijft bewaard om bij het sorteren te helpen, maar is geen onderdeel van de indeling. |
+
+## 3. Datamodel
+
+Tijden zijn Unix-tijden in seconden (UTC), net als in Memos.
+
+### topics
+
+| Kolom | Type | Toelichting |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `parent_id` | INTEGER NULL | Verwijst naar `topics.id`. `NULL` = hoofdonderwerp. |
+| `name` | TEXT | Verplicht. Uniek binnen hetzelfde bovenliggende onderwerp (in code gecontroleerd, omdat SQLite `NULL`-waarden in een `UNIQUE`-index als verschillend ziet). |
+| `description` | TEXT | Optioneel, Markdown. |
+| `position` | INTEGER | Volgorde binnen het bovenliggende onderwerp. Standaard op naam gesorteerd. |
+| `created_at`, `updated_at` | INTEGER | |
+
+Een onderwerp kan nooit onder zichzelf of onder een eigen subonderwerp worden
+geplaatst; dat controleert de code bij elke verplaatsing.
+
+### notes
+
+| Kolom | Type | Toelichting |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `topic_id` | INTEGER NULL | Verwijst naar `topics.id`. `NULL` = ongesorteerd. |
+| `title` | TEXT | Optioneel. Leeg = titel wordt afgeleid uit de inhoud (zie hieronder). |
+| `content` | TEXT | Markdown. |
+| `pinned` | INTEGER | 0 of 1. Vastgezette notities staan bovenaan in hun onderwerp. |
+| `archived` | INTEGER | 0 of 1. Gearchiveerde notities zijn verborgen in lijsten, wel vindbaar met zoeken. |
+| `source` | TEXT | Herkomst, bijvoorbeeld `memos`. Leeg voor notities die in de app zijn gemaakt. |
+| `source_id` | TEXT | Het id in de bron. Samen met `source` uniek, zodat een import nooit dubbel wordt uitgevoerd. |
+| `created_at`, `updated_at` | INTEGER | Bij import overgenomen uit de bron. |
+
+**Weergegeven titel**: de `title` als die is ingevuld. Anders de eerste Markdown-kop
+in de inhoud, of anders de eerste regel tekst, ingekort tot 80 tekens zonder
+Markdown-tekens en zonder tags. Memos-notities hebben geen titel, dus dit is belangrijk.
+
+### note_tags
+
+| Kolom | Type |
+|---|---|
+| `note_id` | INTEGER, verwijst naar `notes.id` (`ON DELETE CASCADE`) |
+| `tag` | TEXT |
+
+Primaire sleutel: `(note_id, tag)`.
+
+### notes_fts
+
+Een FTS5-tabel over `title` en `content` van `notes`, bijgehouden met triggers.
+Tokenizer `unicode61 remove_diacritics 2`, zodat "italie" ook "Italië" vindt.
+
+### sessions
+
+| Kolom | Type |
+|---|---|
+| `token_hash` | TEXT PK (SHA-256 van het sessietoken) |
+| `expires_at` | INTEGER |
+
+### schema_version
+
+Houdt bij welke migraties zijn uitgevoerd.
+
+## 4. Functies
+
+Fasen geven de volgorde van bouwen aan. Fase 1 is het "framework" waarmee de
+gebruiker zijn Memos-notities kan importeren en indelen.
+
+### Fase 1: basis en import
+
+#### 4.1 Onderwerpen
+
+- Onderwerp aanmaken: als hoofdonderwerp of onder een bestaand onderwerp.
+- Naam en beschrijving wijzigen.
+- Onderwerp verplaatsen naar een ander onderwerp of naar het hoogste niveau.
+- Onderwerp verwijderen. De notities en subonderwerpen gaan dan naar het
+  bovenliggende onderwerp, of naar Ongesorteerd en het hoogste niveau als het een
+  hoofdonderwerp was. Er gaat dus nooit een notitie verloren. De gebruiker bevestigt
+  eerst, en ziet hoeveel notities en subonderwerpen er verhuizen.
+
+#### 4.2 Notities
+
+- Notitie aanmaken in een onderwerp of in Ongesorteerd.
+- Notitie bekijken: weergegeven als Markdown, met kruimelpad
+  (Alle onderwerpen › Huis › Verbouwing).
+- Notitie bewerken: titel (optioneel) en inhoud in een tekstveld.
+- Notitie vastzetten, archiveren en verwijderen (met bevestiging).
+- Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
+  (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
+- Afvinklijstjes zijn in de weergave direct aan te vinken.
+
+#### 4.3 Verplaatsen
+
+Dit moet heel makkelijk zijn, want na de import moeten honderden notities een plek krijgen.
+
+- **Eén notitie**: op de notitiepagina een keuzelijst "Verplaats naar" met alle
+  onderwerpen als ingesprongen boom, plus "Ongesorteerd".
+- **Meerdere notities**: in elke lijst met notities (onderwerp, Ongesorteerd,
+  zoekresultaten, filter op tag) staat een selectievakje per notitie, een knop
+  "Alles selecteren" en een balk "Verplaats geselecteerde naar …".
+- In dezelfde balk kan de gebruiker **meteen een nieuw onderwerp aanmaken** als doel,
+  zodat hij niet eerst naar een ander scherm hoeft.
+- Na het verplaatsen blijft de gebruiker op dezelfde lijst, met een melding
+  "12 notities verplaatst naar Huis › Tuin".
+- Werkt zonder JavaScript (gewoon formulier); JavaScript voegt "Alles selecteren"
+  en het onthouden van de laatst gekozen bestemming toe.
+
+#### 4.4 Ongesorteerd en tags
+
+- De pagina **Ongesorteerd** toont alle notities zonder onderwerp, nieuwste eerst.
+- Bovenaan staan de tags die in deze notities voorkomen, met aantallen
+  (`#recepten 42`, `#werk 17`). Klikken filtert de lijst op die tag.
+- Zo kan de gebruiker in twee klikken alle notities met één tag selecteren en
+  verplaatsen.
+
+#### 4.5 Zoeken
+
+- Eén zoekveld bovenaan elke pagina. Sneltoets `/`.
+- Zoekt in titel en inhoud via FTS5, gerangschikt op relevantie (bm25), met titel
+  zwaarder dan inhoud.
+- Elk woord matcht ook als begin van een woord: "verbouw" vindt "verbouwing".
+- Hoofdletters en accenten maken niet uit.
+- Resultaten tonen: titel, onderwerp-pad, en een stukje tekst met de gevonden
+  woorden gemarkeerd.
+- Filter "alleen in dit onderwerp" (inclusief subonderwerpen) wanneer je zoekt
+  vanaf een onderwerppagina.
+- Met JavaScript verschijnen resultaten tijdens het typen (na 150 ms pauze);
+  zonder JavaScript werkt het als gewoon formulier.
+- Doel: resultaat binnen 20 ms op de server bij 10.000 notities.
+
+#### 4.6 Memos-import
+
+**Bron**: het databasebestand van Memos **v0.31.0**, `memos_prod.db`. Bij een
+Docker-installatie van Memos staat dat standaard in de datamap `/var/opt/memos`.
+Maak de kopie terwijl Memos gestopt is, of neem ook `memos_prod.db-wal` mee.
+
+**Werkwijze voor de gebruiker**:
+
+1. Ga naar **Importeren** en upload `memos_prod.db`.
+2. De app toont een voorbeeld: aantal notities, aantal gearchiveerde notities, en
+   alle tags met aantallen.
+3. Per tag kiest de gebruiker optioneel een onderwerp: een bestaand onderwerp, een
+   nieuw onderwerp met dezelfde naam, of niets (dan gaat de notitie naar
+   Ongesorteerd). Geneste tags (`#huis/tuin`) krijgen als voorstel het pad
+   Huis › Tuin.
+4. Keuze: gearchiveerde Memos-notities wel of niet meenemen (standaard wel, als
+   gearchiveerd).
+5. Na **Importeren** volgt een samenvatting: zoveel geïmporteerd, zoveel
+   overgeslagen omdat ze al bestonden.
+
+**Relevante tabellen in Memos v0.31.0** (uit `store/migration/sqlite/LATEST.sql`):
+
+```sql
+CREATE TABLE memo (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  creator_id INTEGER NOT NULL,
+  created_ts BIGINT NOT NULL,          -- Unix-tijd in seconden
+  updated_ts BIGINT NOT NULL,
+  row_status TEXT NOT NULL,            -- 'NORMAL' of 'ARCHIVED'
+  content TEXT NOT NULL DEFAULT '',
+  visibility TEXT NOT NULL,            -- wordt genegeerd
+  pinned INTEGER NOT NULL DEFAULT 0,
+  payload TEXT NOT NULL DEFAULT '{}',  -- JSON, zie hieronder
+  space_id INTEGER DEFAULT NULL        -- wordt genegeerd
+);
+
+CREATE TABLE memo_relation (
+  memo_id INTEGER NOT NULL,
+  related_memo_id INTEGER NOT NULL,
+  type TEXT NOT NULL                   -- 'COMMENT' of 'REFERENCE'
+);
+
+CREATE TABLE user (id INTEGER PRIMARY KEY, username TEXT, role TEXT, ...);
+CREATE TABLE attachment (id, uid, filename, blob, type, size, memo_id,
+                         storage_type, reference, ...);
+```
+
+`memo.payload` is JSON met onder meer `{"tags": ["huis/tuin"], "property":
+{"title": "…"}}`. Memos berekent de tags en de titel (de eerste H1-kop) zelf uit de
+inhoud, dus de importer gebruikt die direct.
+
+**Wat wordt overgenomen**:
+
+| Memos | Notities |
+|---|---|
+| `content` | `content`, ongewijzigd (tags blijven in de tekst staan) |
+| `created_ts`, `updated_ts` | `created_at`, `updated_at` |
+| `row_status = 'ARCHIVED'` | `archived = 1` |
+| `pinned` | `pinned` |
+| `payload.tags` | rijen in `note_tags`; als `payload` geen tags heeft, worden ze uit de tekst gehaald (`#tag`, `#a/b`) |
+| `payload.property.title` | `title`; leeg als Memos geen titel vond |
+| `uid` | `source = 'memos'`, `source_id` |
+
+**Reacties en verwijzingen**:
+
+- In Memos is een **reactie** een eigen memo met een `COMMENT`-relatie naar de
+  oorspronkelijke memo. Reacties worden geen losse notities: ze komen onderaan de
+  oorspronkelijke notitie onder de kop `## Reacties`, elk met datum, oudste eerst.
+- Een **verwijzing** (`REFERENCE`) tussen twee memo's wordt een regel
+  `Zie ook: [[Titel van de andere notitie]]` onderaan de notitie. Tot de wiki-links
+  in fase 2 werken, is dat gewone tekst.
+
+**Regels**:
+
+- Het geüploade bestand wordt alleen-lezen geopend en na de import verwijderd.
+- Opnieuw importeren is veilig: notities die al bestaan (zelfde `source_id`) worden
+  overgeslagen en niet overschreven.
+- De importer controleert eerst of de tabellen en kolommen hierboven bestaan.
+  Ontbreekt er iets, dan stopt hij met een duidelijke melding in plaats van half te
+  importeren.
+- Bevat de database memo's van meer dan één gebruiker, dan kiest de gebruiker in het
+  voorbeeld wiens memo's worden geïmporteerd. Standaard: de gebruiker met de meeste memo's.
+- Het voorbeeld toont ook hoeveel memo's bijlagen hebben. De bijlagen zelf komen in
+  fase 3.
+- De import gebeurt in één transactie: lukt iets niet, dan verandert er niets.
+
+#### 4.7 Inloggen
+
+- Eén wachtwoord, ingesteld via `NOTITIES_PASSWORD`.
+- Na inloggen een sessie van 30 dagen.
+- Na 5 foute pogingen per minuut vanaf hetzelfde IP-adres volgt een korte pauze.
+
+#### 4.8 Installatie
+
+- Eén Docker-image op basis van een minimale image (bijv. `distroless/static`).
+- Eén volume voor de datamap met `notities.db`.
+- `compose.yaml` als voorbeeld.
+
+### Fase 2: wiki en gemak
+
+- **Wiki-links**: `[[Titel van notitie]]` linkt naar een notitie; bestaat die niet,
+  dan is de link rood en maakt een klik de notitie aan.
+- **Links naar deze notitie** onderaan elke notitie.
+- Overzicht van **openstaande taken** uit alle notities op de startpagina.
+- **Export** naar `.md`-bestanden in een mappenstructuur per onderwerp, als zip.
+- **Automatische back-up**: dagelijks een kopie van de database in de datamap.
+- **Installeerbaar als app** op de telefoon (PWA: manifest en icoon).
+- Onderwerpen handmatig ordenen (slepen of omhoog/omlaag).
+
+### Fase 3: verder uitbouwen
+
+- Bijlagen en afbeeldingen, inclusief import uit Memos.
+- Uitgewerkte vormgeving (richting: het moderne wiki-prototype).
+- Geschiedenis van wijzigingen per notitie.
+
+## 5. Pagina's en routes
+
+Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederlands.
+
+| Methode en pad | Pagina of actie |
+|---|---|
+| `GET /` | Startpagina: onderwerpenboom, aantal ongesorteerde notities, recent gewijzigd |
+| `GET /topics/{id}` | Onderwerp: kruimelpad, beschrijving, subonderwerpen, notities |
+| `GET /topics/new?parent={id}` | Formulier nieuw onderwerp |
+| `POST /topics` | Onderwerp aanmaken |
+| `GET /topics/{id}/edit` | Formulier onderwerp wijzigen of verplaatsen |
+| `POST /topics/{id}` | Onderwerp opslaan |
+| `POST /topics/{id}/delete` | Onderwerp verwijderen |
+| `GET /notes/{id}` | Notitie bekijken |
+| `GET /notes/new?topic={id}` | Formulier nieuwe notitie |
+| `POST /notes` | Notitie aanmaken |
+| `GET /notes/{id}/edit` | Notitie bewerken |
+| `POST /notes/{id}` | Notitie opslaan |
+| `POST /notes/{id}/delete` | Notitie verwijderen |
+| `POST /notes/{id}/task` | Afvinkvakje omzetten (regelnummer in het formulier) |
+| `POST /notes/move` | Eén of meer notities verplaatsen |
+| `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
+| `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken) |
+| `GET /import` | Importpagina |
+| `POST /import/preview` | Memos-bestand uploaden en voorbeeld tonen |
+| `POST /import/run` | Import uitvoeren |
+| `GET /login`, `POST /login`, `POST /logout` | Inloggen en uitloggen |
+| `GET /static/…` | CSS en JavaScript |
+
+## 6. Configuratie
+
+| Variabele | Standaard | Betekenis |
+|---|---|---|
+| `NOTITIES_ADDR` | `:8080` | Adres en poort van de server |
+| `NOTITIES_DATA` | `./data` | Map voor de database en tijdelijke uploads |
+| `NOTITIES_PASSWORD` | (verplicht) | Wachtwoord om in te loggen |
+| `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
+| `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand |
+
+## 7. Kwaliteitseisen
+
+- **Snelheid**: elke pagina binnen 50 ms op de server bij 10.000 notities.
+  Geen externe lettertypen of bibliotheken; één CSS-bestand en één klein JS-bestand.
+- **Betrouwbaarheid**: SQLite in WAL-modus met `foreign_keys=ON`; schrijfacties
+  in transacties.
+- **Veiligheid**: zie CLAUDE.md, "Beveiliging".
+- **Toegankelijkheid**: werkt volledig met het toetsenbord, voldoende contrast,
+  labels bij alle invoervelden.
+- **Telefoon**: bruikbaar vanaf 360 px breed.
+
+## 8. Vormgeving (fase 1)
+
+Bewust sober, zodat de structuur eerst goed staat. Later volgt een eigen ontwerp.
+
+- Systeemlettertype, één tekstkleur, één accentkleur voor links en knoppen.
+- Op brede schermen: links de onderwerpenboom, rechts de inhoud (max. 760 px breed).
+  Op de telefoon klapt de boom in achter een menuknop.
+- Lijsten van notities: titel, onderwerp-pad, datum en een regel voorproefje.
+- Licht en donker thema volgen de instelling van het apparaat.
+- Alle maten en kleuren als CSS-variabelen, zodat een nieuw ontwerp vooral een nieuw
+  CSS-bestand is.
+
+## 9. Beslissingen
+
+| Datum | Beslissing | Reden |
+|---|---|---|
+| 2026-12-16 | Go en SQLite | Snel genoeg, eenvoudig te onderhouden, één binary, snelle builds. |
+| 2026-12-16 | SQLite in plaats van losse `.md`-bestanden | Snel zoeken, verplaatsen en hernoemen zonder extra synchronisatie. Export naar `.md` komt in fase 2. |
+| 2026-12-16 | Onderwerpen in plaats van thema's, onbeperkt genest | Wens van de gebruiker. |
+| 2026-12-16 | Server-gerenderde HTML, JavaScript alleen als verbetering | Snel, eenvoudig, en de layout blijft los van de logica. |
+| 2026-12-16 | Import via het Memos-databasebestand | Werkt zonder API-token en neemt alles in één keer mee. |
+| 2026-12-16 | Importer gericht op Memos v0.31.0 | De versie die de gebruiker draait. Tags en titel komen uit `memo.payload`. |
+| 2026-12-16 | Memos-reacties worden onderdeel van de oorspronkelijke notitie | Een reactie zonder context is als losse notitie niet bruikbaar. |
+
+## 10. Open vragen
+
+- Bevatten de Memos-notities afbeeldingen of bijlagen die snel mee moeten?
+  Nu gepland voor fase 3.
+- Waar gaat de app draaien (NAS, VPS, thuisserver)? Dat bepaalt de HTTPS-aanpak.
