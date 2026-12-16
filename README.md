@@ -81,7 +81,7 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
   **Bijlagen toevoegen**. Onder elke notitie staan de bijlagen als tegels.
 - Bijlagen staan in `data/files/`. Ze zitten niet in de dagelijkse back-up van de
   database, dus neem de hele map `data/` mee in de back-up van de NAS.
-- Stop je 5 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt
+- Stop je 3 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt
   te zien. Tik verder en je bent terug in de Markdown.
 - **Geschiedenis** (tabblad bij een notitie, of klik op "Laatst bewerkt op …"):
   eerdere versies bekijken, vergelijken en terugzetten. Een versie wordt bewaard als

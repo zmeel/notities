@@ -410,7 +410,7 @@ Onderaan elke notitie staat welke notities ernaar linken.
 
 #### 4.19 Voorbeeld tijdens het schrijven
 
-- Stop je 5 seconden met tikken in de editor, dan verschijnt op de plek van de tekst
+- Stop je 3 seconden met tikken in de editor, dan verschijnt op de plek van de tekst
   hoe de notitie eruit komt te zien (titel, opmaak, vinkjes, wiki-links en geplakte
   afbeeldingen die nog niet zijn opgeslagen).
 - De eerste toets brengt je terug naar de Markdown, met de cursor waar hij was; die
@@ -545,7 +545,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Losse Memos-bestanden via de map `data/memos/` in plaats van uploaden | Werkt ook voor veel en grote bestanden; kopiëren op de NAS is eenvoudig. |
 | 2026-12-16 | Een versie per schrijfsessie (10 minuten rust) | Genoeg om terug te kijken, zonder tientallen versies per keer opslaan. |
 | 2026-12-16 | Eigen regel-diff (langste gemeenschappelijke deelrij) in plaats van een bibliotheek | Klein, en geen extra dependency. |
-| 2026-12-16 | Voorbeeld na 5 seconden stilte op de plek van de editor | Wens van de gebruiker. Het tekstvak blijft gefocust, zodat verder typen direct werkt, ook op de telefoon. |
+| 2026-12-16 | Voorbeeld na 3 seconden stilte op de plek van de editor | Wens van de gebruiker (eerst 5 seconden, daarna 3). Het tekstvak blijft gefocust, zodat verder typen direct werkt, ook op de telefoon. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

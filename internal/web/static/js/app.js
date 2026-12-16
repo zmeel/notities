@@ -4,7 +4,7 @@
 const LIVE_SEARCH_DELAY = 150;
 const MOVE_TARGET_KEY = "notities.moveTarget";
 const MIN_TOC_HEADINGS = 2;
-const PREVIEW_DELAY = 5000;
+const PREVIEW_DELAY = 3000;
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
