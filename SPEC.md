@@ -255,10 +255,10 @@ inhoud, dus de importer gebruikt die direct.
 #### 4.8 Installatie
 
 - Eén Docker-image op basis van een minimale image (bijv. `distroless/static`).
-- Eén volume voor de datamap met `notities.db`; op de NAS is dat
-  `/volume1/docker/notities`.
-- `compose.yaml` als voorbeeld. Omdat die map van root is, draait de container
-  daar als root (`user: "0:0"`). Wie dat niet wil, geeft de map eenmalig aan
+- De app staat op de NAS in `/volume1/docker/notities`; de data in de submap
+  `data/` daarvan (`./data` in `compose.yaml`, genegeerd door git).
+- `compose.yaml` als voorbeeld. Omdat de map van root is, draait de container
+  als root (`user: "0:0"`). Wie dat niet wil, geeft `data/` eenmalig aan
   uid 65532 (de `nonroot`-gebruiker van de image) en haalt die regel weg.
 
 ### Fase 2: wiki en gemak
@@ -355,7 +355,7 @@ Bewust sober, zodat de structuur eerst goed staat. Later volgt een eigen ontwerp
 | 2026-12-16 | Memos-reacties worden onderdeel van de oorspronkelijke notitie | Een reactie zonder context is als losse notitie niet bruikbaar. |
 | 2026-12-16 | Titel = eerste regel tekst als er geen titel is ingevuld | Eenvoudig en voorspelbaar; werkt ook voor Memos-notities zonder kop. |
 | 2026-12-16 | Vastzetten en archiveren als losse acties op de notitiepagina | Memos kent beide; zo gaat er bij de import niets verloren. |
-| 2026-12-16 | Datamap `/volume1/docker/notities` (van root); container draait daar als root | Zo werkt het zonder de rechten op de NAS aan te passen. |
+| 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen
 

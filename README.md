@@ -9,22 +9,31 @@ Wat de app moet kunnen staat in [SPEC.md](SPEC.md); hoe we hem bouwen in
 
 ## Draaien op de NAS (Docker)
 
-1. Zet het wachtwoord in een bestand `.env` naast `compose.yaml`:
+De app staat in `/volume1/docker/notities`, de data in de submap `data/`.
 
-   ```sh
-   NOTITIES_PASSWORD=een-lang-wachtwoord
-   ```
+Eerste keer:
 
-2. Start de app:
+```sh
+sudo git clone -b claude/spec-en-richtlijnen https://github.com/zmeel/notities.git /volume1/docker/notities
+cd /volume1/docker/notities
+echo 'NOTITIES_PASSWORD=kies-een-lang-wachtwoord' | sudo tee .env
+sudo chmod 600 .env
+sudo docker compose up -d --build
+```
 
-   ```sh
-   docker compose up -d --build
-   ```
+Bijwerken:
 
-3. Open `http://<adres-van-de-nas>:8080` en log in.
+```sh
+cd /volume1/docker/notities
+sudo git pull
+sudo docker compose up -d --build
+```
 
-De database staat in `/volume1/docker/notities/notities.db`. Maak van die map een
-back-up; meer is niet nodig.
+Open daarna `http://<adres-van-de-nas>:8080` en log in.
+
+De database staat in `/volume1/docker/notities/data/notities.db`. Maak van de map
+`data/` een back-up; meer is niet nodig. Git negeert `data/` en `.env`, dus
+`git pull` raakt ze niet aan.
 
 **HTTPS.** Het sessiecookie wordt standaard alleen over HTTPS verstuurd. Zet de
 app dus achter een reverse proxy met HTTPS (bijvoorbeeld die van de NAS). Wil je

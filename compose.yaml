@@ -2,9 +2,9 @@ services:
   notities:
     build: .
     restart: unless-stopped
-    # /volume1/docker/notities belongs to root, so the container runs as root
-    # to be able to write there. Prefer a non-root user? Run once:
-    #   chown -R 65532:65532 /volume1/docker/notities
+    # The app folder on the NAS belongs to root, so the container runs as root
+    # to be able to write in ./data. Prefer a non-root user? Run once:
+    #   chown -R 65532:65532 ./data
     # and remove this line.
     user: "0:0"
     ports:
@@ -15,4 +15,5 @@ services:
       # Without HTTPS in front (only for testing on your own network):
       # NOTITIES_SECURE_COOKIE: "false"
     volumes:
-      - /volume1/docker/notities:/data
+      # The database lives next to the code, in ./data (ignored by git).
+      - ./data:/data
