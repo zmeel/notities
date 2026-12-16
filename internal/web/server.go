@@ -31,6 +31,9 @@ type Server struct {
 	pages    map[string]*template.Template
 	limiter  *loginLimiter
 	handler  http.Handler
+
+	static       fs.FS  // the embedded static directory
+	assetVersion string // fingerprint of the static files, see assetVersion
 }
 
 // New prepares a server. It fails when a template cannot be parsed.
@@ -40,6 +43,9 @@ func New(cfg Config, st *store.Store) (*Server, error) {
 		store:    st,
 		markdown: markdown.NewRenderer(),
 		limiter:  newLoginLimiter(),
+	}
+	if err := s.loadStatic(); err != nil {
+		return nil, err
 	}
 	pages, err := loadPages(s.templateFuncs())
 	if err != nil {
@@ -59,7 +65,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // static files requires a session. Cross-origin form posts are refused.
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("GET /static/", staticHandler())
+	mux.Handle("GET /static/", staticHandler(s.static))
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.HandleFunc("POST /login", s.login)
 	mux.Handle("/", s.requireLogin(s.appRoutes()))
@@ -78,13 +84,13 @@ func (s *Server) appRoutes() http.Handler {
 	return mux
 }
 
-// staticHandler serves CSS and JavaScript. They are small and change only
-// with a new release, so browsers may cache them for an hour.
-func staticHandler() http.Handler {
-	static, _ := fs.Sub(files, "static") // fails only for an invalid name, and "static" is valid
-	fileServer := http.StripPrefix("/static/", http.FileServerFS(static))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "public, max-age=3600")
-		fileServer.ServeHTTP(w, r)
-	})
+// loadStatic finds the embedded static files and fingerprints them.
+func (s *Server) loadStatic() error {
+	static, err := fs.Sub(files, "static")
+	if err != nil {
+		return fmt.Errorf("open static files: %w", err)
+	}
+	s.static = static
+	s.assetVersion, err = assetVersion(static)
+	return err
 }

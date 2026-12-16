@@ -16,6 +16,7 @@ import (
 // templateFuncs are the helpers templates can call.
 func (s *Server) templateFuncs() template.FuncMap {
 	return template.FuncMap{
+		"asset":        s.assetURL,
 		"title":        noteTitle,
 		"summary":      noteSummary,
 		"markdown":     s.renderMarkdown,
