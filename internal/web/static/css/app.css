@@ -626,6 +626,22 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .file-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0.75rem 0 0; font-size: 0.9rem; }
 .file-field label { color: var(--color-muted); }
 .file-field .hint { margin: 0; }
+/* The preview takes the place of the text field, which stays focused but
+   invisible, so the next key goes straight into the text. */
+.editor { position: relative; }
+.editor textarea.is-previewing {
+  position: absolute; opacity: 0; pointer-events: none;
+  height: 1px !important; min-height: 0; padding: 0; border: 0; resize: none;
+}
+.editor-preview {
+  min-height: 20rem; padding: 0.9rem 1rem;
+  border: 1px dashed var(--color-border); border-radius: 12px;
+  cursor: text;
+}
+.editor-preview .page-title { margin-top: 0.25rem; }
+.preview-label {
+  margin: 0 0 0.5rem; font-size: var(--text-small); color: var(--color-muted);
+}
 .editor textarea.is-dropping { border-color: var(--color-link); box-shadow: 0 0 0 3px var(--color-link-bg); }
 
 .markdown img { max-width: 100%; height: auto; border-radius: var(--radius); }

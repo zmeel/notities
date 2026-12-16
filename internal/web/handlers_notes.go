@@ -15,6 +15,7 @@ import (
 func (s *Server) noteRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /notes/new", s.newNote)
 	mux.HandleFunc("GET /notes/titles", s.noteTitles)
+	mux.HandleFunc("POST /notes/preview", s.notePreview)
 	mux.HandleFunc("POST /notes", s.createNote)
 	mux.HandleFunc("POST /notes/move", s.moveNotes)
 	mux.HandleFunc("GET /notes/{id}", s.showNote)

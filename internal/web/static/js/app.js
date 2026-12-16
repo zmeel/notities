@@ -4,6 +4,7 @@
 const LIVE_SEARCH_DELAY = 150;
 const MOVE_TARGET_KEY = "notities.moveTarget";
 const MIN_TOC_HEADINGS = 2;
+const PREVIEW_DELAY = 5000;
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
@@ -351,6 +352,90 @@ function insertAtCursor(editor, text) {
   editor.focus();
 }
 
+// setupAutoPreview shows the formatted note when you stop typing for a
+// moment, and goes back to the Markdown as soon as you type again. The text
+// field keeps the focus all the time, so on a phone the keyboard stays open
+// and the next key goes straight into the text.
+function setupAutoPreview() {
+  const form = document.querySelector("[data-note-editor]");
+  const preview = document.querySelector("[data-editor-preview]");
+  if (!form || !preview) return;
+  const editor = form.querySelector("textarea");
+  const state = { timer: 0, request: 0, scrollY: 0, imageURLs: [] };
+  const back = () => hidePreview(editor, preview, state);
+  editor.addEventListener("keydown", back);
+  editor.addEventListener("input", () => {
+    back();
+    clearTimeout(state.timer);
+    state.timer = setTimeout(() => showPreview(form, preview, state), PREVIEW_DELAY);
+  });
+  // preventDefault keeps the focus in the text field.
+  preview.addEventListener("mousedown", (event) => { event.preventDefault(); back(); editor.focus(); });
+  preview.addEventListener("click", (event) => event.preventDefault());
+}
+
+async function showPreview(form, preview, state) {
+  const editor = form.querySelector("textarea");
+  if (document.activeElement !== editor || editor.value.trim() === "") return;
+  const request = state.request;
+  const html = await fetchPreview(form, editor);
+  if (html === null || request !== state.request) return; // typed again meanwhile
+  preview.querySelector("[data-preview-content]").innerHTML = html;
+  showPendingImages(preview, form, state);
+  const suggestions = form.querySelector("[data-link-suggestions]");
+  if (suggestions) suggestions.hidden = true;
+  state.scrollY = window.scrollY;
+  const ratio = editor.value ? editor.selectionStart / editor.value.length : 0;
+  const before = pointAt(editor, ratio);
+  editor.classList.add("is-previewing");
+  preview.hidden = false;
+  window.scrollBy(0, pointAt(preview, ratio) - before);
+}
+
+// pointAt is the place on screen that lies ratio of the way down el; it
+// keeps the part you were writing in view when the preview appears.
+function pointAt(el, ratio) {
+  const rect = el.getBoundingClientRect();
+  return rect.top + ratio * rect.height;
+}
+
+async function fetchPreview(form, editor) {
+  const body = new URLSearchParams({
+    title: form.querySelector('[name="title"]').value,
+    content: editor.value,
+    topic: form.querySelector('[name="topic"]').value,
+  });
+  try {
+    const response = await fetch("/notes/preview", { method: "POST", body });
+    return response.ok ? await response.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+// showPendingImages shows pasted pictures that are not uploaded yet.
+function showPendingImages(preview, form, state) {
+  const input = form.querySelector("[data-file-input]");
+  for (const img of preview.querySelectorAll('img[src^="bijlage:"]')) {
+    const name = decodeURIComponent(img.getAttribute("src").slice("bijlage:".length));
+    const file = input && [...input.files].find((f) => f.name === name);
+    if (!file) continue;
+    const url = URL.createObjectURL(file);
+    state.imageURLs.push(url);
+    img.src = url;
+  }
+}
+
+function hidePreview(editor, preview, state) {
+  state.request++; // a preview still on its way is no longer wanted
+  if (preview.hidden) return;
+  preview.hidden = true;
+  editor.classList.remove("is-previewing");
+  window.scrollTo(0, state.scrollY);
+  state.imageURLs.forEach((url) => URL.revokeObjectURL(url));
+  state.imageURLs = [];
+}
+
 // setupConfirmations asks before forms with data-confirm are sent.
 function setupConfirmations() {
   document.addEventListener("submit", (event) => {
@@ -376,5 +461,6 @@ setupAutogrow();
 setupLinkSuggestions();
 setupImportChoices();
 setupFileDrop();
+setupAutoPreview();
 setupConfirmations();
 registerServiceWorker();
