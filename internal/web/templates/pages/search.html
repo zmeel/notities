@@ -1,0 +1,44 @@
+{{define "content"}}
+<h1>Zoeken</h1>
+<form class="search-page-form" action="/search" method="get" role="search" data-live-search>
+  <label for="live-search">Zoek in titels en tekst</label>
+  <input id="live-search" type="search" name="q" value="{{.Data.Query}}" autocomplete="off" autofocus>
+  {{if .Data.TopicID}}
+    <label class="search-scope">
+      <input type="checkbox" name="topic" value="{{.Data.TopicID}}" checked>
+      alleen in {{.Tree.PathName .Data.TopicID}}
+    </label>
+  {{end}}
+  <button type="submit">Zoek</button>
+</form>
+<div id="search-results" aria-live="polite">
+  {{template "results" .}}
+</div>
+{{end}}
+
+{{define "results"}}
+{{if .Data.Query}}
+  <p class="result-count">
+    {{len .Data.Results}} {{if eq (len .Data.Results) 1}}resultaat{{else}}resultaten{{end}}
+    voor “{{.Data.Query}}”
+  </p>
+  {{if .Data.Results}}
+    <form method="post" action="/notes/move" class="move-form" data-move-form>
+      <input type="hidden" name="back" value="{{.Data.Back}}">
+      {{template "move-bar" (noteList nil .Tree "" false)}}
+      <ul class="note-list">
+        {{range .Data.Results}}
+          <li class="note-item">
+            <input type="checkbox" name="id" value="{{.ID}}" aria-label="Selecteer {{title .Note}}">
+            <div class="note-item-body">
+              <a class="note-title" href="/notes/{{.ID}}">{{title .Note}}</a>
+              <p class="note-summary">{{snippet .Snippet}}</p>
+              <p class="note-meta">{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}} · {{date .UpdatedAt}}{{if .Archived}} · gearchiveerd{{end}}</p>
+            </div>
+          </li>
+        {{end}}
+      </ul>
+    </form>
+  {{end}}
+{{end}}
+{{end}}

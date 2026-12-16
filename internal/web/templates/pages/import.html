@@ -1,0 +1,28 @@
+{{define "content"}}
+<h1>Importeren uit Memos</h1>
+{{with .Data}}<p class="error" role="alert">{{.}}</p>{{end}}
+
+<p class="lead">
+  Importeer al je notities uit Memos v0.31 in één keer. Eerst zie je een voorbeeld;
+  er verandert pas iets als je op Importeren klikt.
+</p>
+
+<ol class="steps">
+  <li>Stop Memos even, zodat de database compleet is.</li>
+  <li>
+    Kopieer het bestand <code>memos_prod.db</code> uit de datamap van Memos.
+    Bij een Docker-installatie is dat meestal <code>/var/opt/memos</code>.
+  </li>
+  <li>Kies het bestand hieronder.</li>
+</ol>
+
+<form method="post" action="/import/preview" enctype="multipart/form-data" class="form">
+  <label for="memos-file">Memos-database</label>
+  <input id="memos-file" type="file" name="file" accept=".db,.sqlite,.sqlite3" required>
+  <p class="actions"><button type="submit">Voorbeeld bekijken</button></p>
+</form>
+
+<p class="muted">
+  Opnieuw importeren is veilig: notities die al zijn geïmporteerd, worden overgeslagen.
+</p>
+{{end}}

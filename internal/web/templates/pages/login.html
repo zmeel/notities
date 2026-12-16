@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Notities</h1>
+{{with .Data}}<p class="error" role="alert">{{.}}</p>{{end}}
+<form method="post" action="/login" class="form">
+  <label for="password">Wachtwoord</label>
+  <input id="password" type="password" name="password" autocomplete="current-password" required autofocus>
+  <p class="actions"><button type="submit">Inloggen</button></p>
+</form>
+{{end}}

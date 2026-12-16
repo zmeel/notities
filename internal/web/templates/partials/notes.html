@@ -1,0 +1,59 @@
+{{/* A list of notes. With .Back set, notes can be selected and moved. */}}
+{{define "note-list"}}
+{{if .Notes}}
+  {{if .Back}}
+  <form method="post" action="/notes/move" class="move-form" data-move-form>
+    <input type="hidden" name="back" value="{{.Back}}">
+    {{template "move-bar" .}}
+  {{end}}
+  <ul class="note-list">
+    {{range .Notes}}
+      <li class="note-item">
+        {{if $.Back}}
+          <input type="checkbox" name="id" value="{{.ID}}" aria-label="Selecteer {{title .}}">
+        {{end}}
+        <div class="note-item-body">
+          <a class="note-title" href="/notes/{{.ID}}">{{title .}}</a>
+          {{if .Pinned}}<span class="badge">vastgezet</span>{{end}}
+          {{with summary .}}<p class="note-summary">{{.}}</p>{{end}}
+          <p class="note-meta">
+            {{if $.ShowPath}}{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}} · {{end}}
+            {{date .UpdatedAt}}
+            {{range .Tags}}<span class="tag">#{{.}}</span> {{end}}
+          </p>
+        </div>
+      </li>
+    {{end}}
+  </ul>
+  {{if .Back}}</form>{{end}}
+{{else}}
+  <p class="muted">Geen notities.</p>
+{{end}}
+{{end}}
+
+{{define "move-bar"}}
+<fieldset class="move-bar">
+  <legend>Geselecteerde notities verplaatsen</legend>
+  <label class="select-all" hidden>
+    <input type="checkbox" data-select-all> Alles selecteren
+    (<span data-selected-count>0</span> gekozen)
+  </label>
+  <label for="move-target">Naar</label>
+  <select id="move-target" name="target" data-move-target>
+    <option value="" selected>Kies een onderwerp…</option>
+    {{range topicOptions .Tree -1 0 "Ongesorteerd"}}
+      <option value="{{.Value}}">{{.Label}}</option>
+    {{end}}
+  </select>
+  <label for="move-new">of nieuw onderwerp</label>
+  <input id="move-new" type="text" name="new_topic" placeholder="bijv. Huis/Tuin">
+  <button type="submit">Verplaatsen</button>
+</fieldset>
+{{end}}
+
+{{define "breadcrumb"}}
+<nav class="breadcrumb" aria-label="Kruimelpad">
+  <a href="/">Alle onderwerpen</a>
+  {{range .}} › <a href="{{.URL}}">{{.Label}}</a>{{end}}
+</nav>
+{{end}}

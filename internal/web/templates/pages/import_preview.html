@@ -1,0 +1,73 @@
+{{define "content"}}
+{{$p := .Data.Preview}}
+<h1>Voorbeeld van de import</h1>
+
+{{if gt (len $p.Creators) 1}}
+  <form method="post" action="/import/preview" class="form inline-form">
+    <input type="hidden" name="token" value="{{.Data.Token}}">
+    <label for="creator-choice">Memo's van gebruiker</label>
+    <select id="creator-choice" name="creator">
+      {{range $p.Creators}}
+        <option value="{{.ID}}"{{if eq .ID $p.CreatorID}} selected{{end}}>{{.Username}} ({{.Memos}} memo's)</option>
+      {{end}}
+    </select>
+    <button type="submit" class="secondary">Toon</button>
+  </form>
+{{end}}
+
+<ul class="summary-list">
+  <li><strong>{{$p.Memos}}</strong> memo's worden notities</li>
+  {{with $p.Comments}}<li><strong>{{.}}</strong> reacties komen onderaan de memo waar ze bij horen</li>{{end}}
+  {{with $p.Archived}}<li><strong>{{.}}</strong> memo's zijn gearchiveerd</li>{{end}}
+  {{with $p.Untagged}}<li><strong>{{.}}</strong> memo's hebben geen tag en komen in Ongesorteerd</li>{{end}}
+  {{with $p.WithAttachments}}<li><strong>{{.}}</strong> memo's hebben bijlagen; die worden nog niet meegenomen</li>{{end}}
+</ul>
+
+<form method="post" action="/import/run" class="form">
+  <input type="hidden" name="token" value="{{.Data.Token}}">
+  <input type="hidden" name="creator" value="{{$p.CreatorID}}">
+
+  {{if .Data.Rows}}
+    <h2>Waar gaan de tags heen?</h2>
+    <p class="muted">
+      Per tag kies je een onderwerp. "Nieuw onderwerp" maakt het pad aan (of gebruikt het
+      als het al bestaat); met een <code>/</code> maak je subonderwerpen. Je kunt alles
+      later nog verplaatsen.
+    </p>
+    <div class="table-wrap">
+      <table class="tag-table">
+        <thead><tr><th scope="col">Tag</th><th scope="col">Memo's</th><th scope="col">Naar</th><th scope="col">Nieuw onderwerp</th></tr></thead>
+        <tbody>
+          {{range $i, $row := .Data.Rows}}
+            <tr>
+              <th scope="row">#{{$row.Tag}}<input type="hidden" name="tag" value="{{$row.Tag}}"></th>
+              <td>{{$row.Count}}</td>
+              <td>
+                <label class="visually-hidden" for="choice-{{$i}}">Bestemming voor #{{$row.Tag}}</label>
+                <select id="choice-{{$i}}" name="choice" data-import-choice>
+                  <option value="new" selected>Nieuw onderwerp</option>
+                  <option value="">Ongesorteerd</option>
+                  {{range topicOptions $.Tree -1 0 ""}}{{if ne .Value "0"}}<option value="{{.Value}}">{{.Label}}</option>{{end}}{{end}}
+                </select>
+              </td>
+              <td>
+                <label class="visually-hidden" for="path-{{$i}}">Nieuw onderwerp voor #{{$row.Tag}}</label>
+                <input id="path-{{$i}}" type="text" name="path" value="{{$row.SuggestedPath}}">
+              </td>
+            </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  {{end}}
+
+  {{if $p.Archived}}
+    <label class="checkbox"><input type="checkbox" name="skip_archived" value="1"> Gearchiveerde memo's overslaan</label>
+  {{end}}
+
+  <p class="actions">
+    <button type="submit">Importeren</button>
+    <a href="/import">Ander bestand kiezen</a>
+  </p>
+</form>
+{{end}}

@@ -63,9 +63,9 @@ geplaatst; dat controleert de code bij elke verplaatsing.
 | `source_id` | TEXT | Het id in de bron. Samen met `source` uniek, zodat een import nooit dubbel wordt uitgevoerd. |
 | `created_at`, `updated_at` | INTEGER | Bij import overgenomen uit de bron. |
 
-**Weergegeven titel**: de `title` als die is ingevuld. Anders de eerste Markdown-kop
-in de inhoud, of anders de eerste regel tekst, ingekort tot 80 tekens zonder
-Markdown-tekens en zonder tags. Memos-notities hebben geen titel, dus dit is belangrijk.
+**Weergegeven titel**: de `title` als die is ingevuld. Anders de eerste regel tekst
+van de inhoud (buiten codeblokken), ingekort tot 80 tekens zonder Markdown-tekens.
+Is die regel een kop, dan is dat dus de kop. Memos-notities hebben geen titel, dus dit is belangrijk.
 
 ### note_tags
 
@@ -255,8 +255,11 @@ inhoud, dus de importer gebruikt die direct.
 #### 4.8 Installatie
 
 - Eén Docker-image op basis van een minimale image (bijv. `distroless/static`).
-- Eén volume voor de datamap met `notities.db`.
-- `compose.yaml` als voorbeeld.
+- Eén volume voor de datamap met `notities.db`; op de NAS is dat
+  `/volume1/docker/notities`.
+- `compose.yaml` als voorbeeld. Omdat die map van root is, draait de container
+  daar als root (`user: "0:0"`). Wie dat niet wil, geeft de map eenmalig aan
+  uid 65532 (de `nonroot`-gebruiker van de image) en haalt die regel weg.
 
 ### Fase 2: wiki en gemak
 
@@ -294,7 +297,9 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /notes/{id}/edit` | Notitie bewerken |
 | `POST /notes/{id}` | Notitie opslaan |
 | `POST /notes/{id}/delete` | Notitie verwijderen |
-| `POST /notes/{id}/task` | Afvinkvakje omzetten (regelnummer in het formulier) |
+| `POST /notes/{id}/pin` | Notitie vastzetten of losmaken |
+| `POST /notes/{id}/archive` | Notitie archiveren of terugzetten |
+| `POST /notes/{id}/task` | Afvinkvakje omzetten (volgnummer van het vakje in het formulier) |
 | `POST /notes/move` | Eén of meer notities verplaatsen |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
 | `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken) |
@@ -348,6 +353,9 @@ Bewust sober, zodat de structuur eerst goed staat. Later volgt een eigen ontwerp
 | 2026-12-16 | Import via het Memos-databasebestand | Werkt zonder API-token en neemt alles in één keer mee. |
 | 2026-12-16 | Importer gericht op Memos v0.31.0 | De versie die de gebruiker draait. Tags en titel komen uit `memo.payload`. |
 | 2026-12-16 | Memos-reacties worden onderdeel van de oorspronkelijke notitie | Een reactie zonder context is als losse notitie niet bruikbaar. |
+| 2026-12-16 | Titel = eerste regel tekst als er geen titel is ingevuld | Eenvoudig en voorspelbaar; werkt ook voor Memos-notities zonder kop. |
+| 2026-12-16 | Vastzetten en archiveren als losse acties op de notitiepagina | Memos kent beide; zo gaat er bij de import niets verloren. |
+| 2026-12-16 | Datamap `/volume1/docker/notities` (van root); container draait daar als root | Zo werkt het zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen
 

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{if .Title}}{{.Title}} · {{end}}Notities</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+{{if .LoggedIn}}
+  <header class="site-header">
+    <a class="site-name" href="/">Notities</a>
+    <form class="search-form" action="/search" method="get" role="search">
+      <label class="visually-hidden" for="search-input">Zoeken</label>
+      <input id="search-input" type="search" name="q" value="{{.Query}}"
+             placeholder="Zoeken ( / )" autocomplete="off">
+      {{with .CurrentTopic}}
+        <label class="search-scope">
+          <input type="checkbox" name="topic" value="{{.}}"> alleen in {{$.Tree.PathName .}}
+        </label>
+      {{end}}
+      <button type="submit">Zoek</button>
+    </form>
+    <a class="jump-to-topics" href="#topics">Onderwerpen</a>
+  </header>
+  <div class="layout">
+    <main id="main">
+      {{with .Flash}}<p class="flash" role="status">{{.}}</p>{{end}}
+      {{template "content" .}}
+    </main>
+    <nav id="topics" class="sidebar" aria-label="Onderwerpen">
+      {{template "sidebar" .}}
+    </nav>
+  </div>
+{{else}}
+  <main class="login">
+    {{template "content" .}}
+  </main>
+{{end}}
+</body>
+</html>

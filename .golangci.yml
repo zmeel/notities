@@ -1,0 +1,15 @@
+version: "2"
+
+linters:
+  enable:
+    - funlen
+  settings:
+    funlen:
+      # House rule: no function longer than 20 lines (see CLAUDE.md).
+      lines: 20
+      statements: -1
+  exclusions:
+    presets:
+      # Allows "defer rows.Close()" and similar. Where a Close error matters,
+      # such as after writing a file, the code checks it explicitly.
+      - std-error-handling

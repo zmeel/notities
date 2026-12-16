@@ -1,0 +1,18 @@
+services:
+  notities:
+    build: .
+    restart: unless-stopped
+    # /volume1/docker/notities belongs to root, so the container runs as root
+    # to be able to write there. Prefer a non-root user? Run once:
+    #   chown -R 65532:65532 /volume1/docker/notities
+    # and remove this line.
+    user: "0:0"
+    ports:
+      - "8080:8080"
+    environment:
+      # Set the password in a .env file next to this file: NOTITIES_PASSWORD=...
+      NOTITIES_PASSWORD: ${NOTITIES_PASSWORD:?zet NOTITIES_PASSWORD in .env}
+      # Without HTTPS in front (only for testing on your own network):
+      # NOTITIES_SECURE_COOKIE: "false"
+    volumes:
+      - /volume1/docker/notities:/data

@@ -1,0 +1,26 @@
+{{define "content"}}
+{{with .Data.Topic}}
+  {{template "breadcrumb" (crumbs $.Tree .ID false)}}
+  <h1>{{.Name}}</h1>
+  {{with .Description}}<div class="markdown description">{{markdown .}}</div>{{end}}
+  <p class="actions">
+    <a class="button" href="/notes/new?topic={{.ID}}">Nieuwe notitie</a>
+    <a class="button secondary" href="/topics/new?parent={{.ID}}">Nieuw subonderwerp</a>
+    <a class="button secondary" href="/topics/{{.ID}}/edit">Wijzigen</a>
+  </p>
+{{end}}
+
+{{with $.Tree.Node .Data.Topic.ID}}{{with .Children}}
+  <section>
+    <h2>Subonderwerpen</h2>
+    <ul class="topic-list">
+      {{range .}}<li><a href="/topics/{{.ID}}">{{.Name}}</a> <span class="count">{{.TotalCount}}</span></li>{{end}}
+    </ul>
+  </section>
+{{end}}{{end}}
+
+<section>
+  <h2>Notities</h2>
+  {{template "note-list" (noteList .Data.Notes .Tree (printf "/topics/%d" .Data.Topic.ID) false)}}
+</section>
+{{end}}

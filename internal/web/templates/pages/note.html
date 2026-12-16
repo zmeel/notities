@@ -1,0 +1,49 @@
+{{define "content"}}
+{{$n := .Data.Note}}
+{{template "breadcrumb" (crumbs .Tree $n.TopicID true)}}
+
+<article class="note">
+  <h1{{if not .Data.ShowTitle}} class="visually-hidden"{{end}}>{{.Data.Title}}</h1>
+  <p class="note-meta">
+    Gewijzigd {{datetime $n.UpdatedAt}} · gemaakt {{date $n.CreatedAt}}
+    {{if $n.Pinned}} · vastgezet{{end}}
+    {{if $n.Archived}} · gearchiveerd{{end}}
+    {{range $n.Tags}} <span class="tag">#{{.}}</span>{{end}}
+  </p>
+  <div class="markdown" data-task-url="/notes/{{$n.ID}}/task">{{.Data.HTML}}</div>
+</article>
+
+<section class="note-actions" aria-label="Acties">
+  <a class="button" href="/notes/{{$n.ID}}/edit">Bewerken</a>
+  <form method="post" action="/notes/{{$n.ID}}/pin">
+    <input type="hidden" name="value" value="{{if $n.Pinned}}0{{else}}1{{end}}">
+    <button type="submit" class="secondary">{{if $n.Pinned}}Losmaken{{else}}Vastzetten{{end}}</button>
+  </form>
+  <form method="post" action="/notes/{{$n.ID}}/archive">
+    <input type="hidden" name="value" value="{{if $n.Archived}}0{{else}}1{{end}}">
+    <button type="submit" class="secondary">{{if $n.Archived}}Terugzetten uit archief{{else}}Archiveren{{end}}</button>
+  </form>
+</section>
+
+<form method="post" action="/notes/move" class="move-single">
+  <input type="hidden" name="id" value="{{$n.ID}}">
+  <input type="hidden" name="back" value="/notes/{{$n.ID}}">
+  <label for="move-target">Verplaats naar</label>
+  <select id="move-target" name="target">
+    {{range topicOptions .Tree $n.TopicID 0 "Ongesorteerd"}}
+      <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+    {{end}}
+  </select>
+  <label for="move-new">of nieuw onderwerp</label>
+  <input id="move-new" type="text" name="new_topic" placeholder="bijv. Huis/Tuin">
+  <button type="submit">Verplaatsen</button>
+</form>
+
+<details class="danger-zone">
+  <summary>Notitie verwijderen…</summary>
+  <form method="post" action="/notes/{{$n.ID}}/delete">
+    <p>De notitie wordt definitief verwijderd. Archiveren kan ook: dan blijft ze vindbaar met zoeken.</p>
+    <button type="submit" class="danger">Ja, verwijder deze notitie</button>
+  </form>
+</details>
+{{end}}

@@ -1,0 +1,176 @@
+package web
+
+import (
+	"context"
+	"errors"
+	"html/template"
+	"net/http"
+	"strconv"
+
+	"github.com/zmeel/notities/internal/markdown"
+	"github.com/zmeel/notities/internal/store"
+)
+
+func (s *Server) noteRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /notes/new", s.newNote)
+	mux.HandleFunc("POST /notes", s.createNote)
+	mux.HandleFunc("POST /notes/move", s.moveNotes)
+	mux.HandleFunc("GET /notes/{id}", s.showNote)
+	mux.HandleFunc("GET /notes/{id}/edit", s.editNote)
+	mux.HandleFunc("POST /notes/{id}", s.updateNote)
+	mux.HandleFunc("POST /notes/{id}/delete", s.deleteNote)
+	mux.HandleFunc("POST /notes/{id}/pin", s.pinNote)
+	mux.HandleFunc("POST /notes/{id}/archive", s.archiveNote)
+	mux.HandleFunc("POST /notes/{id}/task", s.toggleTask)
+}
+
+type noteData struct {
+	Note      store.Note
+	Title     string
+	ShowTitle bool // false when the content itself starts with the title
+	HTML      template.HTML
+}
+
+func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
+	note, ok := s.loadNote(w, r)
+	if !ok {
+		return
+	}
+	data := noteData{
+		Note:      note,
+		Title:     noteTitle(note),
+		ShowTitle: note.Title != "",
+		HTML:      s.renderMarkdown(note.Content),
+	}
+	s.renderInTopic(w, r, "note", data.Title, note.TopicID, data)
+}
+
+// loadNote reads the note from the {id} in the URL. When that fails it has
+// already answered the request and returns false.
+func (s *Server) loadNote(w http.ResponseWriter, r *http.Request) (store.Note, bool) {
+	id, err := pathID(r)
+	if err == nil {
+		var note store.Note
+		if note, err = s.store.Note(r.Context(), id); err == nil {
+			return note, true
+		}
+	}
+	s.fail(w, r, err)
+	return store.Note{}, false
+}
+
+func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
+	note := store.Note{TopicID: formID(r, "topic")}
+	s.renderInTopic(w, r, "note_form", "Nieuwe notitie", note.TopicID, note)
+}
+
+func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
+	in := noteInput(r)
+	id, err := s.store.CreateNote(r.Context(), in)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	redirect(w, r, noteURL(id))
+}
+
+// noteInput reads the note form. Tags come from the text, like in Memos.
+func noteInput(r *http.Request) store.NoteInput {
+	content := r.FormValue("content")
+	return store.NoteInput{
+		TopicID: formID(r, "topic"),
+		Title:   r.FormValue("title"),
+		Content: content,
+		Tags:    markdown.Tags(content),
+	}
+}
+
+func (s *Server) editNote(w http.ResponseWriter, r *http.Request) {
+	note, ok := s.loadNote(w, r)
+	if !ok {
+		return
+	}
+	s.renderInTopic(w, r, "note_form", "Notitie bewerken", note.TopicID, note)
+}
+
+// updateNote saves the text and, when a different topic was chosen, moves the note.
+func (s *Server) updateNote(w http.ResponseWriter, r *http.Request) {
+	note, ok := s.loadNote(w, r)
+	if !ok {
+		return
+	}
+	in := noteInput(r)
+	err := s.store.UpdateNote(r.Context(), note.ID, in)
+	if err == nil && in.TopicID != note.TopicID {
+		_, err = s.store.MoveNotes(r.Context(), []int64{note.ID}, in.TopicID)
+	}
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	redirect(w, r, noteURL(note.ID))
+}
+
+func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {
+	note, ok := s.loadNote(w, r)
+	if !ok {
+		return
+	}
+	if err := s.store.DeleteNote(r.Context(), note.ID); err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	setFlash(w, "Notitie “"+noteTitle(note)+"” is verwijderd.")
+	redirect(w, r, topicURL(note.TopicID))
+}
+
+func (s *Server) pinNote(w http.ResponseWriter, r *http.Request) {
+	s.setFlag(w, r, s.store.SetPinned)
+}
+
+func (s *Server) archiveNote(w http.ResponseWriter, r *http.Request) {
+	s.setFlag(w, r, s.store.SetArchived)
+}
+
+// setFlag handles the pin and archive buttons; the form sends value=1 or 0.
+func (s *Server) setFlag(w http.ResponseWriter, r *http.Request, set func(ctx context.Context, id int64, on bool) error) {
+	id, err := pathID(r)
+	if err == nil {
+		err = set(r.Context(), id, r.FormValue("value") == "1")
+	}
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	redirect(w, r, noteURL(id))
+}
+
+// toggleTask ticks a checkbox in the note. JavaScript calls it with
+// fetch and gets 204 No Content back.
+func (s *Server) toggleTask(w http.ResponseWriter, r *http.Request) {
+	note, ok := s.loadNote(w, r)
+	if !ok {
+		return
+	}
+	index, err := strconv.Atoi(r.FormValue("index"))
+	if err != nil {
+		http.Error(w, "index ontbreekt", http.StatusBadRequest)
+		return
+	}
+	content, err := markdown.ToggleTask(note.Content, index)
+	if err == nil {
+		err = s.store.UpdateNote(r.Context(), note.ID, store.NoteInput{Title: note.Title, Content: content, Tags: note.Tags})
+	}
+	s.answerTaskToggle(w, r, err)
+}
+
+func (s *Server) answerTaskToggle(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
+	case errors.Is(err, markdown.ErrNoSuchTask):
+		http.Error(w, "Dit vinkje bestaat niet meer. Laad de pagina opnieuw.", http.StatusConflict)
+	case err != nil:
+		s.fail(w, r, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}

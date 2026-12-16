@@ -1,0 +1,47 @@
+{{define "content"}}
+<h1>Notities</h1>
+
+{{if and (not .Tree.Roots) (not .Data.Recent)}}
+  <section class="intro">
+    <p>Er zijn nog geen notities.</p>
+    <p>
+      <a class="button" href="/import">Importeren uit Memos</a>
+      <a class="button secondary" href="/notes/new">Nieuwe notitie</a>
+    </p>
+  </section>
+{{else}}
+  <p class="actions">
+    <a class="button" href="/notes/new">Nieuwe notitie</a>
+    <a class="button secondary" href="/topics/new">Nieuw onderwerp</a>
+  </p>
+
+  {{if .Unsorted}}
+    <p class="notice">
+      <a href="/unsorted">{{.Unsorted}} {{if eq .Unsorted 1}}notitie heeft{{else}}notities hebben{{end}} nog geen onderwerp.</a>
+    </p>
+  {{end}}
+
+  <section>
+    <h2>Onderwerpen</h2>
+    {{if .Tree.Roots}}
+      <ul class="topic-list">
+        {{range .Tree.Roots}}
+          <li>
+            <a href="/topics/{{.ID}}">{{.Name}}</a> <span class="count">{{.TotalCount}}</span>
+            {{with .Children}}
+              <span class="subtopics">{{range $i, $c := .}}{{if $i}} · {{end}}<a href="/topics/{{$c.ID}}">{{$c.Name}}</a>{{end}}</span>
+            {{end}}
+          </li>
+        {{end}}
+      </ul>
+    {{else}}
+      <p class="muted">Nog geen onderwerpen.</p>
+    {{end}}
+  </section>
+
+  <section>
+    <h2>Recent gewijzigd</h2>
+    {{template "note-list" (noteList .Data.Recent .Tree "" true)}}
+  </section>
+{{end}}
+{{end}}
