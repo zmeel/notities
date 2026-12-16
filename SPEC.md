@@ -87,6 +87,28 @@ Primaire sleutel: `(note_id, tag)`.
 Primaire sleutel: `(note_id, target_key)`. Wordt bij elke wijziging van een notitie
 opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 
+### attachments
+
+| Kolom | Type | Toelichting |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `note_id` | INTEGER | Verwijst naar `notes.id` (`ON DELETE CASCADE`). |
+| `filename` | TEXT | De naam zoals hij is geüpload. |
+| `mime_type` | TEXT | |
+| `size` | INTEGER | In bytes. |
+| `sha256` | TEXT | Het bestand zelf staat in `data/files/ab/abcdef…`, genoemd naar deze hash. |
+| `source`, `source_id` | TEXT | Herkomst bij een import; samen uniek, zodat een bijlage nooit dubbel komt. |
+| `created_at` | INTEGER | |
+
+### note_versions
+
+| Kolom | Type | Toelichting |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `note_id` | INTEGER | Verwijst naar `notes.id` (`ON DELETE CASCADE`). |
+| `title`, `content` | TEXT | De eerdere tekst. |
+| `saved_at` | INTEGER | Wanneer die tekst geschreven is. |
+
 ### notes_fts
 
 Een FTS5-tabel over `title` en `content` van `notes`, bijgehouden met triggers.
@@ -253,8 +275,7 @@ inhoud, dus de importer gebruikt die direct.
   importeren.
 - Bevat de database memo's van meer dan één gebruiker, dan kiest de gebruiker in het
   voorbeeld wiens memo's worden geïmporteerd. Standaard: de gebruiker met de meeste memo's.
-- Het voorbeeld toont ook hoeveel memo's bijlagen hebben. De bijlagen zelf komen in
-  fase 3.
+- Het voorbeeld toont ook hoeveel bijlagen er meegaan; zie 4.17.
 - De import gebeurt in één transactie: lukt iets niet, dan verandert er niets.
 
 #### 4.7 Inloggen
@@ -268,7 +289,7 @@ inhoud, dus de importer gebruikt die direct.
 - Eén Docker-image op basis van een minimale image (bijv. `distroless/static`).
 - De app staat op de NAS in `/volume1/docker/notities`; de data in de submap
   `data/` daarvan (`./data` in `compose.yaml`, genegeerd door git).
-- Back-ups staan in `data/backups/` (zie 4.13).
+- Back-ups staan in `data/backups/` (zie 4.13), bijlagen in `data/files/` (zie 4.16).
 - `compose.yaml` als voorbeeld. Omdat de map van root is, draait de container
   als root (`user: "0:0"`). Wie dat niet wil, geeft `data/` eenmalig aan
   uid 65532 (de `nonroot`-gebruiker van de image) en haalt die regel weg.
@@ -336,10 +357,61 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - De kleur van een hoofdonderwerp hangt af van wanneer het is gemaakt, niet van
   zijn plek, zodat ordenen de kleuren niet verandert.
 
-### Fase 3: verder uitbouwen
+### Fase 3: bijlagen en geschiedenis
 
-- Bijlagen en afbeeldingen, inclusief import uit Memos.
-- Geschiedenis van wijzigingen per notitie.
+#### 4.16 Bijlagen en afbeeldingen
+
+- Een notitie kan bestanden hebben: foto's, pdf's, wat dan ook. Toevoegen kan in het
+  formulier ("Bijlagen toevoegen"), door een bestand in de tekst te **plakken of te
+  slepen**, en onder een notitie ("Bijlage toevoegen", handig op de telefoon).
+- Plakken of slepen zet op die plek `![naam](bijlage:naam)` in de tekst. Bij het
+  opslaan wordt dat de echte link. Bestanden zonder zo'n plek komen onderaan.
+  Afbeeldingen verschijnen in de tekst, andere bestanden als link.
+- Onder elke notitie staan alle bijlagen als tegels, met een voorbeeld voor
+  afbeeldingen, de grootte en "Verwijderen". Verwijderen haalt ook de links uit de
+  tekst (de oude tekst blijft in de geschiedenis).
+- Maximale grootte per keer opslaan: `NOTITIES_MAX_UPLOAD_MB`. Is het te groot, dan
+  wordt er niets opgeslagen, ook de tekst niet, met een duidelijke melding.
+- **Opslag**: bestanden staan in `data/files/`, genoemd naar de SHA-256 van hun
+  inhoud. Dezelfde foto twee keer kost één keer ruimte, en een bestand verandert
+  nooit. Bestanden die niet meer gebruikt worden, ruimt de dagelijkse back-up op,
+  maar alleen als ook geen van de bewaarde back-ups ze nog gebruikt; nieuwe
+  uploads krijgen een uur de tijd.
+- **Veilig tonen** (`/files/{id}/{naam}`): alleen na inloggen; `nosniff`; een
+  `sandbox`-CSP; alleen afbeeldingen, video, audio, pdf en platte tekst openen in de
+  browser, al het andere (zoals HTML of SVG) wordt gedownload.
+- **Export**: bijlagen komen in een map `bijlagen/` naast de notitie, met links in de
+  tekst die daarheen wijzen.
+
+#### 4.17 Bijlagen uit Memos
+
+- Memos bewaart bijlagen in zijn database (standaard), als los bestand in zijn
+  datamap, of extern (S3 of een link).
+- Bijlagen uit de database gaan altijd mee. Losse bestanden gaan mee als de gebruiker
+  de map `assets` uit de datamap van Memos kopieert naar `data/memos/` (de app probeert
+  het opgeslagen pad en elk korter staartstuk ervan, binnen die map). Externe
+  bijlagen blijven buiten de import.
+- Bijlagen van een reactie komen bij de notitie waar de reactie onder staat.
+- Het voorbeeld telt hoeveel bijlagen er op welke manier meegaan.
+- Opnieuw importeren voegt ontbrekende bijlagen toe, ook aan notities van een
+  eerdere import; bijlagen die er al zijn, worden overgeslagen.
+
+#### 4.18 Geschiedenis
+
+- Wijzig je een notitie die minstens 10 minuten rust heeft gehad, dan wordt de oude
+  tekst bewaard als versie. Zo geeft één schrijfsessie één versie. Afvinken telt ook
+  als wijziging.
+- Tabblad **Geschiedenis** (op de telefoon via "Laatst bewerkt op …"): alle versies,
+  nieuwste eerst. Per versie zie je wat er sindsdien is veranderd (regels erbij en
+  weg, met twee regels context) en hoe de notitie eruitzag.
+- **Terugzetten** maakt een versie weer de huidige tekst. De tekst die vervangen
+  wordt, wordt altijd eerst bewaard, dus ook terugzetten is ongedaan te maken.
+- Tekst wordt opgeslagen met gewone regeleinden (LF), ook als de browser CRLF stuurt.
+
+### Later
+
+- Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
+- Zoeken in bestandsnamen van bijlagen.
 
 ## 5. Pagina's en routes
 
@@ -361,8 +433,14 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /topics/order` | Onderwerpen onder `parent` weer op alfabet |
 | `GET /notes/{id}` | Notitie bekijken |
 | `GET /notes/new?topic={id}&title={titel}` | Formulier nieuwe notitie (titel ingevuld bij een rode link) |
+| `GET /notes/{id}/history` | Geschiedenis van een notitie |
+| `GET /notes/{id}/history/{versie}` | Eerdere versie: verschillen en de oude tekst |
+| `POST /notes/{id}/history/{versie}/restore` | Versie terugzetten |
+| `POST /notes/{id}/attachments` | Bestanden toevoegen aan een notitie |
+| `GET /files/{id}/{naam}` | Bijlage tonen of downloaden |
+| `POST /files/{id}/delete` | Bijlage verwijderen |
 | `GET /notes/titles?q={tekst}` | Titels die op de tekst lijken, als JSON (voorstellen bij `[[`) |
-| `POST /notes` | Notitie aanmaken |
+| `POST /notes` | Notitie aanmaken (met bestanden: `multipart/form-data`) |
 | `GET /notes/{id}/edit` | Notitie bewerken |
 | `POST /notes/{id}` | Notitie opslaan |
 | `POST /notes/{id}/delete` | Notitie verwijderen |
@@ -384,10 +462,10 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | Variabele | Standaard | Betekenis |
 |---|---|---|
 | `NOTITIES_ADDR` | `:8080` | Adres en poort van de server |
-| `NOTITIES_DATA` | `./data` | Map voor de database en tijdelijke uploads |
+| `NOTITIES_DATA` | `./data` | Map voor de database, bijlagen (`files/`), back-ups (`backups/`), Memos-bestanden (`memos/`) en tijdelijke uploads |
 | `NOTITIES_PASSWORD` | (verplicht) | Wachtwoord om in te loggen |
 | `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
-| `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand |
+| `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand, en van de bijlagen per keer opslaan |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
 
 ## 7. Kwaliteitseisen
@@ -447,10 +525,15 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Back-up met `VACUUM INTO`, één per dag, nieuwste 7 bewaard | Een kloppende kopie zonder de app te stoppen, zonder extra software. |
 | 2026-12-16 | Service worker alleen voor een offline-pagina, geen offline lezen | Notities komen altijd vers van de server; offline bewerken vraagt om synchronisatie. |
 | 2026-12-16 | Onderwerpen ordenen met ↑/↓ in plaats van slepen | Werkt zonder JavaScript, met het toetsenbord en op de telefoon. |
+| 2026-12-16 | Bijlagen als bestanden in `data/files/`, genoemd naar hun SHA-256 | De database en de back-ups blijven klein; gelijke bestanden één keer; een bestand verandert nooit. |
+| 2026-12-16 | Ongebruikte bestanden pas weg als geen bewaarde back-up ze nog gebruikt | Een back-up terugzetten geeft nooit bijlagen zonder bestand. |
+| 2026-12-16 | Plakken en slepen via het bestandsveld met een `bijlage:`-plek in de tekst | Werkt hetzelfde voor nieuwe en bestaande notities, en zonder JavaScript via het gewone veld. |
+| 2026-12-16 | Bijlagen tonen met `sandbox`-CSP, `nosniff` en downloaden voor alles behalve media | Een geüpload HTML- of SVG-bestand kan zo nooit als onderdeel van de app draaien. |
+| 2026-12-16 | Losse Memos-bestanden via de map `data/memos/` in plaats van uploaden | Werkt ook voor veel en grote bestanden; kopiëren op de NAS is eenvoudig. |
+| 2026-12-16 | Een versie per schrijfsessie (10 minuten rust) | Genoeg om terug te kijken, zonder tientallen versies per keer opslaan. |
+| 2026-12-16 | Eigen regel-diff (langste gemeenschappelijke deelrij) in plaats van een bibliotheek | Klein, en geen extra dependency. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen
 
-- Bevatten de Memos-notities afbeeldingen of bijlagen die snel mee moeten?
-  Nu gepland voor fase 3.
-- Waar gaat de app draaien (NAS, VPS, thuisserver)? Dat bepaalt de HTTPS-aanpak.
+- Geen open vragen op dit moment. De app draait op de NAS; HTTPS via de reverse proxy daarvan.

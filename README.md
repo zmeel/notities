@@ -56,12 +56,34 @@ eerst zonder HTTPS testen op je eigen netwerk, zet dan in `compose.yaml`
 4. Klik op **Importeren**. Notities zonder tag komen in **Ongesorteerd**.
 
 Importeer je later nog eens, dan worden memo's die er al zijn overgeslagen.
+Bijlagen die nog ontbreken, worden dan wel toegevoegd.
+
+**Bijlagen uit Memos.** Bijlagen die in de database van Memos staan, gaan vanzelf
+mee. Heeft Memos ze als losse bestanden bewaard (het voorbeeld laat zien hoeveel),
+kopieer dan de map `assets` uit de datamap van Memos naar de datamap van Notities:
+
+```sh
+sudo mkdir -p /volume1/docker/notities/data/memos
+sudo cp -r /pad/naar/memos-data/assets /volume1/docker/notities/data/memos/
+```
+
+en importeer opnieuw. Daarna mag `data/memos/` weer weg.
 
 ## Als app op je telefoon
 
 Open Notities in de browser van je telefoon en kies **Zet op beginscherm**
 (Safari: deelknop; Chrome: menu ⋮ → *App installeren*). Dit werkt alleen via
 HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
+
+## Bijlagen en geschiedenis
+
+- Plak of sleep een foto of bestand in de tekst van een notitie, of kies
+  **Bijlagen toevoegen**. Onder elke notitie staan de bijlagen als tegels.
+- Bijlagen staan in `data/files/`. Ze zitten niet in de dagelijkse back-up van de
+  database, dus neem de hele map `data/` mee in de back-up van de NAS.
+- **Geschiedenis** (tabblad bij een notitie, of klik op "Laatst bewerkt op …"):
+  eerdere versies bekijken, vergelijken en terugzetten. Een versie wordt bewaard als
+  je een notitie wijzigt die minstens tien minuten rust heeft gehad.
 
 ## Wiki-links, taken en export
 
@@ -71,7 +93,7 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
 - `- [ ] Iets doen` is een taak. Openstaande taken staan op de startpagina en
   onder **Taken**; je kunt ze daar direct afvinken.
 - **Exporteren als Markdown** (onderin de zijbalk) geeft een zip met een map per
-  onderwerp en een `.md`-bestand per notitie.
+  onderwerp, een `.md`-bestand per notitie en de bijlagen in `bijlagen/`.
 
 ## Notities ordenen
 
@@ -101,8 +123,8 @@ golangci-lint run
 | Variabele | Standaard | Betekenis |
 |---|---|---|
 | `NOTITIES_ADDR` | `:8080` | Adres en poort |
-| `NOTITIES_DATA` | `./data` (in Docker `/data`) | Map voor database en tijdelijke uploads |
+| `NOTITIES_DATA` | `./data` (in Docker `/data`) | Map voor database, bijlagen, back-ups en tijdelijke uploads |
 | `NOTITIES_PASSWORD` | verplicht | Wachtwoord om in te loggen |
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
-| `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand |
+| `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |

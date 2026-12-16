@@ -8,18 +8,21 @@ import (
 	"io/fs"
 	"net/http"
 
+	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
 )
 
 //go:embed templates static
-var files embed.FS
+var embedded embed.FS
 
 // Config holds the settings of the web server.
 type Config struct {
 	Password     string // the one password that gives access
 	SecureCookie bool   // send the session cookie over HTTPS only
 	UploadDir    string // where uploaded Memos files wait for import
+	FilesDir     string // where attachments are kept
+	MemosDir     string // where the user copies files that Memos kept on disk
 	MaxUpload    int64  // maximum size of an uploaded file in bytes
 }
 
@@ -27,6 +30,7 @@ type Config struct {
 type Server struct {
 	cfg      Config
 	store    *store.Store
+	files    *files.Store
 	markdown *markdown.Renderer
 	pages    map[string]*template.Template
 	limiter  *loginLimiter
@@ -41,6 +45,7 @@ func New(cfg Config, st *store.Store) (*Server, error) {
 	s := &Server{
 		cfg:      cfg,
 		store:    st,
+		files:    files.New(cfg.FilesDir),
 		markdown: markdown.NewRenderer(),
 		limiter:  newLoginLimiter(),
 	}
@@ -85,13 +90,15 @@ func (s *Server) appRoutes() http.Handler {
 	mux.HandleFunc("POST /logout", s.logout)
 	s.topicRoutes(mux)
 	s.noteRoutes(mux)
+	s.attachmentRoutes(mux)
+	s.historyRoutes(mux)
 	s.importRoutes(mux)
 	return mux
 }
 
 // loadStatic finds the embedded static files and fingerprints them.
 func (s *Server) loadStatic() error {
-	static, err := fs.Sub(files, "static")
+	static, err := fs.Sub(embedded, "static")
 	if err != nil {
 		return fmt.Errorf("open static files: %w", err)
 	}

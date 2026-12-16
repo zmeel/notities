@@ -1,0 +1,26 @@
+{{define "content"}}
+{{$n := .Data.Note}}
+{{template "note-tabs" (noteTabs $n "history")}}
+<h1 class="page-title">Geschiedenis</h1>
+<p class="lead">van <a href="/notes/{{$n.ID}}">{{title $n}}</a></p>
+
+<ol class="version-list">
+  <li class="is-current">
+    <span class="version-date">{{datetime $n.UpdatedAt}}</span>
+    <span class="version-title">Huidige versie</span>
+    <span class="version-ago">{{ago $n.UpdatedAt}}</span>
+  </li>
+  {{range .Data.Versions}}
+  <li>
+    <a class="version-date" href="/notes/{{$n.ID}}/history/{{.ID}}">{{datetime .SavedAt}}</a>
+    <span class="version-title">{{versionTitle .}}</span>
+    <span class="version-ago">{{ago .SavedAt}}</span>
+  </li>
+  {{end}}
+</ol>
+{{if not .Data.Versions}}<p class="empty">Er zijn nog geen eerdere versies.</p>{{end}}
+<p class="hint">
+  Als je een notitie wijzigt die minstens tien minuten rust heeft gehad, wordt de oude tekst
+  hier bewaard. Zo krijg je één versie per schrijfsessie, niet één per keer opslaan.
+</p>
+{{end}}

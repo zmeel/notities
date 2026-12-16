@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"log/slog"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -15,24 +16,55 @@ import (
 
 // templateFuncs are the helpers templates can call.
 func (s *Server) templateFuncs() template.FuncMap {
-	return template.FuncMap{
+	funcs := template.FuncMap{
 		"asset":        s.assetURL,
-		"title":        noteTitle,
-		"summary":      noteSummary,
 		"markdown":     s.renderMarkdown,
-		"snippet":      highlightSnippet,
-		"date":         shortDate,
-		"datetime":     longDate,
 		"crumbs":       crumbs,
 		"mark":         newTopicMark,
 		"mainTopic":    mainTopic,
-		"ago":          ago,
 		"minus":        func(a, b int) int { return a - b },
 		"treeData":     newTreeData,
 		"treeLink":     newTreeLink,
 		"noteList":     newNoteList,
 		"topicOptions": topicOptions,
 	}
+	maps.Copy(funcs, textFuncs())
+	maps.Copy(funcs, noteFuncs())
+	return funcs
+}
+
+// noteFuncs help to show notes, their files and their versions.
+func noteFuncs() template.FuncMap {
+	return template.FuncMap{
+		"fileURL":      attachmentURL,
+		"isImage":      isImage,
+		"noteTabs":     newNoteTabs,
+		"versionTitle": func(v store.Version) string { return markdown.DisplayTitle(v.Title, v.Content) },
+	}
+}
+
+// textFuncs turn notes, dates and sizes into text.
+func textFuncs() template.FuncMap {
+	return template.FuncMap{
+		"title":    noteTitle,
+		"summary":  noteSummary,
+		"snippet":  highlightSnippet,
+		"date":     shortDate,
+		"datetime": longDate,
+		"ago":      ago,
+		"fileSize": fileSize,
+	}
+}
+
+// noteTabs is the data of the tabs above a note; Current is "read" or
+// "history".
+type noteTabs struct {
+	Note    store.Note
+	Current string
+}
+
+func newNoteTabs(note store.Note, current string) noteTabs {
+	return noteTabs{Note: note, Current: current}
 }
 
 // noteTitle is the title shown for a note, also when it has no text at all.
@@ -248,4 +280,16 @@ func topicOptions(tree *store.Tree, selected, exclude int64, noneLabel string) [
 		options = append(options, option{strconv.FormatInt(node.ID, 10), label, node.ID == selected})
 	}
 	return options
+}
+
+// fileSize writes a size the way people read it: "830 kB", "4,2 MB".
+func fileSize(bytes int64) string {
+	switch {
+	case bytes < 1000:
+		return fmt.Sprintf("%d bytes", bytes)
+	case bytes < 1000*1000:
+		return fmt.Sprintf("%d kB", (bytes+500)/1000)
+	default:
+		return strings.Replace(fmt.Sprintf("%.1f MB", float64(bytes)/1e6), ".", ",", 1)
+	}
 }

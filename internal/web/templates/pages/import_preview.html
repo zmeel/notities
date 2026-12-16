@@ -21,8 +21,21 @@
   {{with $p.Comments}}<li><strong>{{.}}</strong> reacties komen onderaan de memo waar ze bij horen</li>{{end}}
   {{with $p.Archived}}<li><strong>{{.}}</strong> memo's zijn gearchiveerd</li>{{end}}
   {{with $p.Untagged}}<li><strong>{{.}}</strong> memo's hebben geen tag en komen in Ongesorteerd</li>{{end}}
-  {{with $p.WithAttachments}}<li><strong>{{.}}</strong> memo's hebben bijlagen; die worden nog niet meegenomen</li>{{end}}
+  {{with $p.Attachments.InDatabase}}<li><strong>{{.}}</strong> bijlagen uit de database van Memos worden meegenomen</li>{{end}}
+  {{with $p.Attachments.Local}}
+    <li><strong>{{.}}</strong> bijlagen bewaart Memos als los bestand;
+      daarvan zijn er <strong>{{$p.Attachments.LocalFound}}</strong> gevonden en worden meegenomen</li>
+  {{end}}
+  {{with $p.Attachments.External}}<li><strong>{{.}}</strong> bijlagen zijn een link of staan in S3; die blijven buiten de import</li>{{end}}
 </ul>
+{{if lt $p.Attachments.LocalFound $p.Attachments.Local}}
+  <p class="hint-box">
+    Wil je ook de losse bestanden? Kopieer de map <code>assets</code> uit de datamap van Memos
+    naar <code>data/memos/</code> van Notities (op de NAS: <code>/volume1/docker/notities/data/memos/assets</code>)
+    en bekijk het voorbeeld opnieuw. Je kunt ook later nog eens importeren: bijlagen die ontbreken,
+    worden dan alsnog toegevoegd.
+  </p>
+{{end}}
 
 <form method="post" action="/import/run" class="form">
   <input type="hidden" name="token" value="{{.Data.Token}}">

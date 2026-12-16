@@ -119,17 +119,22 @@ func replaceTags(ctx context.Context, q querier, noteID int64, tags []string) er
 	return nil
 }
 
-// UpdateNote changes the title, content and tags of a note.
+// UpdateNote changes the title, content and tags of a note. The text it
+// replaces is kept as a version when it had been resting for a while.
 // Moving a note to another topic is done with MoveNotes.
 func (s *Store) UpdateNote(ctx context.Context, id int64, in NoteInput) error {
+	return s.updateNote(ctx, id, in, false)
+}
+
+func (s *Store) updateNote(ctx context.Context, id int64, in NoteInput, alwaysKeepVersion bool) error {
+	in.Title = strings.TrimSpace(in.Title)
 	return s.inTx(ctx, func(tx *sql.Tx) error {
-		const update = `UPDATE notes SET title = ?, content = ?, updated_at = ? WHERE id = ?`
-		result, err := tx.ExecContext(ctx, update, strings.TrimSpace(in.Title), in.Content, now(), id)
-		if err != nil {
-			return fmt.Errorf("update note %d: %w", id, err)
-		}
-		if err := expectOneRow(result); err != nil {
+		if err := keepVersion(ctx, tx, id, in, alwaysKeepVersion); err != nil {
 			return err
+		}
+		const update = `UPDATE notes SET title = ?, content = ?, updated_at = ? WHERE id = ?`
+		if _, err := tx.ExecContext(ctx, update, in.Title, in.Content, now(), id); err != nil {
+			return fmt.Errorf("update note %d: %w", id, err)
 		}
 		if err := saveLinks(ctx, tx, id, in.Title, in.Content); err != nil {
 			return err

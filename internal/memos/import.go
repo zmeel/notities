@@ -40,34 +40,49 @@ type Options struct {
 	CreatorID    int64             // whose memos to import
 	SkipArchived bool              // leave archived memos out
 	Targets      map[string]Target // by tag; memos without a target stay unsorted
+	Files        FileSaver         // keeps attachments; nil leaves them out
 }
 
 // Result tells how an import went.
 type Result struct {
-	Imported int // new notes
-	Existing int // memos that were imported before, left untouched
+	Imported           int // new notes
+	Existing           int // memos that were imported before, left untouched
+	Attachments        int // new attachments
+	SkippedAttachments int // attachments whose file was not available
 }
 
-// Import copies the memos of one user into the store, in one transaction.
+// Import copies the memos of one user and their attachments into the
+// store, in one transaction.
 func Import(ctx context.Context, src *Source, st *store.Store, opts Options) (Result, error) {
 	memos, err := src.Memos(ctx, opts.CreatorID)
 	if err != nil {
 		return Result{}, err
 	}
+	memos = withoutSkipped(memos, opts.SkipArchived)
 	var result Result
 	err = st.Import(ctx, func(im *store.Importer) error {
 		topics := &topicResolver{importer: im, targets: opts.Targets, ids: map[string]int64{}}
 		for _, memo := range memos {
-			if opts.SkipArchived && memo.Archived {
-				continue
-			}
 			if err := importMemo(ctx, im, topics, memo, &result); err != nil {
 				return err
 			}
 		}
-		return nil
+		return importAttachments(ctx, src, im, opts.Files, memos, &result)
 	})
 	return result, err
+}
+
+func withoutSkipped(memos []*Memo, skipArchived bool) []*Memo {
+	if !skipArchived {
+		return memos
+	}
+	var kept []*Memo
+	for _, memo := range memos {
+		if !memo.Archived {
+			kept = append(kept, memo)
+		}
+	}
+	return kept
 }
 
 func importMemo(ctx context.Context, im *store.Importer, topics *topicResolver, memo *Memo, result *Result) error {

@@ -278,6 +278,87 @@ function setupImportChoices() {
   }
 }
 
+// setupFileDrop lets you paste or drop files into the note text. They go
+// into the file field and are uploaded when the note is saved; until then
+// a "bijlage:" placeholder marks where the link will be.
+function setupFileDrop() {
+  const editor = document.querySelector("[data-note-editor] textarea");
+  const input = document.querySelector("[data-file-input]");
+  if (!editor || !input || typeof DataTransfer === "undefined") return;
+  editor.addEventListener("paste", (event) => {
+    if (event.clipboardData.files.length === 0) return;
+    event.preventDefault();
+    addFiles(editor, input, event.clipboardData.files);
+  });
+  editor.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    editor.classList.add("is-dropping");
+  });
+  editor.addEventListener("dragleave", () => editor.classList.remove("is-dropping"));
+  editor.addEventListener("drop", (event) => {
+    event.preventDefault();
+    editor.classList.remove("is-dropping");
+    addFiles(editor, input, event.dataTransfer.files);
+  });
+}
+
+function addFiles(editor, input, files) {
+  const transfer = new DataTransfer();
+  const names = new Set();
+  for (const file of input.files) {
+    transfer.items.add(file);
+    names.add(file.name);
+  }
+  const links = [];
+  for (const file of files) {
+    const named = withUniqueName(file, names);
+    transfer.items.add(named);
+    links.push(placeholderLink(named));
+  }
+  input.files = transfer.files;
+  insertAtCursor(editor, links.join("\n"));
+}
+
+// withUniqueName renames pasted screenshots, which are all "image.png",
+// and files whose name is already taken.
+function withUniqueName(file, names) {
+  let name = file.name;
+  if (name === "image.png" || !name) {
+    name = "geplakt-" + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "") + ".png";
+  }
+  const dot = name.lastIndexOf(".");
+  const [base, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
+  for (let n = 2; names.has(name); n++) name = `${base} (${n})${extension}`;
+  names.add(name);
+  return name === file.name ? file : new File([file], name, { type: file.type });
+}
+
+function placeholderLink(file) {
+  const target = encodeURIComponent(file.name).replace(/[()]/g, (c) => "%" + c.charCodeAt(0).toString(16));
+  const text = file.name.replace(/([[\]\\])/g, "\\$1");
+  const image = file.type.startsWith("image/") ? "!" : "";
+  return `${image}[${text}](bijlage:${target})`;
+}
+
+// insertAtCursor puts the links in a paragraph of their own, so an image
+// never becomes part of a list item above it.
+function insertAtCursor(editor, text) {
+  const { selectionStart: start, selectionEnd: end, value } = editor;
+  const textBefore = value.slice(0, start);
+  const before = textBefore.trim() === "" || textBefore.endsWith("\n\n") ? "" : textBefore.endsWith("\n") ? "\n" : "\n\n";
+  editor.setRangeText(before + text + "\n", start, end, "end");
+  editor.dispatchEvent(new Event("input"));
+  editor.focus();
+}
+
+// setupConfirmations asks before forms with data-confirm are sent.
+function setupConfirmations() {
+  document.addEventListener("submit", (event) => {
+    const message = event.target.dataset && event.target.dataset.confirm;
+    if (message && !window.confirm(message)) event.preventDefault();
+  });
+}
+
 // registerServiceWorker makes the app installable and shows an offline page
 // instead of a browser error when the server cannot be reached.
 function registerServiceWorker() {
@@ -294,4 +375,6 @@ setupTableOfContents();
 setupAutogrow();
 setupLinkSuggestions();
 setupImportChoices();
+setupFileDrop();
+setupConfirmations();
 registerServiceWorker();

@@ -39,7 +39,12 @@ func popFlash(w http.ResponseWriter, r *http.Request) string {
 
 // pathID reads a numeric id from the URL, such as {id} in /notes/{id}.
 func pathID(r *http.Request) (int64, error) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	return pathNumber(r, "id")
+}
+
+// pathNumber reads a positive number from a part of the URL pattern.
+func pathNumber(r *http.Request, name string) (int64, error) {
+	id, err := strconv.ParseInt(r.PathValue(name), 10, 64)
 	if err != nil || id <= 0 {
 		return 0, store.ErrNotFound
 	}

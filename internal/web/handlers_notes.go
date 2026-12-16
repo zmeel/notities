@@ -27,10 +27,11 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 }
 
 type noteData struct {
-	Note      store.Note
-	Title     string
-	HTML      template.HTML // the text below the title
-	Backlinks []store.Note  // notes that link to this one
+	Note        store.Note
+	Title       string
+	HTML        template.HTML // the text below the title
+	Backlinks   []store.Note  // notes that link to this one
+	Attachments []store.Attachment
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -38,18 +39,25 @@ func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	data, err := s.noteView(r.Context(), note)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	s.renderInTopic(w, r, "note", data.Title, note.TopicID, data)
+}
+
+// noteView gathers everything the note page shows.
+func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error) {
 	title, body := markdown.TitleAndBody(note.Title, note.Content)
 	if title == "" {
 		title = noteTitle(note)
 	}
-	html, err := s.renderLinked(r.Context(), body, note.TopicID)
-	backlinks, backlinksErr := s.store.Backlinks(r.Context(), note.ID)
-	if err = errors.Join(err, backlinksErr); err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
-	s.renderInTopic(w, r, "note", data.Title, note.TopicID, data)
+	html, err := s.renderLinked(ctx, body, note.TopicID)
+	backlinks, backlinksErr := s.store.Backlinks(ctx, note.ID)
+	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
+	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks, Attachments: attachments}
+	return data, errors.Join(err, backlinksErr, attachmentsErr)
 }
 
 // loadNote reads the note from the {id} in the URL. When that fails it has
@@ -73,8 +81,16 @@ func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
+	if err := s.parseNoteForm(w, r); err != nil {
+		s.failUpload(w, r, err)
+		return
+	}
+	defer removeUploadedFiles(r)
 	in := noteInput(r)
 	id, err := s.store.CreateNote(r.Context(), in)
+	if err == nil {
+		err = s.attachUploads(r, id, in)
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -82,9 +98,22 @@ func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, noteURL(id))
 }
 
+// attachUploads stores the files sent with a new note and links them in
+// its text; the note needs an id before files can belong to it.
+func (s *Server) attachUploads(r *http.Request, id int64, in store.NoteInput) error {
+	content, err := s.saveUploads(r.Context(), r, id, in.Content)
+	if err != nil || content == in.Content {
+		return err
+	}
+	in.Content = content
+	return s.store.UpdateNote(r.Context(), id, in)
+}
+
 // noteInput reads the note form. Tags come from the text, like in Memos.
+// Browsers send line breaks as CRLF; notes keep plain LF, so versions of
+// the same text compare as equal.
 func noteInput(r *http.Request) store.NoteInput {
-	content := r.FormValue("content")
+	content := strings.ReplaceAll(r.FormValue("content"), "\r\n", "\n")
 	return store.NoteInput{
 		TopicID: formID(r, "topic"),
 		Title:   r.FormValue("title"),
@@ -101,22 +130,40 @@ func (s *Server) editNote(w http.ResponseWriter, r *http.Request) {
 	s.renderInTopic(w, r, "note_form", "Notitie bewerken", note.TopicID, note)
 }
 
-// updateNote saves the text and, when a different topic was chosen, moves the note.
+// updateNote saves the text and new files and, when a different topic was
+// chosen, moves the note.
 func (s *Server) updateNote(w http.ResponseWriter, r *http.Request) {
 	note, ok := s.loadNote(w, r)
 	if !ok {
 		return
 	}
-	in := noteInput(r)
-	err := s.store.UpdateNote(r.Context(), note.ID, in)
-	if err == nil && in.TopicID != note.TopicID {
-		_, err = s.store.MoveNotes(r.Context(), []int64{note.ID}, in.TopicID)
+	if err := s.parseNoteForm(w, r); err != nil {
+		s.failUpload(w, r, err)
+		return
 	}
+	defer removeUploadedFiles(r)
+	in := noteInput(r)
+	err := s.saveNote(r, note, in)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	redirect(w, r, noteURL(note.ID))
+}
+
+func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) error {
+	content, err := s.saveUploads(r.Context(), r, note.ID, in.Content)
+	if err != nil {
+		return err
+	}
+	in.Content = content
+	if err := s.store.UpdateNote(r.Context(), note.ID, in); err != nil {
+		return err
+	}
+	if in.TopicID != note.TopicID {
+		_, err = s.store.MoveNotes(r.Context(), []int64{note.ID}, in.TopicID)
+	}
+	return err
 }
 
 func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {

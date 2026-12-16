@@ -34,7 +34,8 @@ func newTestApp(t *testing.T) *testApp {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
-	cfg := Config{Password: testPassword, UploadDir: filepath.Join(dir, "uploads"), MaxUpload: 10 << 20}
+	cfg := Config{Password: testPassword, UploadDir: filepath.Join(dir, "uploads"),
+		FilesDir: filepath.Join(dir, "files"), MaxUpload: 10 << 20}
 	srv, err := New(cfg, st)
 	if err != nil {
 		t.Fatal(err)

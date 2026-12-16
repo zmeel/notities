@@ -21,12 +21,17 @@ var requiredColumns = map[string][]string{
 		"row_status", "content", "pinned", "payload"},
 	"memo_relation": {"memo_id", "related_memo_id", "type"},
 	"user":          {"id", "username"},
-	"attachment":    {"memo_id"},
+	"attachment": {"uid", "memo_id", "filename", "type", "storage_type",
+		"reference", "blob", "created_ts"},
 }
 
 // Source is a Memos database, opened read-only.
 type Source struct {
 	db *sql.DB
+
+	// LocalDir is where the user copied the files that Memos kept on disk
+	// instead of in its database. Empty means there are none.
+	LocalDir string
 }
 
 // Open opens a Memos database file read-only and checks that it can be

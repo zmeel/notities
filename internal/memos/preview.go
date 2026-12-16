@@ -23,7 +23,8 @@ type Preview struct {
 	Memos           int
 	Archived        int
 	Comments        int // comments that become part of a memo
-	WithAttachments int // memos whose attachments are not imported yet
+	WithAttachments int // memos with one or more attachments
+	Attachments     AttachmentCounts
 	Untagged        int
 	Tags            []store.TagCount // most used first
 }
@@ -38,12 +39,22 @@ func (s *Source) Preview(ctx context.Context, creatorID int64) (Preview, error) 
 	if creatorID == 0 && len(creators) > 0 {
 		creatorID = creators[0].ID
 	}
+	preview, err := s.previewOf(ctx, creatorID)
+	preview.Creators, preview.CreatorID = creators, creatorID
+	return preview, err
+}
+
+func (s *Source) previewOf(ctx context.Context, creatorID int64) (Preview, error) {
 	memos, err := s.Memos(ctx, creatorID)
 	if err != nil {
 		return Preview{}, err
 	}
+	attachments, err := s.attachments(ctx, owners(memos))
+	if err != nil {
+		return Preview{}, err
+	}
 	preview := countMemos(memos)
-	preview.Creators, preview.CreatorID = creators, creatorID
+	preview.Attachments = s.countAttachments(attachments)
 	return preview, nil
 }
 

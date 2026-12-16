@@ -14,7 +14,8 @@ import (
 )
 
 // fixture fills a Memos database: two users, a comment from the second user,
-// a reference, an archived memo, an attachment and a broken payload.
+// a reference, an archived memo, attachments (an external one, one in the
+// database and a local file on the comment) and a broken payload.
 const fixture = `
 INSERT INTO user (id, username, role, password_hash) VALUES (1, 'eigenaar', 'ADMIN', 'x'), (2, 'gast', 'USER', 'x');
 INSERT INTO memo (id, uid, creator_id, created_ts, updated_ts, row_status, content, pinned, payload) VALUES
@@ -27,6 +28,9 @@ Met basilicum #recepten', 0, '{"tags":["recepten"],"property":{"title":"Tomatens
  (6, 'm6', 1, 1700000600, 1700000600, 'NORMAL', 'Zie de soep #recepten', 0, 'geen json');
 INSERT INTO memo_relation (memo_id, related_memo_id, type) VALUES (4, 1, 'COMMENT'), (6, 1, 'REFERENCE');
 INSERT INTO attachment (uid, creator_id, filename, memo_id) VALUES ('a1', 1, 'foto.jpg', 2);
+INSERT INTO attachment (uid, creator_id, filename, type, memo_id, blob) VALUES ('a2', 1, 'soep.png', 'image/png', 1, X'89504E47');
+INSERT INTO attachment (uid, creator_id, filename, type, memo_id, storage_type, reference)
+ VALUES ('a3', 2, 'bon.pdf', 'application/pdf', 4, 'LOCAL', 'assets/1700000400_bon.pdf');
 `
 
 // newMemosFile builds a Memos v0.31.0 database file with the fixture.
@@ -80,8 +84,9 @@ func TestPreview(t *testing.T) {
 	}
 	want := Preview{
 		Creators:  []Creator{{1, "eigenaar", 4}, {2, "gast", 1}},
-		CreatorID: 1, Memos: 4, Archived: 1, Comments: 1, WithAttachments: 1, Untagged: 1,
-		Tags: []store.TagCount{{Tag: "recepten", Count: 2}, {Tag: "huis/klussen", Count: 1}},
+		CreatorID: 1, Memos: 4, Archived: 1, Comments: 1, WithAttachments: 2, Untagged: 1,
+		Attachments: AttachmentCounts{InDatabase: 1, Local: 1, External: 1},
+		Tags:        []store.TagCount{{Tag: "recepten", Count: 2}, {Tag: "huis/klussen", Count: 1}},
 	}
 	if !slices.Equal(preview.Creators, want.Creators) || !slices.Equal(preview.Tags, want.Tags) {
 		t.Fatalf("got %+v, want %+v", preview, want)
@@ -94,7 +99,8 @@ func TestPreview(t *testing.T) {
 
 func equalPreview(a, b Preview) bool {
 	return a.CreatorID == b.CreatorID && a.Memos == b.Memos && a.Archived == b.Archived &&
-		a.Comments == b.Comments && a.WithAttachments == b.WithAttachments && a.Untagged == b.Untagged
+		a.Comments == b.Comments && a.WithAttachments == b.WithAttachments && a.Untagged == b.Untagged &&
+		a.Attachments == b.Attachments
 }
 
 func TestMemosMergesCommentsAndReferences(t *testing.T) {

@@ -66,3 +66,24 @@
   {{range .}}<li><a class="pill" href="/topics/{{.ID}}">{{.Name}} <span class="count">{{.TotalCount}}</span></a></li>{{end}}
 </ul>
 {{end}}
+
+{{/* The tabs above a note; pin and archive only on the reading page. */}}
+{{define "note-tabs"}}
+<nav class="tabs" aria-label="Notitie">
+  <span class="tab">Notitie</span>
+  <span class="tabs-spacer"></span>
+  <a class="tab" href="/notes/{{.Note.ID}}"{{if eq .Current "read"}} aria-current="page"{{end}}>Lezen</a>
+  <a class="tab" href="/notes/{{.Note.ID}}/edit">Bewerken</a>
+  <a class="tab tab-history" href="/notes/{{.Note.ID}}/history"{{if eq .Current "history"}} aria-current="page"{{end}}>Geschiedenis</a>
+  {{if eq .Current "read"}}
+  <form method="post" action="/notes/{{.Note.ID}}/pin">
+    <input type="hidden" name="value" value="{{if .Note.Pinned}}0{{else}}1{{end}}">
+    <button type="submit" class="tab">{{if .Note.Pinned}}Losmaken{{else}}Vastzetten{{end}}</button>
+  </form>
+  <form method="post" action="/notes/{{.Note.ID}}/archive">
+    <input type="hidden" name="value" value="{{if .Note.Archived}}0{{else}}1{{end}}">
+    <button type="submit" class="tab">{{if .Note.Archived}}Terugzetten uit archief{{else}}Archiveren{{end}}</button>
+  </form>
+  {{end}}
+</nav>
+{{end}}

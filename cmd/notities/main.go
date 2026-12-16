@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/zmeel/notities/internal/backup"
+	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/store"
 	"github.com/zmeel/notities/internal/web"
 )
@@ -84,6 +85,8 @@ func loadWebConfig(data string) (web.Config, error) {
 		Password:     password,
 		SecureCookie: envOr("NOTITIES_SECURE_COOKIE", "true") != "false",
 		UploadDir:    filepath.Join(data, "uploads"),
+		FilesDir:     filepath.Join(data, "files"),
+		MemosDir:     filepath.Join(data, "memos"),
 		MaxUpload:    maxUpload,
 	}, nil
 }
@@ -136,6 +139,7 @@ func startBackups(ctx context.Context, st *store.Store, cfg config) {
 	}
 	daily := backup.Daily{
 		Store: st,
+		Files: files.New(filepath.Join(cfg.data, "files")),
 		Dir:   filepath.Join(cfg.data, "backups"),
 		Keep:  cfg.backups,
 		Now:   time.Now,

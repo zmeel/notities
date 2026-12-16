@@ -5,24 +5,40 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
 	"time"
+
+	"github.com/zmeel/notities/internal/store"
 )
 
 // checkInterval is how often Run looks whether today's copy exists. Checking
 // hourly instead of sleeping a day means a restart never skips a day.
 const checkInterval = time.Hour
 
-// Copier makes a copy of the database; store.Store is one.
-type Copier interface {
+// Database is what a backup needs of the database; store.Store is one.
+type Database interface {
 	Backup(ctx context.Context, path string) error
+	AttachmentHashes(ctx context.Context) (map[string]bool, error)
 }
 
+// FileStore keeps attachment files; files.Store is one.
+type FileStore interface {
+	RemoveUnused(keep map[string]bool, cutoff time.Time) (int, error)
+}
+
+// uploadGrace is how long a new file may wait for its attachment record
+// before it counts as unused.
+const uploadGrace = time.Hour
+
 // Daily keeps one copy per day in Dir and removes all but the newest Keep.
+// After each new copy it removes attachment files that neither the
+// database nor any kept copy uses.
 type Daily struct {
-	Store Copier
+	Store Database
+	Files FileStore // nil: no files to clean up
 	Dir   string
 	Keep  int
 	Now   func() time.Time
@@ -45,14 +61,26 @@ func (d Daily) Run(ctx context.Context) {
 	}
 }
 
-// EnsureToday makes today's copy unless it exists, then removes old copies.
-// The copy is written under a temporary name first, so a half-written file
-// never looks like a backup.
+// EnsureToday makes today's copy unless it exists, then removes old copies
+// and unused files.
 func (d Daily) EnsureToday(ctx context.Context) error {
 	path := filepath.Join(d.Dir, "notities-"+d.Now().Format("2006-01-02")+".db")
 	if _, err := os.Stat(path); err == nil {
 		return nil
 	}
+	if err := d.copyTo(ctx, path); err != nil {
+		return err
+	}
+	slog.Info("backup made", "path", path)
+	if err := d.prune(); err != nil {
+		return err
+	}
+	return d.removeUnusedFiles(ctx)
+}
+
+// copyTo writes the copy under a temporary name first, so a half-written
+// file never looks like a backup.
+func (d Daily) copyTo(ctx context.Context, path string) error {
 	if err := os.MkdirAll(d.Dir, 0o700); err != nil {
 		return fmt.Errorf("create backup folder: %w", err)
 	}
@@ -64,8 +92,41 @@ func (d Daily) EnsureToday(ctx context.Context) error {
 	if err := os.Rename(temporary, path); err != nil {
 		return fmt.Errorf("finish backup: %w", err)
 	}
-	slog.Info("backup made", "path", path)
-	return d.prune()
+	return nil
+}
+
+// removeUnusedFiles deletes attachment files that are no longer used.
+// Files that a kept copy still uses stay, so restoring a copy never
+// leaves attachments without their file.
+func (d Daily) removeUnusedFiles(ctx context.Context) error {
+	if d.Files == nil {
+		return nil
+	}
+	keep, err := d.usedHashes(ctx)
+	if err != nil {
+		return err
+	}
+	removed, err := d.Files.RemoveUnused(keep, d.Now().Add(-uploadGrace))
+	if removed > 0 {
+		slog.Info("unused attachment files removed", "count", removed)
+	}
+	return err
+}
+
+func (d Daily) usedHashes(ctx context.Context) (map[string]bool, error) {
+	keep, err := d.Store.AttachmentHashes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	copies, err := filepath.Glob(filepath.Join(d.Dir, "notities-*.db"))
+	for _, path := range copies {
+		inCopy, err := store.AttachmentHashesIn(ctx, path)
+		if err != nil {
+			return nil, err
+		}
+		maps.Copy(keep, inCopy)
+	}
+	return keep, err
 }
 
 // prune removes the oldest copies. Names contain the date, so sorting them

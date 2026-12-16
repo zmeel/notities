@@ -4,6 +4,8 @@
 <ul class="summary-list">
   <li><strong>{{.Data.Result.Imported}}</strong> {{if eq .Data.Result.Imported 1}}notitie{{else}}notities{{end}} geïmporteerd</li>
   {{with .Data.Result.Existing}}<li><strong>{{.}}</strong> waren al eerder geïmporteerd en zijn overgeslagen</li>{{end}}
+  {{with .Data.Result.Attachments}}<li><strong>{{.}}</strong> {{if eq . 1}}bijlage{{else}}bijlagen{{end}} toegevoegd</li>{{end}}
+  {{with .Data.Result.SkippedAttachments}}<li><strong>{{.}}</strong> {{if eq . 1}}bijlage is{{else}}bijlagen zijn{{end}} niet gevonden en overgeslagen</li>{{end}}
 </ul>
 <p class="actions">
   <a class="button primary" href="/">Naar het overzicht</a>

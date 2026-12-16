@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -34,7 +35,7 @@ func (s *Server) importPreview(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, "import", "Importeren uit Memos", uploadErrorMessage(err))
 		return
 	}
-	src, err := memos.Open(r.Context(), s.uploadPath(token))
+	src, err := s.openMemos(r.Context(), token)
 	if err != nil {
 		s.removeUpload(token)
 		s.render(w, r, "import", "Importeren uit Memos", uploadErrorMessage(err))
@@ -47,6 +48,17 @@ func (s *Server) importPreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.render(w, r, "import_preview", "Voorbeeld van de import", s.previewData(token, preview))
+}
+
+// openMemos opens an uploaded Memos database. Attachments that Memos kept
+// as files are looked for in the memos folder of the data folder.
+func (s *Server) openMemos(ctx context.Context, token string) (*memos.Source, error) {
+	src, err := memos.Open(ctx, s.uploadPath(token))
+	if err != nil {
+		return nil, err
+	}
+	src.LocalDir = s.cfg.MemosDir
+	return src, nil
 }
 
 var errNoFile = errors.New("no file uploaded")
@@ -161,19 +173,25 @@ func (s *Server) importRun(w http.ResponseWriter, r *http.Request) {
 		s.render(w, r, "import", "Importeren uit Memos", "Upload het bestand opnieuw.")
 		return
 	}
-	src, err := memos.Open(r.Context(), s.uploadPath(token))
+	src, err := s.openMemos(r.Context(), token)
 	if err != nil {
 		s.render(w, r, "import", "Importeren uit Memos", uploadErrorMessage(err))
 		return
 	}
-	result, err := memos.Import(r.Context(), src, s.store, importOptions(r))
-	_ = src.Close()
+	result, err := s.runImport(r, src)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	s.removeUpload(token)
 	s.render(w, r, "import_done", "Import klaar", importDone{Result: result})
+}
+
+func (s *Server) runImport(r *http.Request, src *memos.Source) (memos.Result, error) {
+	defer src.Close()
+	opts := importOptions(r)
+	opts.Files = s.files
+	return memos.Import(r.Context(), src, s.store, opts)
 }
 
 // importOptions reads the preview form. Every tag row sends three values in

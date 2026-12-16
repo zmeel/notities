@@ -93,8 +93,10 @@ internal/store/        database, migraties, onderwerpen, notities, zoeken
 internal/store/migrations/   genummerde .sql-bestanden (0001_init.sql, ...)
 internal/memos/        import uit een Memos-database
 internal/markdown/     Markdown naar HTML, titel afleiden, wiki-links, taken
-internal/export/       export van alle notities als zip met .md-bestanden
-internal/backup/       dagelijkse kopie van de database
+internal/export/       export van alle notities als zip met .md-bestanden en bijlagen
+internal/backup/       dagelijkse kopie van de database, opruimen van ongebruikte bestanden
+internal/files/        opslag van bijlagen, genoemd naar hun SHA-256
+internal/diff/         regel-voor-regel vergelijken van versies
 internal/web/          HTTP-server, handlers, sessies
 internal/web/templates/      layout, pagina's en partials
 internal/web/static/   css/, js/, fonts/ (Inter en Source Serif 4, OFL-licentie),

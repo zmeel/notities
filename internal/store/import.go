@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 )
 
@@ -44,4 +45,33 @@ func (im *Importer) AddNote(ctx context.Context, note Note) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+// AddAttachment stores an imported attachment with the imported note whose
+// SourceID is noteSourceID. It returns false, without changing anything,
+// when the attachment was imported before or the note is not there.
+func (im *Importer) AddAttachment(ctx context.Context, a Attachment, noteSourceID string) (bool, error) {
+	if known, err := im.HasAttachment(ctx, a.Source, a.SourceID); err != nil || known {
+		return false, err
+	}
+	const note = `SELECT id FROM notes WHERE source = ? AND source_id = ?`
+	err := im.tx.QueryRowContext(ctx, note, a.Source, noteSourceID).Scan(&a.NoteID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("find note for attachment: %w", err)
+	}
+	_, err = insertAttachment(ctx, im.tx, a)
+	return err == nil, err
+}
+
+// HasAttachment reports whether an attachment was imported before.
+func (im *Importer) HasAttachment(ctx context.Context, source, sourceID string) (bool, error) {
+	var count int
+	const known = `SELECT COUNT(*) FROM attachments WHERE source = ? AND source_id = ?`
+	if err := im.tx.QueryRowContext(ctx, known, source, sourceID).Scan(&count); err != nil {
+		return false, fmt.Errorf("look up imported attachment: %w", err)
+	}
+	return count > 0, nil
 }

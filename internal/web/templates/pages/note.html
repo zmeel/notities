@@ -1,19 +1,6 @@
 {{define "content"}}
 {{$n := .Data.Note}}
-<nav class="tabs" aria-label="Notitie">
-  <span class="tab">Notitie</span>
-  <span class="tabs-spacer"></span>
-  <a class="tab" href="/notes/{{$n.ID}}" aria-current="page">Lezen</a>
-  <a class="tab" href="/notes/{{$n.ID}}/edit">Bewerken</a>
-  <form method="post" action="/notes/{{$n.ID}}/pin">
-    <input type="hidden" name="value" value="{{if $n.Pinned}}0{{else}}1{{end}}">
-    <button type="submit" class="tab">{{if $n.Pinned}}Losmaken{{else}}Vastzetten{{end}}</button>
-  </form>
-  <form method="post" action="/notes/{{$n.ID}}/archive">
-    <input type="hidden" name="value" value="{{if $n.Archived}}0{{else}}1{{end}}">
-    <button type="submit" class="tab">{{if $n.Archived}}Terugzetten uit archief{{else}}Archiveren{{end}}</button>
-  </form>
-</nav>
+{{template "note-tabs" (noteTabs $n "read")}}
 
 <h1 class="page-title">{{.Data.Title}}</h1>
 {{template "breadcrumb" (crumbs .Tree $n.TopicID true)}}
@@ -28,6 +15,31 @@
   <article class="markdown" data-task-url="/notes/{{$n.ID}}/task">{{.Data.HTML}}</article>
   <aside class="toc" data-toc hidden aria-label="Inhoud"></aside>
 </div>
+
+<section class="section attachments" id="bijlagen">
+  {{with .Data.Attachments}}
+  <h2>Bijlagen</h2>
+  <ul class="attachment-grid">
+    {{range .}}
+    <li class="attachment">
+      <a class="attachment-preview" href="{{fileURL .}}">
+        {{if isImage .}}<img src="{{fileURL .}}" alt="" loading="lazy">{{else}}{{template "icon-file"}}{{end}}
+      </a>
+      <span class="attachment-name"><a href="{{fileURL .}}">{{.Filename}}</a></span>
+      <span class="attachment-meta">{{fileSize .Size}}</span>
+      <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
+        <button type="submit" class="link-button">Verwijderen</button>
+      </form>
+    </li>
+    {{end}}
+  </ul>
+  {{end}}
+  <form method="post" action="/notes/{{$n.ID}}/attachments" enctype="multipart/form-data" class="upload-form">
+    <label for="add-files">Bijlage toevoegen</label>
+    <input id="add-files" type="file" name="files" multiple required>
+    <button type="submit" class="button">Toevoegen</button>
+  </form>
+</section>
 
 {{with .Data.Backlinks}}
   <section class="section backlinks">
@@ -45,7 +57,7 @@
     {{else}}
       <a class="pill" href="/unsorted">Ongesorteerd</a>
     {{end}}
-    <span>Laatst bewerkt op {{datetime $n.UpdatedAt}}</span>
+    <span>Laatst bewerkt op <a href="/notes/{{$n.ID}}/history" title="Geschiedenis bekijken">{{datetime $n.UpdatedAt}}</a></span>
     <span>gemaakt op {{date $n.CreatedAt}}</span>
     {{range $n.Tags}}<span class="tag">#{{.}}</span>{{end}}
   </p>

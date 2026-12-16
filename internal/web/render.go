@@ -30,13 +30,13 @@ type page struct {
 // loadPages parses each page in templates/pages together with the layout
 // and the partials, so every page can use them.
 func loadPages(funcs template.FuncMap) (map[string]*template.Template, error) {
-	pageFiles, err := fs.Glob(files, "templates/pages/*.html")
+	pageFiles, err := fs.Glob(embedded, "templates/pages/*.html")
 	if err != nil {
 		return nil, err
 	}
 	pages := make(map[string]*template.Template, len(pageFiles))
 	for _, file := range pageFiles {
-		tmpl, err := template.New("layout.html").Funcs(funcs).ParseFS(files,
+		tmpl, err := template.New("layout.html").Funcs(funcs).ParseFS(embedded,
 			"templates/layout.html", "templates/partials/*.html", file)
 		if err != nil {
 			return nil, err
@@ -92,6 +92,11 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	} else {
 		slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
 	}
+	s.showError(w, r, status, message)
+}
+
+// showError renders the error page with a message for the user.
+func (s *Server) showError(w http.ResponseWriter, r *http.Request, status int, message string) {
 	p := &page{LoggedIn: true, Title: "Fout", Tree: &store.Tree{}, Data: message}
 	if tree, treeErr := s.store.Tree(r.Context()); treeErr == nil {
 		p.Tree = tree

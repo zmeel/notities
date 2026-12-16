@@ -7,7 +7,8 @@
   <span class="tab" aria-current="page">{{if $n.ID}}Bewerken{{else}}Nieuw{{end}}</span>
 </nav>
 
-<form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="editor">
+<form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="editor"
+      enctype="multipart/form-data" data-note-editor>
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"
          placeholder="Titel (optioneel)">
@@ -28,6 +29,11 @@
   <div class="link-suggestions" data-link-suggestions hidden aria-live="polite"></div>
   <label for="note-content" class="visually-hidden">Tekst</label>
   <textarea id="note-content" name="content" rows="18" data-autogrow data-link-editor {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
+  <p class="file-field">
+    <label for="note-files">Bijlagen toevoegen</label>
+    <input id="note-files" type="file" name="files" multiple data-file-input>
+    <span class="hint" data-drop-hint>of plak of sleep een bestand in de tekst</span>
+  </p>
   <p class="hint">
     Markdown: <code>## kop</code> · <code>- [ ] vinkje</code> · <code>**vet**</code> · <code>#tag</code> · <code>[[</code> om te linken
     · zonder titel wordt de eerste regel de titel

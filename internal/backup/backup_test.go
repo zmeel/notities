@@ -4,9 +4,11 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -56,4 +58,22 @@ func openStore(t *testing.T) (*store.Store, string) {
 	}
 	t.Cleanup(func() { st.Close() })
 	return st, dir
+}
+
+func TestBackupRemovesFilesNoCopyUses(t *testing.T) {
+	ctx := context.Background()
+	st, dir := openStore(t)
+	fileStore := files.New(filepath.Join(dir, "files"))
+	kept, _, _ := fileStore.Save(strings.NewReader("foto"))
+	_, _, _ = fileStore.Save(strings.NewReader("weg"))
+	noteID, _ := st.CreateNote(ctx, store.NoteInput{Content: "x"})
+	_, _ = st.AddAttachment(ctx, store.Attachment{NoteID: noteID, Filename: "f", MimeType: "image/png", SHA256: kept})
+	later := func() time.Time { return time.Now().Add(2 * time.Hour) }
+	daily := Daily{Store: st, Files: fileStore, Dir: filepath.Join(dir, "backups"), Keep: 2, Now: later}
+	if err := daily.EnsureToday(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if hashes, _ := fileStore.Hashes(); len(hashes) != 1 || hashes[0] != kept {
+		t.Errorf("files left: %v, want only the used one", hashes)
+	}
 }

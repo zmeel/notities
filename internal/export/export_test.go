@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"io/fs"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -70,8 +71,14 @@ func exportedFiles(t *testing.T, st *store.Store) map[string]string {
 	t.Helper()
 	tree, _ := st.Tree(context.Background())
 	notes, _ := st.AllNotes(context.Background())
+	return writeArchive(t, Archive{Tree: tree, Notes: notes})
+}
+
+// writeArchive exports and returns the content of every file by name.
+func writeArchive(t *testing.T, a Archive) map[string]string {
+	t.Helper()
 	var buf bytes.Buffer
-	if err := Write(&buf, tree, notes); err != nil {
+	if err := Write(&buf, a); err != nil {
 		t.Fatal(err)
 	}
 	archive, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
@@ -93,4 +100,29 @@ func readZipFile(file *zip.File) string {
 	defer rc.Close()
 	content, _ := io.ReadAll(rc)
 	return string(content)
+}
+
+func TestAttachmentsGoNextToTheirNote(t *testing.T) {
+	note := store.Note{ID: 1, Content: "Kijk: ![roos](/files/7/roos.jpg)"}
+	attachments := []store.Attachment{
+		{ID: 7, NoteID: 1, Filename: "roos.jpg", SHA256: "a"},
+		{ID: 8, NoteID: 1, Filename: "bon 1.pdf", SHA256: "b"},
+		{ID: 9, NoteID: 1, Filename: "kwijt.txt", SHA256: "weg"},
+	}
+	files := writeArchive(t, Archive{Tree: &store.Tree{}, Notes: []store.Note{note}, Attachments: attachments, Open: openTestFile})
+	text := files["Ongesorteerd/Kijk- roos.md"]
+	if !strings.Contains(text, "![roos](bijlagen/roos.jpg)") || !strings.Contains(text, "- [bon 1.pdf](bijlagen/bon%201.pdf)") {
+		t.Errorf("note text: %q (files %v)", text, files)
+	}
+	if files["Ongesorteerd/bijlagen/roos.jpg"] != "inhoud a" || files["Ongesorteerd/bijlagen/bon 1.pdf"] != "inhoud b" {
+		t.Errorf("attachment files: %v", files)
+	}
+}
+
+// openTestFile pretends the file "weg" was lost.
+func openTestFile(hash string) (io.ReadCloser, error) {
+	if hash == "weg" {
+		return nil, fs.ErrNotExist
+	}
+	return io.NopCloser(strings.NewReader("inhoud " + hash)), nil
 }
