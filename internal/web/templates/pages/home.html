@@ -19,7 +19,7 @@
         {{template "note-block" .}}
       </section>
     {{end}}
-    <section class="panel panel-beige">
+    <section class="panel panel-beige panel-topics">
       <h2>Onderwerpen</h2>
       {{template "topic-index" .}}
     </section>
@@ -107,14 +107,16 @@
 
 {{define "topic-index"}}
   {{if .Tree.Roots}}
-    <ul class="topic-index">
-      {{range .Tree.Roots}}
-        <li>
-          <a class="topic-main" href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}}</a>
-          {{range .Children}}<span class="sep" aria-hidden="true">·</span> <a href="/topics/{{.ID}}">{{.Name}}</a> {{end}}
-        </li>
-      {{end}}
-    </ul>
+    <div class="topic-scroll" tabindex="0" aria-label="Onderwerpen, de grootste eerst">
+      <ul class="topic-index">
+        {{range byNoteCount .Tree.Roots}}
+          <li>
+            <a class="topic-main" href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}} <span class="count">{{.TotalCount}}</span></a>
+            {{range byNoteCount .Children}}<span class="sep" aria-hidden="true">·</span> <a href="/topics/{{.ID}}">{{.Name}}</a> {{end}}
+          </li>
+        {{end}}
+      </ul>
+    </div>
   {{else}}
     <p class="empty">Nog geen onderwerpen.</p>
   {{end}}

@@ -428,8 +428,11 @@ Een vlak zonder inhoud valt weg; de rijen schuiven vanzelf aan op smallere scher
 - **Uitgelicht**: een vastgezette notitie, elke dag een andere als er meer zijn. Is er
   niets vastgezet, dan een van de langere notities (vanaf 200 tekens). Met een stuk
   tekst, de eerste afbeelding en "(Lees verder)".
-- **Onderwerpen**: de hoofdonderwerpen met hun kleur, de subonderwerpen erachter, en
-  hoeveel notities nog geen onderwerp hebben.
+- **Onderwerpen**: de hoofdonderwerpen met hun kleur en aantal notities, de grootste
+  eerst; de subonderwerpen erachter, ook de grootste eerst. Daaronder hoeveel
+  notities nog geen onderwerp hebben. Het vak wordt niet hoger dan de andere vakken
+  in de rij: de lijst scrolt binnen het vak. Op de telefoon staan de vakken onder
+  elkaar en is de hele lijst te zien.
 - **Over je notities**: aantallen, open taken, ongesorteerde notities, het grootste
   onderwerp, de laatste reservekopie en een link naar de export.
 - **Wist je nog …**: vier notities die al 90 dagen niet zijn gewijzigd, elke dag
@@ -530,9 +533,11 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   Ctrl+K). Op de telefoon schuift de zijbalk in achter een menuknop.
 - **Pagina's** hebben tabbladen zoals een wiki (Lezen, Bewerken, …), een grote
   serif-titel en daaronder het pad (`Notities / Huis / Tuin`).
-- **Notities**: leesbreedte van ca. 70 tekens. Bij twee of meer koppen verschijnt
-  rechts een inhoudsopgave die meeloopt met het lezen (op smallere schermen boven de
-  tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
+- **Breedte**: pagina's en notities gebruiken de volle breedte van het venster
+  (`--content-width` en `--note-width`; met bijvoorbeeld `80ch` worden notities
+  weer smaller). Hulpteksten en formulieren houden ca. 70 tekens.
+- **Notities**: bij twee of meer koppen verschijnt rechts een inhoudsopgave die
+  meeloopt met het lezen (op smallere schermen boven de tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
 - **Hoofdpagina**: vlakken in zachte kleuren (mint, beige, lavendel, olijf,
   lichtblauw) met dunne koppen in kleinkapitaal en een lijn eronder, zoals de
   voorpagina van een wiki. Datums staan in blokjes: donkerblauw voor recent
@@ -573,6 +578,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Eigen regel-diff (langste gemeenschappelijke deelrij) in plaats van een bibliotheek | Klein, en geen extra dependency. |
 | 2026-12-16 | Voorbeeld na 3 seconden stilte op de plek van de editor | Wens van de gebruiker (eerst 5 seconden, daarna 3). Het tekstvak blijft gefocust, zodat verder typen direct werkt, ook op de telefoon. |
 | 2026-12-17 | Hoofdpagina in de stijl van de voorpagina van Wikipedia, zonder welkomstkop | Wens van de gebruiker. Wat elke dag wisselt, hangt af van de datum, zodat het niet bij elk bezoek verspringt. |
+| 2026-12-17 | Volle schermbreedte voor pagina's en notities | Wens van de gebruiker. De breedte is één CSS-variabele, dus makkelijk terug te draaien. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

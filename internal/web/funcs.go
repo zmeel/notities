@@ -1,10 +1,12 @@
 package web
 
 import (
+	"cmp"
 	"fmt"
 	"html/template"
 	"log/slog"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -27,6 +29,7 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"treeLink":     newTreeLink,
 		"noteList":     newNoteList,
 		"topicOptions": topicOptions,
+		"byNoteCount":  byNoteCount,
 	}
 	maps.Copy(funcs, textFuncs())
 	maps.Copy(funcs, noteFuncs())
@@ -198,6 +201,16 @@ func newTopicMark(tree *store.Tree, topicID int64) topicMark {
 	}
 	letter, _ := utf8.DecodeRuneInString(root.Name)
 	return topicMark{Letter: strings.ToUpper(string(letter)), Hue: creationRank(tree, root.ID) % hueCount}
+}
+
+// byNoteCount returns the topics with the most notes first, counting the
+// notes in their subtopics too. Topics with as many notes keep their order.
+func byNoteCount(nodes []*store.TopicNode) []*store.TopicNode {
+	sorted := slices.Clone(nodes)
+	slices.SortStableFunc(sorted, func(a, b *store.TopicNode) int {
+		return cmp.Compare(b.TotalCount, a.TotalCount)
+	})
+	return sorted
 }
 
 // mainTopic returns the top-level topic above a topic, or nil for unsorted.

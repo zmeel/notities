@@ -69,3 +69,17 @@ func TestCountOf(t *testing.T) {
 		t.Errorf("countOf(0) = %q", got)
 	}
 }
+
+func TestByNoteCountPutsBiggestFirst(t *testing.T) {
+	a := &store.TopicNode{Topic: store.Topic{Name: "A"}, TotalCount: 1}
+	b := &store.TopicNode{Topic: store.Topic{Name: "B"}, TotalCount: 5}
+	c := &store.TopicNode{Topic: store.Topic{Name: "C"}, TotalCount: 1}
+	nodes := []*store.TopicNode{a, b, c}
+	got := byNoteCount(nodes)
+	if got[0] != b || got[1] != a || got[2] != c {
+		t.Errorf("order = %s %s %s, want B A C", got[0].Name, got[1].Name, got[2].Name)
+	}
+	if nodes[0] != a {
+		t.Error("byNoteCount changed the tree's own order")
+	}
+}

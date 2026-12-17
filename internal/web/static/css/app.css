@@ -80,8 +80,9 @@
   --radius-large: 14px;
   --control-height: 2.625rem;
   --sidebar-width: 15.5rem;
-  --content-width: 70rem;
-  --reading-width: 70ch;
+  --content-width: none;  /* pages use the full width of the window */
+  --note-width: none;     /* notes and versions too; set e.g. 80ch to narrow them */
+  --reading-width: 70ch;  /* help texts and forms */
   --toc-width: 13rem;
   --page-padding: max(4vw, 1rem);
   --topbar-height: 4.25rem;
@@ -508,7 +509,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .note-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; align-items: start; }
 .note-layout.has-toc { grid-template-columns: minmax(0, 1fr) var(--toc-width); }
 
-.markdown { font-size: var(--text-reading); line-height: 1.7; max-width: var(--reading-width); overflow-wrap: anywhere; }
+.markdown { font-size: var(--text-reading); line-height: 1.7; max-width: var(--note-width); overflow-wrap: anywhere; }
 .markdown > :first-child { margin-top: 0; }
 .markdown h1, .markdown h2 {
   font: 600 1.55rem/1.25 var(--font-serif);
@@ -603,8 +604,18 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 }
 .panel-figure figcaption { margin-top: 0.5rem; color: var(--color-muted); font-size: var(--text-small); }
 
-.topic-index { list-style: none; margin: 0 0 0.6rem; padding: 0; line-height: 1.9; }
+/* The topic list takes no height of its own: the panel gets the height of
+   the other panels in its row, and the list scrolls inside it. */
+.panel-topics { display: flex; flex-direction: column; }
+.topic-scroll {
+  flex: 1 0 0; height: 0; min-height: 9rem; overflow-y: auto;
+  margin: 0 -0.4rem 0.6rem 0; padding-right: 0.4rem;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+}
+.topic-index { list-style: none; margin: 0; padding: 0 0 1rem; line-height: 1.9; }
 .topic-index .topic-main { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; }
+.topic-index .count { font-weight: 400; font-size: var(--text-small); }
 .topic-index .sep { color: var(--color-muted); padding-inline: 0.15rem; }
 
 .recall { margin: 0; padding-left: 1.1rem; }
@@ -730,7 +741,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 
 /* History */
 
-.version-list { list-style: none; margin: 1.5rem 0 1rem; padding: 0; max-width: var(--reading-width); }
+.version-list { list-style: none; margin: 1.5rem 0 1rem; padding: 0; max-width: var(--note-width); }
 .version-list li {
   display: grid; grid-template-columns: 13rem 1fr auto; gap: 0.25rem 1rem; align-items: baseline;
   padding: 0.6rem 0; border-bottom: 1px solid var(--color-hairline);
@@ -743,7 +754,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .diff-stats .added { color: var(--color-green); }
 .diff-stats .removed { color: var(--color-danger); }
 .diff {
-  display: grid; overflow-x: auto; max-width: var(--reading-width);
+  display: grid; overflow-x: auto; max-width: var(--note-width);
   border: 1px solid var(--color-hairline); border-radius: var(--radius);
   font: 0.85rem/1.55 var(--font-mono);
 }
@@ -793,6 +804,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
   .search kbd { display: none; }
   .editor-actions { margin-left: 0; }
   .tabs .tab { padding-inline: 0.4rem; }
+  .topic-scroll { flex: none; height: auto; mask-image: none; } /* panels are stacked: show every topic */
   .tabs .tab-history:not([aria-current]) { display: none; } /* reachable via "Laatst bewerkt" */
   .version-list li { grid-template-columns: 1fr auto; }
   .version-list .version-title { grid-column: 1 / -1; }
