@@ -552,28 +552,28 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 
 Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 
-- **Lettertypes**: Instrument Sans voor tekst en de koppen in notities, met een
-  regelafstand van 1,5. Source Serif 4 voor de grote paginatitels en de koppen van de
-  vlakken op de hoofdpagina. Ze worden door de app zelf geleverd (`static/fonts/`),
-  niet door Google: dat is privé en werkt ook zonder internet.
+- **Lettertype**: Instrument Sans voor alles: tekst, titels en koppen, met een
+  regelafstand van 1,5. Grote paginatitels zijn bescheiden (1,6 tot 2 rem). De letter
+  wordt door de app zelf geleverd (`static/fonts/`), niet door Google: dat is privé
+  en werkt ook zonder internet.
 - **Kleuren**: rustig grijs met blauwe links. Elk hoofdonderwerp krijgt een eigen kleur
   en een tegel met de eerste letter; alles eronder deelt die kleur.
 - **Indeling**: links een lichte zijbalk met het menu en de onderwerpenboom (in- en
   uitklapbaar, open rond de huidige pagina). Bovenin een vaste zoekbalk (`/` of
   Ctrl+K). Op de telefoon schuift de zijbalk in achter een menuknop.
-- **Pagina's** hebben tabbladen zoals een wiki (Lezen, Bewerken, …), een grote
-  serif-titel en daaronder het pad (`Notities / Huis / Tuin`).
+- **Pagina's** hebben tabbladen zoals een wiki (Lezen, Bewerken, …), een vette
+  titel en daaronder het pad (`Notities / Huis / Tuin`).
 - **Breedte**: pagina's en notities gebruiken de volle breedte van het venster
   (`--content-width` en `--note-width`; met bijvoorbeeld `80ch` worden notities
   weer smaller). Hulpteksten en formulieren houden ca. 70 tekens.
 - **Notities**: bij twee of meer koppen verschijnt rechts een inhoudsopgave die
   meeloopt met het lezen (op smallere schermen boven de tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
 - **Hoofdpagina**: vlakken in zachte kleuren (mint, beige, lavendel, olijf,
-  lichtblauw) met dunne koppen in kleinkapitaal en een lijn eronder, zoals de
-  voorpagina van een wiki. Datums staan in blokjes: donkerblauw voor recent
+  lichtblauw) met korte vette koppen en een lijn eronder, zoals de voorpagina van
+  een wiki. Datums staan in blokjes: donkerblauw voor recent
   gewijzigd, groen voor taken. Zie 4.20.
 - **Wiki-links** zijn blauw; links naar een notitie die nog niet bestaat zijn rood.
-- **App-icoon**: de logotegel, een witte serif-"N" op donkergrijs.
+- **App-icoon**: de logotegel, een witte vette "N" (Instrument Sans) op donkergrijs.
 - Licht en donker thema volgen de instelling van het apparaat.
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
   ontwerp vooral een nieuw CSS-bestand is.
@@ -612,6 +612,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Indeling van de hoofdpagina en de wachttijd van het voorbeeld zijn in te stellen | Wens van de gebruiker. Rij en plaats per vlak werkt zonder JavaScript; opgeslagen in een eenvoudige tabel `settings`. |
 | 2026-12-17 | Onderwerpenvak toont alleen hoofdonderwerpen; Uitgelicht standaard uit | Wens van de gebruiker. |
 | 2026-12-17 | Instrument Sans in plaats van Inter, regelafstand 1,5 | De gebruiker vond de letter en regelafstand van de Claude-app mooi. Die letter is niet vrij te gebruiken; Instrument Sans (OFL) komt qua verhoudingen het dichtst in de buurt. |
+| 2026-12-17 | Ook titels en koppen in Instrument Sans; Source Serif 4 vervalt; kleinere paginatitels | Wens van de gebruiker. Eén letter maakt de pagina rustiger en scheelt een download van 120 kB. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

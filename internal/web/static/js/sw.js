@@ -5,7 +5,7 @@ const VERSION = "dev"; // replaced by the server with the asset version
 const CACHE = "notities-" + VERSION;
 const OFFLINE_PAGE = "/static/offline.html";
 const OFFLINE_FILES = [OFFLINE_PAGE, "/static/css/app.css", "/static/fonts/instrument-sans.woff2",
-  "/static/fonts/source-serif-4.woff2", "/static/icons/icon-192.png"];
+  "/static/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(OFFLINE_FILES)));
