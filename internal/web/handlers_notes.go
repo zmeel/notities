@@ -78,7 +78,24 @@ func (s *Server) loadNote(w http.ResponseWriter, r *http.Request) (store.Note, b
 func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
 	// A red wiki link sends the title along, so the new note gets it.
 	note := store.Note{TopicID: formID(r, "topic"), Title: strings.TrimSpace(r.FormValue("title"))}
-	s.renderInTopic(w, r, "note_form", "Nieuwe notitie", note.TopicID, note)
+	s.renderNoteForm(w, r, "Nieuwe notitie", note)
+}
+
+// noteForm is the data of the editor. PreviewDelay is in milliseconds; 0
+// means no automatic preview.
+type noteForm struct {
+	Note         store.Note
+	PreviewDelay int
+}
+
+func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title string, note store.Note) {
+	settings, err := s.loadSettings(r.Context())
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000}
+	s.renderInTopic(w, r, "note_form", title, note.TopicID, form)
 }
 
 func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
@@ -128,7 +145,7 @@ func (s *Server) editNote(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	s.renderInTopic(w, r, "note_form", "Notitie bewerken", note.TopicID, note)
+	s.renderNoteForm(w, r, "Notitie bewerken", note)
 }
 
 // updateNote saves the text and new files and, when a different topic was

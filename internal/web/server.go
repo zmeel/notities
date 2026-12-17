@@ -93,6 +93,7 @@ func (s *Server) appRoutes() http.Handler {
 	s.noteRoutes(mux)
 	s.attachmentRoutes(mux)
 	s.historyRoutes(mux)
+	s.settingsRoutes(mux)
 	s.importRoutes(mux)
 	return mux
 }

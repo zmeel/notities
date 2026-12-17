@@ -109,6 +109,13 @@ opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 | `title`, `content` | TEXT | De eerdere tekst. |
 | `saved_at` | INTEGER | Wanneer die tekst geschreven is. |
 
+### settings
+
+| Kolom | Type | Toelichting |
+|---|---|---|
+| `key` | TEXT PK | Naam van de instelling, zoals `home_layout` of `preview_seconds`. |
+| `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `topics,recent,about;current,tasks;forgotten,image`: rijen gescheiden door `;`, vlakken door `,`. |
+
 ### notes_fts
 
 Een FTS5-tabel over `title` en `content` van `notes`, bijgehouden met triggers.
@@ -410,7 +417,7 @@ Onderaan elke notitie staat welke notities ernaar linken.
 
 #### 4.19 Voorbeeld tijdens het schrijven
 
-- Stop je 3 seconden met tikken in de editor, dan verschijnt op de plek van de tekst
+- Stop je 3 seconden (in te stellen, zie 4.21) met tikken in de editor, dan verschijnt op de plek van de tekst
   hoe de notitie eruit komt te zien (titel, opmaak, vinkjes, wiki-links en geplakte
   afbeeldingen die nog niet zijn opgeslagen).
 - De eerste toets brengt je terug naar de Markdown, met de cursor waar hij was; die
@@ -424,28 +431,48 @@ Onderaan elke notitie staat welke notities ernaar linken.
 
 De hoofdpagina is opgebouwd uit gekleurde vlakken, zoals de voorpagina van een wiki.
 Een vlak zonder inhoud valt weg; de rijen schuiven vanzelf aan op smallere schermen.
+Welke vlakken er staan, en in welke rij en volgorde, kies je bij Instellingen (4.21).
+Standaard:
 
-- **Uitgelicht**: een vastgezette notitie, elke dag een andere als er meer zijn. Is er
-  niets vastgezet, dan een van de langere notities (vanaf 200 tekens). Met een stuk
-  tekst, de eerste afbeelding en "(Lees verder)".
-- **Onderwerpen**: de hoofdonderwerpen met hun kleur en aantal notities, de grootste
-  eerst; de subonderwerpen erachter, ook de grootste eerst. Daaronder hoeveel
-  notities nog geen onderwerp hebben. Het vak wordt niet hoger dan de andere vakken
-  in de rij: de lijst scrolt binnen het vak. Op de telefoon staan de vakken onder
-  elkaar en is de hele lijst te zien.
+1. Onderwerpen · Recent gewijzigd · Over je notities
+2. Actueel · Openstaande taken
+3. Wist je nog … · Afbeelding
+
+De vlakken:
+
+- **Onderwerpen**: alleen de hoofdonderwerpen, met hun kleur en aantal notities, de
+  grootste eerst. Daaronder hoeveel notities nog geen onderwerp hebben. Het vak wordt
+  niet hoger dan de andere vakken in de rij: de lijst scrolt binnen het vak. Op de
+  telefoon staan de vakken onder elkaar en is de hele lijst te zien.
+- **Recent gewijzigd**: de laatst gewijzigde notities, met een datumblokje. Staat
+  Actueel ook op de pagina, dan begint de lijst bij de notitie daarvoor.
 - **Over je notities**: aantallen, open taken, ongesorteerde notities, het grootste
   onderwerp, de laatste reservekopie en een link naar de export.
+- **Actueel**: de laatst gewijzigde notitie met een stuk tekst en de eerste afbeelding.
+- **Openstaande taken**: de eerste drie open taken als kaartjes, af te vinken op de
+  pagina zelf. In een smal vak staan ze onder elkaar. Het datumblokje is de datum
+  waarop de notitie is gewijzigd; taken hebben geen deadline.
 - **Wist je nog …**: vier notities die al 90 dagen niet zijn gewijzigd, elke dag
   andere.
 - **Afbeelding**: elke dag een andere afbeelding uit de bijlagen, met de notitie
   waar ze bij hoort.
-- **Actueel**: de laatst gewijzigde notitie met een stuk tekst. Daarnaast
-  **Recent gewijzigd**: de vier notities daarvoor, met een datumblokje.
-- **Openstaande taken**: de eerste drie open taken als kaartjes, af te vinken op de
-  pagina zelf. Het datumblokje is de datum waarop de notitie is gewijzigd; taken
-  hebben geen deadline.
+- **Uitgelicht** (standaard uit): een vastgezette notitie, elke dag een andere als er
+  meer zijn. Is er niets vastgezet, dan een van de langere notities (vanaf 200
+  tekens). Met een stuk tekst, de eerste afbeelding en "(Lees verder)".
 - "Elke dag een andere" wisselt om middernacht en is de hele dag hetzelfde, ook na
   herladen.
+
+#### 4.21 Instellingen
+
+- Een pagina **Instellingen** (onderaan in de zijbalk) met:
+  - **Hoofdpagina**: per vlak een rij (1 tot en met 4, of "Niet tonen") en een plaats
+    in die rij. Vlakken met dezelfde plaats houden de volgorde van de lijst; lege
+    rijen vallen weg. Onder de lijst een schets van de huidige indeling.
+  - **Schrijven**: na hoeveel seconden zonder typen de editor het voorbeeld toont
+    (0 tot en met 60; 0 zet het uit). Standaard 3.
+- **Standaard herstellen** zet alles terug naar de standaard.
+- Instellingen staan in de tabel `settings`. Wat nooit is opgeslagen, krijgt de
+  standaardwaarde.
 
 ### Later
 
@@ -458,7 +485,9 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 
 | Methode en pad | Pagina of actie |
 |---|---|
-| `GET /` | Startpagina: onderwerpen, open taken, aantal ongesorteerde notities, recent gewijzigd |
+| `GET /` | Hoofdpagina met de vlakken uit de instellingen |
+| `GET /settings`, `POST /settings` | Instellingen bekijken en opslaan |
+| `POST /settings/reset` | Instellingen terug naar de standaard |
 | `GET /tasks` | Alle openstaande taken, per notitie |
 | `GET /export` | Alle notities als zip met Markdown-bestanden |
 | `GET /topics/{id}` | Onderwerp: kruimelpad, beschrijving, subonderwerpen, notities |
@@ -579,6 +608,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Voorbeeld na 3 seconden stilte op de plek van de editor | Wens van de gebruiker (eerst 5 seconden, daarna 3). Het tekstvak blijft gefocust, zodat verder typen direct werkt, ook op de telefoon. |
 | 2026-12-17 | Hoofdpagina in de stijl van de voorpagina van Wikipedia, zonder welkomstkop | Wens van de gebruiker. Wat elke dag wisselt, hangt af van de datum, zodat het niet bij elk bezoek verspringt. |
 | 2026-12-17 | Volle schermbreedte voor pagina's en notities | Wens van de gebruiker. De breedte is één CSS-variabele, dus makkelijk terug te draaien. |
+| 2026-12-17 | Indeling van de hoofdpagina en de wachttijd van het voorbeeld zijn in te stellen | Wens van de gebruiker. Rij en plaats per vlak werkt zonder JavaScript; opgeslagen in een eenvoudige tabel `settings`. |
+| 2026-12-17 | Onderwerpenvak toont alleen hoofdonderwerpen; Uitgelicht standaard uit | Wens van de gebruiker. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

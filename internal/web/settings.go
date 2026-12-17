@@ -1,0 +1,141 @@
+package web
+
+import (
+	"context"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// Names of the settings in the database, and their defaults.
+const (
+	settingHomeLayout     = "home_layout"
+	settingPreviewSeconds = "preview_seconds"
+
+	defaultHomeLayout     = "topics,recent,about;current,tasks;forgotten,image"
+	defaultPreviewSeconds = 3
+	maxPreviewSeconds     = 60
+	homeRowCount          = 4 // rows offered on the settings page
+)
+
+// appSettings are the choices the user can make on the settings page.
+type appSettings struct {
+	Home           homeLayout
+	PreviewSeconds int // 0 turns the automatic preview off
+}
+
+// homeBlock is a panel the home page can show. Wide panels get more room
+// than the others in their row.
+type homeBlock struct {
+	ID, Name, About string
+	Wide            bool
+}
+
+// homeBlocks lists every panel, in the order the settings page shows them.
+func homeBlocks() []homeBlock {
+	return []homeBlock{
+		{"topics", "Onderwerpen", "de hoofdonderwerpen, de grootste eerst", false},
+		{"recent", "Recent gewijzigd", "de laatst gewijzigde notities", false},
+		{"about", "Over je notities", "aantallen, taken, reservekopie en export", false},
+		{"current", "Actueel", "de laatst gewijzigde notitie met een stuk tekst", true},
+		{"tasks", "Openstaande taken", "de eerste drie open taken", true},
+		{"forgotten", "Wist je nog …", "notities die al 90 dagen niet zijn gewijzigd", false},
+		{"image", "Afbeelding", "elke dag een andere afbeelding uit de bijlagen", false},
+		{"featured", "Uitgelicht", "elke dag een vastgezette of langere notitie", true},
+	}
+}
+
+// homeLayout holds the rows of the home page, each with the ids of its
+// panels from left to right.
+type homeLayout [][]string
+
+// parseHomeLayout reads a layout like "topics,recent;current". Unknown and
+// repeated ids and empty rows are left out.
+func parseHomeLayout(text string) homeLayout {
+	seen := map[string]bool{}
+	var layout homeLayout
+	for _, part := range strings.Split(text, ";") {
+		var row []string
+		for _, id := range strings.Split(part, ",") {
+			if isHomeBlock(id) && !seen[id] {
+				seen[id] = true
+				row = append(row, id)
+			}
+		}
+		if len(row) > 0 {
+			layout = append(layout, row)
+		}
+	}
+	return layout
+}
+
+func isHomeBlock(id string) bool {
+	return slices.ContainsFunc(homeBlocks(), func(b homeBlock) bool { return b.ID == id })
+}
+
+// String writes the layout in the form parseHomeLayout reads.
+func (l homeLayout) String() string {
+	rows := make([]string, len(l))
+	for i, row := range l {
+		rows[i] = strings.Join(row, ",")
+	}
+	return strings.Join(rows, ";")
+}
+
+// Has reports whether the home page shows the panel.
+func (l homeLayout) Has(id string) bool {
+	row, _ := l.position(id)
+	return row > 0
+}
+
+// position returns the row of a panel and its place in that row, both
+// counted from 1, or zeros when the panel is hidden.
+func (l homeLayout) position(id string) (row, place int) {
+	for i, ids := range l {
+		if j := slices.Index(ids, id); j >= 0 {
+			return i + 1, j + 1
+		}
+	}
+	return 0, 0
+}
+
+// blocks returns the rows with the panels themselves instead of their ids.
+func (l homeLayout) blocks() [][]homeBlock {
+	rows := make([][]homeBlock, len(l))
+	for i, ids := range l {
+		for _, id := range ids {
+			rows[i] = append(rows[i], blockByID(id))
+		}
+	}
+	return rows
+}
+
+func blockByID(id string) homeBlock {
+	blocks := homeBlocks()
+	return blocks[slices.IndexFunc(blocks, func(b homeBlock) bool { return b.ID == id })]
+}
+
+// loadSettings reads the settings, using the default for each one that was
+// never saved or cannot be read.
+func (s *Server) loadSettings(ctx context.Context) (appSettings, error) {
+	saved, err := s.store.Settings(ctx)
+	if err != nil {
+		return appSettings{}, err
+	}
+	settings := appSettings{Home: parseHomeLayout(defaultHomeLayout), PreviewSeconds: defaultPreviewSeconds}
+	if text, ok := saved[settingHomeLayout]; ok {
+		settings.Home = parseHomeLayout(text)
+	}
+	if seconds, err := strconv.Atoi(saved[settingPreviewSeconds]); err == nil {
+		settings.PreviewSeconds = seconds
+	}
+	return settings, nil
+}
+
+// saveSettings stores all settings.
+func (s *Server) saveSettings(ctx context.Context, settings appSettings) error {
+	return s.store.SaveSettings(ctx, map[string]string{
+		settingHomeLayout:     settings.Home.String(),
+		settingPreviewSeconds: strconv.Itoa(settings.PreviewSeconds),
+	})
+}

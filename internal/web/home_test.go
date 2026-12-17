@@ -13,17 +13,32 @@ func TestHomeShowsPanels(t *testing.T) {
 	app := loggedIn(t)
 	huis := app.topic(0, "Huis")
 	app.topic(huis, "Tuin")
-	pinned := app.note(huis, "Badkamer\nDe tegels komen in maart.")
-	_ = app.store.SetPinned(t.Context(), pinned, true)
 	app.oldNote("Fietsketting smeren", 200*24*time.Hour)
-	app.note(0, "Boodschappen\n- [ ] melk")
+	app.note(huis, "Boodschappen\n- [ ] melk")
 	status, body := app.get("/")
 	expectPage(t, status, body, http.StatusOK,
-		"Uitgelicht", "De tegels komen in maart.", "(Lees verder)",
-		"Huis</a>", "Tuin</a>", "met 1 subonderwerp",
+		"Onderwerpen", "Huis <span class=\"count\">1</span>", "met 1 subonderwerp",
 		"Wist je nog …", "schreef over <a", "Fietsketting smeren</a>?",
 		"Actueel", "Recent gewijzigd", `class="date-badge"`,
 		"Openstaande taken", `data-task-index="0"`)
+	expectInOrder(t, body, "<h2>Onderwerpen", "<h2>Recent gewijzigd", "<h2>Over je notities",
+		"<h2>Actueel", "<h2>Openstaande taken", "<h2>Wist je nog")
+	if strings.Contains(body, "<h2>Uitgelicht") {
+		t.Error("the featured panel is shown, but it is off by default")
+	}
+}
+
+// expectInOrder fails the test unless the texts appear in this order.
+func expectInOrder(t *testing.T, body string, texts ...string) {
+	t.Helper()
+	last := -1
+	for _, text := range texts {
+		at := strings.Index(body, text)
+		if at <= last {
+			t.Fatalf("%q is missing or not in order", text)
+		}
+		last = at
+	}
 }
 
 func TestHomeLeavesOutEmptyPanels(t *testing.T) {

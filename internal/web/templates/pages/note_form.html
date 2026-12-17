@@ -1,5 +1,5 @@
 {{define "content"}}
-{{$n := .Data}}
+{{$n := .Data.Note}}
 <nav class="tabs" aria-label="Notitie">
   <span class="tab">Notitie</span>
   <span class="tabs-spacer"></span>
@@ -8,7 +8,7 @@
 </nav>
 
 <form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="editor"
-      enctype="multipart/form-data" data-note-editor>
+      enctype="multipart/form-data" data-note-editor data-preview-delay="{{.Data.PreviewDelay}}">
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"
          placeholder="Titel (optioneel)">

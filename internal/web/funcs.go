@@ -30,6 +30,7 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"noteList":     newNoteList,
 		"topicOptions": topicOptions,
 		"byNoteCount":  byNoteCount,
+		"panel":        newHomePanel,
 	}
 	maps.Copy(funcs, textFuncs())
 	maps.Copy(funcs, noteFuncs())

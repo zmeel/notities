@@ -4,7 +4,7 @@
 const LIVE_SEARCH_DELAY = 150;
 const MOVE_TARGET_KEY = "notities.moveTarget";
 const MIN_TOC_HEADINGS = 2;
-const PREVIEW_DELAY = 3000;
+const PREVIEW_DELAY = 3000; // milliseconds; the editor form normally gives its own
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
@@ -360,6 +360,8 @@ function setupAutoPreview() {
   const form = document.querySelector("[data-note-editor]");
   const preview = document.querySelector("[data-editor-preview]");
   if (!form || !preview) return;
+  const delay = Number(form.dataset.previewDelay ?? PREVIEW_DELAY);
+  if (!(delay > 0)) return; // turned off in the settings
   const editor = form.querySelector("textarea");
   const state = { timer: 0, request: 0, scrollY: 0, imageURLs: [] };
   const back = () => hidePreview(editor, preview, state);
@@ -367,7 +369,7 @@ function setupAutoPreview() {
   editor.addEventListener("input", () => {
     back();
     clearTimeout(state.timer);
-    state.timer = setTimeout(() => showPreview(form, preview, state), PREVIEW_DELAY);
+    state.timer = setTimeout(() => showPreview(form, preview, state), delay);
   });
   // preventDefault keeps the focus in the text field.
   preview.addEventListener("mousedown", (event) => { event.preventDefault(); back(); editor.focus(); });

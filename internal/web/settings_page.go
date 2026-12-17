@@ -1,0 +1,137 @@
+package web
+
+import (
+	"cmp"
+	"fmt"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// unplaced is the place given to a panel whose place was left empty, so it
+// comes after the panels with a place in the same row.
+const unplaced = 99
+
+// settingsPage is the data of the settings page.
+type settingsPage struct {
+	Blocks         []blockChoice // in the order of the home page, hidden ones last
+	Rows           []int         // the row numbers to choose from
+	Sketch         [][]homeBlock // the home page as it is now
+	PreviewSeconds int
+	MaxPreview     int
+	Error          string
+}
+
+// blockChoice is a panel with its row and place; Row 0 means hidden.
+type blockChoice struct {
+	homeBlock
+	Row, Place int
+}
+
+func (s *Server) settingsRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /settings", s.showSettings)
+	mux.HandleFunc("POST /settings", s.updateSettings)
+	mux.HandleFunc("POST /settings/reset", s.resetSettings)
+}
+
+func (s *Server) showSettings(w http.ResponseWriter, r *http.Request) {
+	settings, err := s.loadSettings(r.Context())
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	s.render(w, r, "settings", "Instellingen", newSettingsPage(settings))
+}
+
+func newSettingsPage(settings appSettings) settingsPage {
+	page := settingsPage{Sketch: settings.Home.blocks(), PreviewSeconds: settings.PreviewSeconds, MaxPreview: maxPreviewSeconds}
+	for row := 1; row <= homeRowCount; row++ {
+		page.Rows = append(page.Rows, row)
+	}
+	for _, block := range homeBlocks() {
+		row, place := settings.Home.position(block.ID)
+		page.Blocks = append(page.Blocks, blockChoice{block, row, place})
+	}
+	slices.SortStableFunc(page.Blocks, func(a, b blockChoice) int {
+		return cmp.Or(cmp.Compare(listedRow(a.Row), listedRow(b.Row)), cmp.Compare(a.Place, b.Place))
+	})
+	return page
+}
+
+// listedRow puts hidden panels (row 0) after the last row.
+func listedRow(row int) int {
+	if row == 0 {
+		return homeRowCount + 1
+	}
+	return row
+}
+
+func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request) {
+	settings, problem := settingsFromForm(r)
+	if problem != "" {
+		page := newSettingsPage(settings)
+		page.Error = problem
+		s.render(w, r, "settings", "Instellingen", page)
+		return
+	}
+	s.storeSettings(w, r, settings, "De instellingen zijn opgeslagen.")
+}
+
+func (s *Server) resetSettings(w http.ResponseWriter, r *http.Request) {
+	defaults := appSettings{Home: parseHomeLayout(defaultHomeLayout), PreviewSeconds: defaultPreviewSeconds}
+	s.storeSettings(w, r, defaults, "De standaardinstellingen zijn teruggezet.")
+}
+
+func (s *Server) storeSettings(w http.ResponseWriter, r *http.Request, settings appSettings, message string) {
+	if err := s.saveSettings(r.Context(), settings); err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	setFlash(w, message)
+	redirect(w, r, "/settings")
+}
+
+// settingsFromForm reads the settings form. It returns a message for the
+// user when a value is not allowed; the settings then hold what was sent,
+// so the form can show it again.
+func settingsFromForm(r *http.Request) (appSettings, string) {
+	settings := appSettings{Home: layoutFromForm(r)}
+	seconds, err := strconv.Atoi(strings.TrimSpace(r.FormValue("preview")))
+	settings.PreviewSeconds = seconds
+	if err != nil || seconds < 0 || seconds > maxPreviewSeconds {
+		return settings, fmt.Sprintf("Kies voor het voorbeeld een aantal seconden van 0 tot en met %d.", maxPreviewSeconds)
+	}
+	return settings, ""
+}
+
+// layoutFromForm builds the home page from the row and place chosen for
+// each panel. Panels with the same place keep the order of homeBlocks.
+func layoutFromForm(r *http.Request) homeLayout {
+	choices := blockChoicesFromForm(r)
+	slices.SortStableFunc(choices, func(a, b blockChoice) int {
+		return cmp.Or(cmp.Compare(a.Row, b.Row), cmp.Compare(a.Place, b.Place))
+	})
+	rows := make(homeLayout, homeRowCount)
+	for _, choice := range choices {
+		rows[choice.Row-1] = append(rows[choice.Row-1], choice.ID)
+	}
+	return parseHomeLayout(rows.String()) // drops the empty rows
+}
+
+// blockChoicesFromForm returns the panels that were given a row.
+func blockChoicesFromForm(r *http.Request) []blockChoice {
+	var choices []blockChoice
+	for _, block := range homeBlocks() {
+		row, _ := strconv.Atoi(r.FormValue("row-" + block.ID))
+		if row < 1 || row > homeRowCount {
+			continue
+		}
+		place, err := strconv.Atoi(strings.TrimSpace(r.FormValue("place-" + block.ID)))
+		if err != nil || place < 1 {
+			place = unplaced
+		}
+		choices = append(choices, blockChoice{block, row, place})
+	}
+	return choices
+}

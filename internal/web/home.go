@@ -21,6 +21,7 @@ const (
 // homeData holds the blocks of the home page. A block without content is
 // nil or empty, and the page leaves it out.
 type homeData struct {
+	Rows      [][]homeBlock // the panels to show, row by row
 	Featured  *noteBlock
 	About     aboutData
 	Forgotten []store.Note
@@ -44,6 +45,17 @@ type imageBlock struct {
 	Note store.Note
 }
 
+// homePanel is what the template of one home page panel needs: the page,
+// with the homeData in its Data, and which panel to show.
+type homePanel struct {
+	Page  *page
+	Block homeBlock
+}
+
+func newHomePanel(p *page, block homeBlock) homePanel {
+	return homePanel{Page: p, Block: block}
+}
+
 // aboutData are the numbers under "Over je notities".
 type aboutData struct {
 	Notes, Topics, Subtopics, Unsorted, Tasks int
@@ -52,12 +64,17 @@ type aboutData struct {
 	LastBackup time.Time        // zero when there is no copy
 }
 
-// home shows the main page: featured and recent notes, topics, an image,
-// forgotten notes and open tasks, in blocks like a wiki's main page.
+// home shows the main page: panels with notes, topics, numbers, an image
+// and open tasks, like a wiki's main page. Which panels, and where, is set
+// on the settings page.
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	p, err := s.basePage(w, r)
+	var settings appSettings
 	if err == nil {
-		p.Data, err = s.homeData(r.Context(), p, time.Now())
+		settings, err = s.loadSettings(r.Context())
+	}
+	if err == nil {
+		p.Data, err = s.homeData(r.Context(), p, settings.Home, time.Now())
 	}
 	if err != nil {
 		s.fail(w, r, err)
@@ -66,13 +83,13 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	s.execute(w, r, "home", "layout.html", p, http.StatusOK)
 }
 
-func (s *Server) homeData(ctx context.Context, p *page, now time.Time) (homeData, error) {
+func (s *Server) homeData(ctx context.Context, p *page, layout homeLayout, now time.Time) (homeData, error) {
 	day := dayNumber(now)
 	before := now.AddDate(0, 0, -forgottenAfter)
-	var d homeData
+	d := homeData{Rows: layout.blocks()}
 	var errs [5]error
 	d.Featured, errs[0] = s.featuredBlock(ctx, day)
-	d.Current, d.Recent, errs[1] = s.recentBlocks(ctx)
+	d.Current, d.Recent, errs[1] = s.recentBlocks(ctx, layout.Has("current"))
 	d.Forgotten, errs[2] = s.store.ForgottenNotes(ctx, before, day, forgottenLimit)
 	d.Image, errs[3] = s.imageBlock(ctx, day)
 	d.Tasks, d.TaskCount, errs[4] = s.homeTasks(ctx)
@@ -112,14 +129,18 @@ func (s *Server) noteBlock(ctx context.Context, note store.Note) (*noteBlock, er
 }
 
 // recentBlocks returns the most recently changed note with its text, and
-// the few notes changed before it.
-func (s *Server) recentBlocks(ctx context.Context) (*noteBlock, []store.Note, error) {
+// the notes changed before it. When "Actueel" is not shown, the list under
+// "Recent gewijzigd" starts with that note itself.
+func (s *Server) recentBlocks(ctx context.Context, currentShown bool) (*noteBlock, []store.Note, error) {
 	notes, err := s.store.RecentNotes(ctx, recentOnHome+1)
 	if err != nil || len(notes) == 0 {
 		return nil, nil, err
 	}
 	current, err := s.noteBlock(ctx, notes[0])
-	return current, notes[1:], err
+	if currentShown {
+		return current, notes[1:], err
+	}
+	return current, notes[:min(len(notes), recentOnHome)], err
 }
 
 func (s *Server) imageBlock(ctx context.Context, day int64) (*imageBlock, error) {

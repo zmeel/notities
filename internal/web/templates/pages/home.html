@@ -11,89 +11,108 @@
     </p>
   </section>
 {{else}}
-  {{$d := .Data}}
-  <div class="portal-row">
-    {{with $d.Featured}}
-      <section class="panel panel-mint panel-wide">
-        <h2>Uitgelicht</h2>
-        {{template "note-block" .}}
-      </section>
-    {{end}}
+  {{range .Data.Rows}}
+    <div class="portal-row">
+      {{range .}}{{template "home-panel" (panel $ .)}}{{end}}
+    </div>
+  {{else}}
+    <p class="empty">Er staan geen blokken op de hoofdpagina. Kies ze bij <a href="/settings">Instellingen</a>.</p>
+  {{end}}
+{{end}}
+{{end}}
+
+{{/* One panel of the home page; .Block says which. A panel without
+     content is left out. */}}
+{{define "home-panel"}}
+  {{$d := .Page.Data}}
+  {{$wide := .Block.Wide}}
+  {{if eq .Block.ID "topics"}}
     <section class="panel panel-beige panel-topics">
       <h2>Onderwerpen</h2>
-      {{template "topic-index" .}}
+      {{template "topic-index" .Page}}
     </section>
+  {{else if eq .Block.ID "recent"}}
+    {{with $d.Recent}}
+      <section class="panel">
+        <h2>Recent gewijzigd</h2>
+        {{template "recent-list" (panel $.Page $.Block)}}
+      </section>
+    {{end}}
+  {{else if eq .Block.ID "about"}}
     <section class="panel panel-lavender">
       <h2>Over je notities</h2>
       {{template "about-notes" $d.About}}
     </section>
-  </div>
-
-  {{if or $d.Forgotten $d.Image}}
-    <div class="portal-row">
-      {{with $d.Forgotten}}
-        <section class="panel panel-olive">
-          <h2>Wist je nog …</h2>
-          <ul class="recall">
-            {{range .}}
-              <li>… dat je op {{fullDate .UpdatedAt}} schreef over <a href="/notes/{{.ID}}">{{inQuestion .}}</a>?</li>
-            {{end}}
-          </ul>
-        </section>
-      {{end}}
-      {{with $d.Image}}
-        <section class="panel panel-sky">
-          <h2>Afbeelding</h2>
-          <figure class="panel-figure">
-            <a href="/notes/{{.Note.ID}}"><img src="{{fileURL .File}}" alt="{{.File.Filename}}" loading="lazy"></a>
-            <figcaption>Uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a> · {{fullDate .File.CreatedAt}}</figcaption>
-          </figure>
-        </section>
-      {{end}}
-    </div>
-  {{end}}
-
-  {{if $d.Current}}
-    <div class="portal-row">
-      <section class="panel panel-wide">
+  {{else if eq .Block.ID "current"}}
+    {{with $d.Current}}
+      <section class="panel{{if $wide}} panel-wide{{end}}">
         <h2>Actueel</h2>
-        {{template "note-block" $d.Current}}
+        {{template "note-block" .}}
       </section>
-      {{with $d.Recent}}
-        <section class="panel">
-          <h2>Recent gewijzigd</h2>
-          <ul class="dated-list">
-            {{range .}}
-              <li>
-                {{template "date-badge" .UpdatedAt}}
-                <span><a href="/notes/{{.ID}}">{{title .}}</a>
-                  <small>{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</small></span>
-              </li>
-            {{end}}
-          </ul>
-        </section>
-      {{end}}
-    </div>
-  {{end}}
-
-  {{with $d.Tasks}}
-    <section class="panel panel-mint">
-      <h2>Openstaande taken</h2>
-      <div class="task-cards">
-        {{range .}}
-          <article class="task-card" data-task-url="/notes/{{.Note.ID}}/task">
-            {{template "date-badge" .Note.UpdatedAt}}
-            <div>
-              <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
-              <small>uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></small>
-            </div>
-          </article>
-        {{end}}
-      </div>
-      <p class="panel-more">{{if gt $d.TaskCount (len .)}}en nog {{minus $d.TaskCount (len .)}} · {{end}}<a href="/tasks">Alle taken →</a></p>
-    </section>
+    {{end}}
+  {{else if eq .Block.ID "tasks"}}
+    {{with $d.Tasks}}
+      <section class="panel panel-mint panel-tasks{{if $wide}} panel-wide{{end}}">
+        <h2>Openstaande taken</h2>
+        {{template "task-cards" $d}}
+      </section>
+    {{end}}
+  {{else if eq .Block.ID "forgotten"}}
+    {{with $d.Forgotten}}
+      <section class="panel panel-olive">
+        <h2>Wist je nog …</h2>
+        <ul class="recall">
+          {{range .}}
+            <li>… dat je op {{fullDate .UpdatedAt}} schreef over <a href="/notes/{{.ID}}">{{inQuestion .}}</a>?</li>
+          {{end}}
+        </ul>
+      </section>
+    {{end}}
+  {{else if eq .Block.ID "image"}}
+    {{with $d.Image}}
+      <section class="panel panel-sky">
+        <h2>Afbeelding</h2>
+        <figure class="panel-figure">
+          <a href="/notes/{{.Note.ID}}"><img src="{{fileURL .File}}" alt="{{.File.Filename}}" loading="lazy"></a>
+          <figcaption>Uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a> · {{fullDate .File.CreatedAt}}</figcaption>
+        </figure>
+      </section>
+    {{end}}
+  {{else if eq .Block.ID "featured"}}
+    {{with $d.Featured}}
+      <section class="panel panel-mint{{if $wide}} panel-wide{{end}}">
+        <h2>Uitgelicht</h2>
+        {{template "note-block" .}}
+      </section>
+    {{end}}
   {{end}}
 {{end}}
+
+{{define "recent-list"}}
+  <ul class="dated-list">
+    {{range .Page.Data.Recent}}
+      <li>
+        {{template "date-badge" .UpdatedAt}}
+        <span><a href="/notes/{{.ID}}">{{title .}}</a>
+          <small>{{with $.Page.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</small></span>
+      </li>
+    {{end}}
+  </ul>
+{{end}}
+
+{{define "task-cards"}}
+  <div class="task-cards">
+    {{range .Tasks}}
+      <article class="task-card" data-task-url="/notes/{{.Note.ID}}/task">
+        {{template "date-badge" .Note.UpdatedAt}}
+        <div>
+          <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
+          <small>uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></small>
+        </div>
+      </article>
+    {{end}}
+  </div>
+  <p class="panel-more">{{if gt .TaskCount (len .Tasks)}}en nog {{minus .TaskCount (len .Tasks)}} · {{end}}<a href="/tasks">Alle taken →</a></p>
 {{end}}
 
 {{define "note-block"}}
@@ -107,12 +126,11 @@
 
 {{define "topic-index"}}
   {{if .Tree.Roots}}
-    <div class="topic-scroll" tabindex="0" aria-label="Onderwerpen, de grootste eerst">
+    <div class="topic-scroll" tabindex="0" aria-label="Hoofdonderwerpen, de grootste eerst">
       <ul class="topic-index">
         {{range byNoteCount .Tree.Roots}}
           <li>
             <a class="topic-main" href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}} <span class="count">{{.TotalCount}}</span></a>
-            {{range byNoteCount .Children}}<span class="sep" aria-hidden="true">·</span> <a href="/topics/{{.ID}}">{{.Name}}</a> {{end}}
           </li>
         {{end}}
       </ul>

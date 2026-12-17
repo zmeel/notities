@@ -82,7 +82,10 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
 - Bijlagen staan in `data/files/`. Ze zitten niet in de dagelijkse back-up van de
   database, dus neem de hele map `data/` mee in de back-up van de NAS.
 - Stop je 3 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt
-  te zien. Tik verder en je bent terug in de Markdown.
+  te zien. Tik verder en je bent terug in de Markdown. De wachttijd stel je in bij
+  **Instellingen** (0 zet het uit).
+- Bij **Instellingen** kies je ook welke vlakken de hoofdpagina toont, in welke rij
+  en in welke volgorde.
 - **Geschiedenis** (tabblad bij een notitie, of klik op "Laatst bewerkt op …"):
   eerdere versies bekijken, vergelijken en terugzetten. Een versie wordt bewaard als
   je een notitie wijzigt die minstens tien minuten rust heeft gehad.

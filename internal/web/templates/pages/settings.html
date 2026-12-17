@@ -1,0 +1,66 @@
+{{define "content"}}
+{{$s := .Data}}
+<h1 class="page-title">Instellingen</h1>
+{{with $s.Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+
+<form method="post" action="/settings" id="settings-form">
+  <section class="section">
+    <h2>Hoofdpagina</h2>
+    <p class="lead">Kies per blok in welke rij het staat en op welke plaats in die rij.
+      Blokken in dezelfde rij staan naast elkaar; op een smal scherm onder elkaar.
+      Een blok zonder inhoud valt vanzelf weg.</p>
+
+    <table class="settings-table">
+      <thead>
+        <tr><th scope="col">Blok</th><th scope="col">Rij</th><th scope="col">Plaats</th></tr>
+      </thead>
+      <tbody>
+        {{range $s.Blocks}}
+          {{$row := .Row}}
+          <tr{{if not .Row}} class="is-hidden"{{end}}>
+            <th scope="row"><label for="row-{{.ID}}">{{.Name}}</label><small>{{.About}}</small></th>
+            <td>
+              <select id="row-{{.ID}}" name="row-{{.ID}}">
+                <option value="0"{{if not $row}} selected{{end}}>Niet tonen</option>
+                {{range $s.Rows}}<option value="{{.}}"{{if eq . $row}} selected{{end}}>Rij {{.}}</option>{{end}}
+              </select>
+            </td>
+            <td>
+              <input type="number" name="place-{{.ID}}" min="1" max="9" inputmode="numeric"
+                     value="{{with .Place}}{{.}}{{end}}" aria-label="Plaats van {{.Name}} in de rij">
+            </td>
+          </tr>
+        {{end}}
+      </tbody>
+    </table>
+
+    <figure class="layout-sketch">
+      <figcaption>Zo staat het nu op de hoofdpagina:</figcaption>
+      {{range $s.Sketch}}
+        <div class="sketch-row">{{range .}}<span{{if .Wide}} class="is-wide"{{end}}>{{.Name}}</span>{{end}}</div>
+      {{else}}
+        <p class="empty">Geen blokken.</p>
+      {{end}}
+    </figure>
+  </section>
+
+  <section class="section">
+    <h2>Schrijven</h2>
+    <p class="inline-field">
+      <label for="preview">Voorbeeld tonen na</label>
+      <input id="preview" type="number" name="preview" min="0" max="{{$s.MaxPreview}}" inputmode="numeric"
+             value="{{$s.PreviewSeconds}}" required>
+      <span>seconden zonder typen</span>
+    </p>
+    <p class="hint">Stop je zo lang met typen, dan laat de editor zien hoe de notitie eruit komt
+      te zien. De eerste toets brengt je terug naar de tekst. Met 0 staat het uit.</p>
+  </section>
+</form>
+
+<div class="actions">
+  <button type="submit" class="button primary" form="settings-form">Opslaan</button>
+  <form method="post" action="/settings/reset" data-confirm="Alle instellingen terugzetten naar de standaard?">
+    <button type="submit" class="button">Standaard herstellen</button>
+  </form>
+</div>
+{{end}}
