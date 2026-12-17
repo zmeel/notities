@@ -41,6 +41,11 @@ func TitleAndBody(title, content string) (string, string) {
 // Summary returns a short piece of plain text to show below a title in a
 // list. When the title was derived from the first line, that line is skipped.
 func Summary(title, content string) string {
+	return Excerpt(title, content, summaryLength)
+}
+
+// Excerpt is like Summary, but at most length characters long.
+func Excerpt(title, content string, length int) string {
 	if strings.TrimSpace(title) == "" {
 		_, content = splitFirstLine(content)
 	}
@@ -51,7 +56,23 @@ func Summary(title, content string) string {
 			parts = append(parts, text)
 		}
 	}
-	return shorten(strings.Join(parts, " · "), summaryLength)
+	return shorten(joinLines(parts), length)
+}
+
+// joinLines puts lines of text after each other. A line that ends a
+// sentence is followed by a space; other lines, such as headings and list
+// items, by a dot in the middle.
+func joinLines(parts []string) string {
+	var b strings.Builder
+	for i, part := range parts {
+		if i > 0 && strings.ContainsAny(parts[i-1][len(parts[i-1])-1:], ".!?:;") {
+			b.WriteString(" ")
+		} else if i > 0 {
+			b.WriteString(" · ")
+		}
+		b.WriteString(part)
+	}
+	return b.String()
 }
 
 // splitFirstLine returns the first line that has text, and everything after it.

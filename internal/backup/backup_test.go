@@ -77,3 +77,20 @@ func TestBackupRemovesFilesNoCopyUses(t *testing.T) {
 		t.Errorf("files left: %v, want only the used one", hashes)
 	}
 }
+
+func TestLatestIsTheNewestCopy(t *testing.T) {
+	dir := t.TempDir()
+	if !Latest(dir).IsZero() {
+		t.Error("an empty directory has a latest copy")
+	}
+	for _, day := range []string{"2026-12-14", "2026-12-15"} {
+		if err := os.WriteFile(filepath.Join(dir, "notities-"+day+".db"), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	newest := time.Date(2026, 12, 15, 3, 0, 0, 0, time.UTC)
+	_ = os.Chtimes(filepath.Join(dir, "notities-2026-12-15.db"), newest, newest)
+	if got := Latest(dir); !got.Equal(newest) {
+		t.Errorf("latest = %v, want %v", got, newest)
+	}
+}

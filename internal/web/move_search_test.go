@@ -59,7 +59,7 @@ func TestMoveIgnoresForeignBackURL(t *testing.T) {
 	id := app.note(0, "Iets")
 	form := url.Values{"id": {fmt.Sprint(id)}, "target": {"0"}, "back": {"https://evil.example/"}}
 	_, body := app.post("/notes/move", form)
-	expectPage(t, http.StatusOK, body, http.StatusOK, "Welkom bij je notities")
+	expectPage(t, http.StatusOK, body, http.StatusOK, "Over je notities")
 }
 
 func TestSearch(t *testing.T) {

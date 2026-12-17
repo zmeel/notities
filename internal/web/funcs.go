@@ -46,14 +46,33 @@ func noteFuncs() template.FuncMap {
 // textFuncs turn notes, dates and sizes into text.
 func textFuncs() template.FuncMap {
 	return template.FuncMap{
-		"title":    noteTitle,
-		"summary":  noteSummary,
-		"snippet":  highlightSnippet,
-		"date":     shortDate,
-		"datetime": longDate,
-		"ago":      ago,
-		"fileSize": fileSize,
+		"title":      noteTitle,
+		"summary":    noteSummary,
+		"snippet":    highlightSnippet,
+		"date":       shortDate,
+		"datetime":   longDate,
+		"ago":        ago,
+		"fileSize":   fileSize,
+		"day":        func(t time.Time) int { return t.Local().Day() },
+		"month":      func(t time.Time) string { return shortMonths[t.Local().Month()-1] },
+		"fullDate":   fullDate,
+		"count":      countOf,
+		"inQuestion": inQuestion,
 	}
+}
+
+// inQuestion is a note title that fits inside a question: without the
+// punctuation it may end with, so "… over Alba.?" becomes "… over Alba?".
+func inQuestion(note store.Note) string {
+	return strings.TrimRight(noteTitle(note), ".!?:;, ")
+}
+
+// countOf writes a number with the right word: "1 notitie", "3 notities".
+func countOf(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return strconv.Itoa(n) + " " + many
 }
 
 // noteTabs is the data of the tabs above a note; Current is "read" or
@@ -118,6 +137,12 @@ var longMonths = [...]string{"januari", "februari", "maart", "april", "mei", "ju
 func shortDate(t time.Time) string {
 	t = t.Local()
 	return fmt.Sprintf("%d %s %d", t.Day(), shortMonths[t.Month()-1], t.Year())
+}
+
+// fullDate formats a date like "16 december 2026".
+func fullDate(t time.Time) string {
+	t = t.Local()
+	return fmt.Sprintf("%d %s %d", t.Day(), longMonths[t.Month()-1], t.Year())
 }
 
 // longDate formats a moment like "16 december 2026, 14:03".

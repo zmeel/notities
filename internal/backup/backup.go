@@ -145,3 +145,19 @@ func (d Daily) prune() error {
 	}
 	return nil
 }
+
+// Latest returns when the newest copy in dir was made. It returns the zero
+// time when there is no copy, or when dir cannot be read: the answer is
+// only shown to the user, never acted on.
+func Latest(dir string) time.Time {
+	copies, err := filepath.Glob(filepath.Join(dir, "notities-*.db"))
+	if err != nil || len(copies) == 0 {
+		return time.Time{}
+	}
+	sort.Strings(copies)
+	info, err := os.Stat(copies[len(copies)-1])
+	if err != nil {
+		return time.Time{}
+	}
+	return info.ModTime()
+}

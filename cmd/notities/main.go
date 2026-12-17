@@ -87,6 +87,7 @@ func loadWebConfig(data string) (web.Config, error) {
 		UploadDir:    filepath.Join(data, "uploads"),
 		FilesDir:     filepath.Join(data, "files"),
 		MemosDir:     filepath.Join(data, "memos"),
+		BackupDir:    filepath.Join(data, "backups"),
 		MaxUpload:    maxUpload,
 	}, nil
 }
@@ -140,7 +141,7 @@ func startBackups(ctx context.Context, st *store.Store, cfg config) {
 	daily := backup.Daily{
 		Store: st,
 		Files: files.New(filepath.Join(cfg.data, "files")),
-		Dir:   filepath.Join(cfg.data, "backups"),
+		Dir:   cfg.web.BackupDir,
 		Keep:  cfg.backups,
 		Now:   time.Now,
 	}

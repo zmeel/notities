@@ -57,6 +57,16 @@ func TestSummary(t *testing.T) {
 	}
 }
 
+func TestExcerptJoinsSentencesWithSpaces(t *testing.T) {
+	got := Excerpt("Titel", "## Planning\nSlopen in week 9.\nTegelen daarna.\n- [ ] bellen", 100)
+	if want := "Planning · Slopen in week 9. Tegelen daarna. bellen"; got != want {
+		t.Errorf("excerpt = %q, want %q", got, want)
+	}
+	if got := Excerpt("Titel", "Een lange zin die ergens moet stoppen", 10); len([]rune(got)) > 10 {
+		t.Errorf("excerpt %q is longer than 10 characters", got)
+	}
+}
+
 func TestTags(t *testing.T) {
 	content := "#recepten Soep #huis/tuin en #recepten\n# Kop\nzie pagina#anker `#code`\n```\n#ookcode\n```\n(#tussen) #eind/"
 	want := []string{"recepten", "huis/tuin", "tussen", "eind"}

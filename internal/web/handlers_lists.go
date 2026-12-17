@@ -1,45 +1,12 @@
 package web
 
 import (
-	"errors"
 	"net/http"
 	"net/url"
 	"strings"
-	"time"
 
 	"github.com/zmeel/notities/internal/store"
 )
-
-const recentLimit = 15
-
-type homeData struct {
-	Recent     []store.Note
-	Notes      int // notes that are not archived
-	LastChange time.Time
-	Tasks      []taskItem // the first open tasks
-	TaskCount  int        // all open tasks
-}
-
-// home shows the topics, open tasks, unsorted notes and recent changes.
-func (s *Server) home(w http.ResponseWriter, r *http.Request) {
-	recent, err := s.store.RecentNotes(r.Context(), recentLimit)
-	groups, tasksErr := s.openTasks(r.Context())
-	p, baseErr := s.basePage(w, r)
-	if err = errors.Join(err, tasksErr, baseErr); err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	data := homeData{Recent: recent, Notes: p.Unsorted}
-	for _, root := range p.Tree.Roots {
-		data.Notes += root.TotalCount
-	}
-	if len(recent) > 0 {
-		data.LastChange = recent[0].UpdatedAt
-	}
-	data.Tasks, data.TaskCount = firstTasks(groups, homeTaskLimit)
-	p.Data = data
-	s.execute(w, r, "home", "layout.html", p, http.StatusOK)
-}
 
 type unsortedData struct {
 	Tags  []store.TagCount

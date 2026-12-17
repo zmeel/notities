@@ -23,6 +23,7 @@ type Config struct {
 	UploadDir    string // where uploaded Memos files wait for import
 	FilesDir     string // where attachments are kept
 	MemosDir     string // where the user copies files that Memos kept on disk
+	BackupDir    string // where the daily copies of the database are kept
 	MaxUpload    int64  // maximum size of an uploaded file in bytes
 }
 

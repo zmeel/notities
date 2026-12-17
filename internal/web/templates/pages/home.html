@@ -1,93 +1,132 @@
 {{define "content"}}
 <div class="tabs"><span class="tab" aria-current="page">Hoofdpagina</span></div>
 
-{{if and (not .Tree.Roots) (not .Data.Recent)}}
-  <section class="hero">
-    <h1>Welkom bij je notities</h1>
-    <p class="lead">Er zijn nog geen notities. Begin met je notities uit Memos, of schrijf de eerste zelf.</p>
+{{if and (not .Tree.Roots) (not .Data.Current)}}
+  <section class="panel panel-mint panel-start">
+    <h2>Aan de slag</h2>
+    <p>Er zijn nog geen notities. Begin met je notities uit Memos, of schrijf de eerste zelf.</p>
     <p class="actions">
       <a class="button primary" href="/import">Importeren uit Memos</a>
       <a class="button" href="/notes/new">Nieuwe notitie</a>
     </p>
   </section>
 {{else}}
-  <section class="hero">
-    <h1>Welkom bij je notities</h1>
-    <p class="stats">
-      <span><b>{{.Data.Notes}}</b> notities</span>
-      <span><b>{{.Tree.Len}}</b> onderwerpen</span>
-      {{with .Data.TaskCount}}<a href="/tasks"><b>{{.}}</b> open taken</a>{{end}}
-      {{with .Unsorted}}<a href="/unsorted"><b>{{.}}</b> ongesorteerd</a>{{end}}
-      {{if not .Data.LastChange.IsZero}}<span>bijgewerkt {{ago .Data.LastChange}}</span>{{end}}
-    </p>
-  </section>
-
-  <div class="columns">
-    <div class="column">
-      <section class="card">
-        <header class="card-header">{{template "icon-grid"}}<h2>Onderwerpen</h2></header>
-        <div class="card-body">
-          {{range .Tree.Roots}}
-            <div class="portal">
-              <h3><a href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}} <span class="count">{{.TotalCount}}</span></a></h3>
-              {{with .Children}}{{template "topic-pills" .}}{{end}}
-            </div>
-          {{else}}
-            <p class="empty">Nog geen onderwerpen.</p>
-          {{end}}
-          <p class="card-more">
-            <a href="/topics/order">Volgorde aanpassen</a>
-            <a href="/topics/new">Nieuw onderwerp →</a>
-          </p>
-        </div>
+  {{$d := .Data}}
+  <div class="portal-row">
+    {{with $d.Featured}}
+      <section class="panel panel-mint panel-wide">
+        <h2>Uitgelicht</h2>
+        {{template "note-block" .}}
       </section>
-    </div>
+    {{end}}
+    <section class="panel panel-beige">
+      <h2>Onderwerpen</h2>
+      {{template "topic-index" .}}
+    </section>
+    <section class="panel panel-lavender">
+      <h2>Over je notities</h2>
+      {{template "about-notes" $d.About}}
+    </section>
+  </div>
 
-    <div class="column">
-      <section class="card accent-blue">
-        <header class="card-header">{{template "icon-check"}}<h2>Openstaande taken</h2></header>
-        <div class="card-body">
-          {{if .Data.Tasks}}
-            <ul class="task-list">
-              {{range .Data.Tasks}}
-                <li data-task-url="/notes/{{.Note.ID}}/task">
-                  <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
-                  <a class="task-source" href="/notes/{{.Note.ID}}">{{title .Note}}</a>
-                </li>
-              {{end}}
-            </ul>
-            <p class="card-more">{{if gt .Data.TaskCount (len .Data.Tasks)}}en nog {{minus .Data.TaskCount (len .Data.Tasks)}} · {{end}}<a href="/tasks">Alle taken →</a></p>
-          {{else}}
-            <p class="empty">Alles is afgevinkt.</p>
-          {{end}}
-        </div>
-      </section>
-      {{if .Unsorted}}
-        <section class="card accent-blue">
-          <header class="card-header">{{template "icon-inbox"}}<h2>Nog te sorteren</h2></header>
-          <div class="card-body">
-            <p>{{.Unsorted}} {{if eq .Unsorted 1}}notitie heeft{{else}}notities hebben{{end}} nog geen onderwerp.</p>
-            <p class="card-more"><a href="/unsorted">Sorteren →</a></p>
-          </div>
-        </section>
-      {{end}}
-      <section class="card accent-blue">
-        <header class="card-header">{{template "icon-clock"}}<h2>Recent gewijzigd</h2></header>
-        <div class="card-body">
-          <ul class="recent-list">
-            {{range .Data.Recent}}
-              <li>
-                <time datetime="{{.UpdatedAt.Format "2006-01-02T15:04"}}">{{ago .UpdatedAt}}</time>
-                <a href="/notes/{{.ID}}">{{title .}}</a>
-                <span class="recent-topic">{{with mainTopic $.Tree .TopicID}}{{.Name}}{{else}}Ongesorteerd{{end}}</span>
-              </li>
-            {{else}}
-              <li class="empty">Nog niets gewijzigd.</li>
+  {{if or $d.Forgotten $d.Image}}
+    <div class="portal-row">
+      {{with $d.Forgotten}}
+        <section class="panel panel-olive">
+          <h2>Wist je nog …</h2>
+          <ul class="recall">
+            {{range .}}
+              <li>… dat je op {{fullDate .UpdatedAt}} schreef over <a href="/notes/{{.ID}}">{{inQuestion .}}</a>?</li>
             {{end}}
           </ul>
-        </div>
-      </section>
+        </section>
+      {{end}}
+      {{with $d.Image}}
+        <section class="panel panel-sky">
+          <h2>Afbeelding</h2>
+          <figure class="panel-figure">
+            <a href="/notes/{{.Note.ID}}"><img src="{{fileURL .File}}" alt="{{.File.Filename}}" loading="lazy"></a>
+            <figcaption>Uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a> · {{fullDate .File.CreatedAt}}</figcaption>
+          </figure>
+        </section>
+      {{end}}
     </div>
-  </div>
+  {{end}}
+
+  {{if $d.Current}}
+    <div class="portal-row">
+      <section class="panel panel-wide">
+        <h2>Actueel</h2>
+        {{template "note-block" $d.Current}}
+      </section>
+      {{with $d.Recent}}
+        <section class="panel">
+          <h2>Recent gewijzigd</h2>
+          <ul class="dated-list">
+            {{range .}}
+              <li>
+                {{template "date-badge" .UpdatedAt}}
+                <span><a href="/notes/{{.ID}}">{{title .}}</a>
+                  <small>{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</small></span>
+              </li>
+            {{end}}
+          </ul>
+        </section>
+      {{end}}
+    </div>
+  {{end}}
+
+  {{with $d.Tasks}}
+    <section class="panel panel-mint">
+      <h2>Openstaande taken</h2>
+      <div class="task-cards">
+        {{range .}}
+          <article class="task-card" data-task-url="/notes/{{.Note.ID}}/task">
+            {{template "date-badge" .Note.UpdatedAt}}
+            <div>
+              <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
+              <small>uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></small>
+            </div>
+          </article>
+        {{end}}
+      </div>
+      <p class="panel-more">{{if gt $d.TaskCount (len .)}}en nog {{minus $d.TaskCount (len .)}} · {{end}}<a href="/tasks">Alle taken →</a></p>
+    </section>
+  {{end}}
 {{end}}
+{{end}}
+
+{{define "note-block"}}
+  {{with .Image}}<a class="panel-thumb" href="/notes/{{$.Note.ID}}"><img src="{{fileURL .}}" alt="" loading="lazy"></a>{{end}}
+  <h3><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h3>
+  <p>{{.Excerpt}} <a class="read-more" href="/notes/{{.Note.ID}}">(Lees verder)</a></p>
+  <p class="panel-meta">Bijgewerkt {{ago .Note.UpdatedAt}}</p>
+{{end}}
+
+{{define "date-badge"}}<time class="date-badge" datetime="{{.Format "2006-01-02"}}"><b>{{day .}}</b> {{month .}}</time>{{end}}
+
+{{define "topic-index"}}
+  {{if .Tree.Roots}}
+    <ul class="topic-index">
+      {{range .Tree.Roots}}
+        <li>
+          <a class="topic-main" href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}}</a>
+          {{range .Children}}<span class="sep" aria-hidden="true">·</span> <a href="/topics/{{.ID}}">{{.Name}}</a> {{end}}
+        </li>
+      {{end}}
+    </ul>
+  {{else}}
+    <p class="empty">Nog geen onderwerpen.</p>
+  {{end}}
+  {{with .Unsorted}}<p class="panel-meta">Zonder onderwerp: <a href="/unsorted">{{count . "notitie" "notities"}}</a>.</p>{{end}}
+  <p class="panel-more"><a href="/topics/order">Volgorde aanpassen</a> · <a href="/topics/new">Nieuw onderwerp</a></p>
+{{end}}
+
+{{define "about-notes"}}
+  <p>Je hebt <b>{{count .Notes "notitie" "notities"}}</b> in <b>{{count .Topics "onderwerp" "onderwerpen"}}</b>{{if .Subtopics}} met {{count .Subtopics "subonderwerp" "subonderwerpen"}}{{end}}.
+    {{with .Tasks}}Er {{if eq . 1}}staat{{else}}staan{{end}} nog <a href="/tasks">{{count . "taak" "taken"}}</a> open.{{end}}
+    {{with .Unsorted}}<a href="/unsorted">{{count . "notitie" "notities"}}</a> {{if eq . 1}}wacht{{else}}wachten{{end}} nog op een onderwerp.{{end}}</p>
+  <p>{{with .Biggest}}Het grootste onderwerp is <a href="/topics/{{.ID}}">{{.Name}}</a>, met {{count .TotalCount "notitie" "notities"}}. {{end}}
+    {{if not .LastBackup.IsZero}}De laatste reservekopie is van {{datetime .LastBackup}}. {{end}}
+    Alles is ook te <a href="/export">downloaden als zip</a>.</p>
 {{end}}

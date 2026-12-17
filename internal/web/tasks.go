@@ -9,7 +9,7 @@ import (
 )
 
 // homeTaskLimit is how many open tasks the home page shows.
-const homeTaskLimit = 7
+const homeTaskLimit = 3
 
 // taskGroup is a note with its open tasks.
 type taskGroup struct {

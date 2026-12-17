@@ -15,7 +15,7 @@ func TestOpenTasksOnHomeAndTasksPage(t *testing.T) {
 	app.note(0, "Klaar\n- [x] alles")
 	box := fmt.Sprintf(`data-task-url="/notes/%d/task"`, id)
 	status, body := app.get("/")
-	expectPage(t, status, body, http.StatusOK, "<b>1</b> open taken", box, `data-task-index="1"`, "melk")
+	expectPage(t, status, body, http.StatusOK, `nog <a href="/tasks">1 taak</a> open`, box, `data-task-index="1"`, "melk")
 	status, body = app.get("/tasks")
 	expectPage(t, status, body, http.StatusOK, "Boodschappen", "melk")
 	if strings.Contains(body, "alles") {

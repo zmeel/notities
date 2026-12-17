@@ -420,6 +420,30 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - De server maakt het voorbeeld op (`POST /notes/preview`), dus het is precies gelijk
   aan de notitiepagina. Zonder JavaScript werkt de editor zoals voorheen.
 
+#### 4.20 Hoofdpagina in portaalstijl
+
+De hoofdpagina is opgebouwd uit gekleurde vlakken, zoals de voorpagina van een wiki.
+Een vlak zonder inhoud valt weg; de rijen schuiven vanzelf aan op smallere schermen.
+
+- **Uitgelicht**: een vastgezette notitie, elke dag een andere als er meer zijn. Is er
+  niets vastgezet, dan een van de langere notities (vanaf 200 tekens). Met een stuk
+  tekst, de eerste afbeelding en "(Lees verder)".
+- **Onderwerpen**: de hoofdonderwerpen met hun kleur, de subonderwerpen erachter, en
+  hoeveel notities nog geen onderwerp hebben.
+- **Over je notities**: aantallen, open taken, ongesorteerde notities, het grootste
+  onderwerp, de laatste reservekopie en een link naar de export.
+- **Wist je nog …**: vier notities die al 90 dagen niet zijn gewijzigd, elke dag
+  andere.
+- **Afbeelding**: elke dag een andere afbeelding uit de bijlagen, met de notitie
+  waar ze bij hoort.
+- **Actueel**: de laatst gewijzigde notitie met een stuk tekst. Daarnaast
+  **Recent gewijzigd**: de vier notities daarvoor, met een datumblokje.
+- **Openstaande taken**: de eerste drie open taken als kaartjes, af te vinken op de
+  pagina zelf. Het datumblokje is de datum waarop de notitie is gewijzigd; taken
+  hebben geen deadline.
+- "Elke dag een andere" wisselt om middernacht en is de hele dag hetzelfde, ook na
+  herladen.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -509,8 +533,10 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 - **Notities**: leesbreedte van ca. 70 tekens. Bij twee of meer koppen verschijnt
   rechts een inhoudsopgave die meeloopt met het lezen (op smallere schermen boven de
   tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
-- **Hoofdpagina**: welkomstkop met cijfers, en kaarten voor onderwerpen,
-  openstaande taken, nog te sorteren notities en recent gewijzigd.
+- **Hoofdpagina**: vlakken in zachte kleuren (mint, beige, lavendel, olijf,
+  lichtblauw) met dunne koppen in kleinkapitaal en een lijn eronder, zoals de
+  voorpagina van een wiki. Datums staan in blokjes: donkerblauw voor recent
+  gewijzigd, groen voor taken. Zie 4.20.
 - **Wiki-links** zijn blauw; links naar een notitie die nog niet bestaat zijn rood.
 - **App-icoon**: de logotegel, een witte serif-"N" op donkergrijs.
 - Licht en donker thema volgen de instelling van het apparaat.
@@ -546,6 +572,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Een versie per schrijfsessie (10 minuten rust) | Genoeg om terug te kijken, zonder tientallen versies per keer opslaan. |
 | 2026-12-16 | Eigen regel-diff (langste gemeenschappelijke deelrij) in plaats van een bibliotheek | Klein, en geen extra dependency. |
 | 2026-12-16 | Voorbeeld na 3 seconden stilte op de plek van de editor | Wens van de gebruiker (eerst 5 seconden, daarna 3). Het tekstvak blijft gefocust, zodat verder typen direct werkt, ook op de telefoon. |
+| 2026-12-17 | Hoofdpagina in de stijl van de voorpagina van Wikipedia, zonder welkomstkop | Wens van de gebruiker. Wat elke dag wisselt, hangt af van de datum, zodat het niet bij elk bezoek verspringt. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen
