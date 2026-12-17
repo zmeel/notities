@@ -668,7 +668,11 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   een wiki. Datums staan in blokjes: donkerblauw voor recent
   gewijzigd, groen voor taken. Zie 4.20.
 - **Wiki-links** zijn blauw; links naar een notitie die nog niet bestaat zijn rood.
-- **App-icoon**: de logotegel, een witte vette "N" (Instrument Sans) op donkergrijs.
+- **Logo en app-icoon**: de "verbonden N": een witte N van vier punten met lijnen
+  ertussen (notities die naar elkaar linken) op een blauw verloop (#3b6ae0 naar
+  #27407a). De bron is `static/icons/logo.svg`; het logo in de zijbalk, op de
+  inlogpagina en op de offline-pagina en het favicon gebruiken dat bestand. De
+  PNG-iconen (favicon, iPhone, app, maskable) zijn ervan afgeleid.
 - Licht en donker thema volgen de instelling van het apparaat. Met de knop rechtsboven
   (maan of zon) kies je zelf licht of donker; die keuze geldt per apparaat (4.21).
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
@@ -721,6 +725,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Vak Vastgemaakt in plaats van Actueel; „vastzetten” heet overal „vastmaken” | Wens van de gebruiker. Actueel liet maar één notitie zien, die ook al bovenaan Recent gewijzigd stond. Een opgeslagen indeling met Actueel krijgt op die plek Vastgemaakt. |
 | 2026-12-17 | Tijdzone via `TZ`, met tijdzonegegevens in de binary | De container had geen tijdzones, dus tijden stonden in UTC. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
+| 2026-12-17 | Logo "verbonden N" als SVG, iconen als PNG daarvan afgeleid | Gekozen uit vier opties; blijft herkenbaar op 16 pixels en past bij de wiki-links. Eén SVG-bron voor logo en favicon. |
 
 ## 10. Open vragen
 

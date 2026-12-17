@@ -247,12 +247,7 @@ html.theme-dark .theme-toggle .to-dark { display: none; }
 .logo b { display: block; font: 600 1.1rem/1.15 var(--font-heading); }
 .logo small { display: block; font-size: 0.75rem; color: var(--color-muted); }
 
-.logo-mark {
-  display: grid; place-items: center; flex: none;
-  width: 34px; height: 34px; border-radius: var(--radius);
-  background: var(--color-text); color: var(--color-bg);
-  font: 700 1.15rem/1 var(--font-heading);
-}
+.logo-mark { display: block; flex: none; width: 34px; height: 34px; }
 
 .menu, .tree { list-style: none; margin: 0; padding: 0; }
 
