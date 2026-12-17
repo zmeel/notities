@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"syscall"
 	"time"
@@ -18,6 +19,7 @@ import (
 	"github.com/zmeel/notities/internal/backup"
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/store"
+	"github.com/zmeel/notities/internal/vulns"
 	"github.com/zmeel/notities/internal/web"
 )
 
@@ -35,7 +37,14 @@ type config struct {
 	addr    string
 	data    string
 	backups int
+	vulns   *vulnConfig // nil: no daily vulnerability check
 	web     web.Config
+}
+
+// vulnConfig is what the daily check of known vulnerabilities needs.
+type vulnConfig struct {
+	sources     []vulns.Source
+	githubToken string
 }
 
 func run() error {
@@ -51,6 +60,7 @@ func run() error {
 	}
 	defer st.Close()
 	startBackups(ctx, st, cfg)
+	startVulnChecks(ctx, st, cfg.vulns)
 	handler, err := web.New(cfg.web, st)
 	if err != nil {
 		return err
@@ -69,8 +79,29 @@ func loadConfig() (config, error) {
 	if err != nil {
 		return config{}, err
 	}
+	vulnCfg, err := loadVulnConfig()
+	if err != nil {
+		return config{}, err
+	}
 	addr := envOr("NOTITIES_ADDR", ":8080")
-	return config{addr: addr, data: data, backups: backups, web: webCfg}, nil
+	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, web: webCfg}, nil
+}
+
+// loadVulnConfig reads whether to check for known vulnerabilities, and the
+// files with the packages of other apps.
+func loadVulnConfig() (*vulnConfig, error) {
+	switch envOr("NOTITIES_VULN_CHECK", "off") {
+	case "off":
+		return nil, nil
+	case "on":
+	default:
+		return nil, errors.New("NOTITIES_VULN_CHECK must be on or off")
+	}
+	sources, err := vulns.ParseSources(os.Getenv("NOTITIES_VULN_REPOS"))
+	if err != nil {
+		return nil, fmt.Errorf("NOTITIES_VULN_REPOS: %w", err)
+	}
+	return &vulnConfig{sources: sources, githubToken: os.Getenv("NOTITIES_GITHUB_TOKEN")}, nil
 }
 
 func loadWebConfig(data string) (web.Config, error) {
@@ -161,6 +192,28 @@ func startBackups(ctx context.Context, st *store.Store, cfg config) {
 		Now:   time.Now,
 	}
 	go daily.Run(ctx)
+}
+
+// vulnRequestTimeout limits one request to GitHub or OSV.dev.
+const vulnRequestTimeout = time.Minute
+
+// startVulnChecks checks the packages of Notities and the other apps against
+// OSV.dev once a day, until ctx ends.
+func startVulnChecks(ctx context.Context, st *store.Store, cfg *vulnConfig) {
+	if cfg == nil {
+		return
+	}
+	info, _ := debug.ReadBuildInfo()
+	client := &http.Client{Timeout: vulnRequestTimeout}
+	checker := vulns.Checker{
+		Store:   st,
+		GitHub:  vulns.GitHub{HTTP: client, BaseURL: vulns.GitHubURL, Token: cfg.githubToken},
+		OSV:     vulns.OSV{HTTP: client, BaseURL: vulns.OSVURL},
+		Sources: cfg.sources,
+		Self:    vulns.SelfPackages(info),
+		Now:     time.Now,
+	}
+	go checker.Run(ctx)
 }
 
 // serve runs the HTTP server until ctx is cancelled, then lets running

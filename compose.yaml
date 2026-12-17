@@ -16,6 +16,12 @@ services:
       # Token for other apps (Move, Stap) and the iPhone shortcut to use the API; empty turns it off.
       # Also in .env: NOTITIES_API_TOKEN=... (at least 20 characters)
       NOTITIES_API_TOKEN: ${NOTITIES_API_TOKEN:-}
+      # Check daily for known vulnerabilities (OSV.dev) in Notities and these apps;
+      # the result is the note "Beveiligingsmeldingen". The token (in .env) reads the
+      # private repositories: fine-grained, Contents read-only.
+      NOTITIES_VULN_CHECK: ${NOTITIES_VULN_CHECK:-on}
+      NOTITIES_VULN_REPOS: ${NOTITIES_VULN_REPOS:-zmeel/move/pyproject.toml,zmeel/stappenchallenge/package-lock.json}
+      NOTITIES_GITHUB_TOKEN: ${NOTITIES_GITHUB_TOKEN:-}
       # Dates and times in the app and in log lines are in this time zone.
       TZ: ${TZ:-Europe/Amsterdam}
       # Without HTTPS in front (only for testing on your own network):

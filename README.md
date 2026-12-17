@@ -142,6 +142,34 @@ Open Notities in de browser van je telefoon en kies **Zet op beginscherm**
 (Safari: deelknop; Chrome: menu ⋮ → *App installeren*). Dit werkt alleen via
 HTTPS, dus achter de reverse proxy, niet via `http://<adres>:5231`.
 
+## Beveiligingsmeldingen
+
+Elke dag kijkt Notities bij [OSV.dev](https://osv.dev) of er bekende kwetsbaarheden
+zijn in de pakketten van Notities zelf, Move en Stap. De uitkomst staat in de notitie
+**Beveiligingsmeldingen**; bij een nieuwe melding wordt die vastgemaakt op de
+hoofdpagina. Move wordt gecontroleerd op de laagste versie uit `pyproject.toml`, dus
+een melding kan daar al opgelost zijn.
+
+Voor de privé-repo's van Move en Stap is een GitHub-token nodig:
+
+1. Maak een fine-grained token via
+   <https://github.com/settings/personal-access-tokens/new?name=Notities+kwetsbaarheden&contents=read&expires_in=366>.
+   Kies **Only select repositories** (`zmeel/move` en `zmeel/stappenchallenge`) en
+   alleen **Contents: Read-only**.
+2. Zet het in `.env`, zonder dat het in je shell-geschiedenis komt:
+
+   ```sh
+   cd /volume1/docker/notities
+   read -rs -p "Plak het GitHub-token: " T; echo; echo "NOTITIES_GITHUB_TOKEN=$T" | sudo tee -a .env >/dev/null; unset T
+   sudo docker compose up -d --build
+   ```
+
+3. Volg de controle met `sudo docker compose logs notities | grep vulnerability`.
+
+Welke repo's worden gecontroleerd, staat in `NOTITIES_VULN_REPOS` in `compose.yaml`.
+Na een jaar verloopt het token; de notitie zegt dat dan onder "Kon niet worden
+gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
+
 ## Bijlagen en geschiedenis
 
 - Plak of sleep een foto of bestand in de tekst van een notitie, of kies
@@ -208,4 +236,7 @@ golangci-lint run
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
 | `NOTITIES_API_TOKEN` | leeg | Token voor `/api/log` en `/api/links` (minstens 20 tekens); leeg = API uit |
+| `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
+| `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad`, gescheiden door komma's |
+| `NOTITIES_GITHUB_TOKEN` | leeg | Alleen-lezen GitHub-token voor die repo's |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

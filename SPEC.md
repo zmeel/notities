@@ -609,6 +609,43 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   importeren vraagt Opdrachten om het adres en het token. De opdracht toont `message`
   uit het antwoord; daarom staat bij een fout de reden ook in `message`.
 
+### Fase 4: onderhoud
+
+#### 4.24 Beveiligingsmeldingen
+
+- Eén keer per dag controleert Notities of er bekende kwetsbaarheden zijn in de
+  pakketten van Notities zelf en van andere apps (nu Move en Stap). Hij vraagt dat
+  na bij **OSV.dev**, de open database van Google met meldingen voor Go, PyPI, npm
+  en meer.
+- **Notities zelf**: de Go-versie en de pakketten waarmee de binary gebouwd is
+  (`runtime/debug.ReadBuildInfo`): precies wat er draait.
+- **Andere apps**: het bestand met hun pakketten wordt via de GitHub-API gelezen van de
+  standaardbranch, met een alleen-lezen token (`NOTITIES_GITHUB_TOKEN`). Ondersteund:
+  - `pyproject.toml`: de lijsten `dependencies` en `optional-dependencies`, op de
+    **laagste versie die is toegestaan** (`>=`, `==` of `~=`). Move heeft geen
+    lockfile, dus wat echt draait is onbekend: een melding kan daar al opgelost zijn.
+    Pakketten zonder versie staan als "niet gecontroleerd" in de notitie.
+  - `package-lock.json` (versie 2 en 3): de exacte versies, ook van
+    ontwikkelpakketten (gemarkeerd), omdat SvelteKit een deel daarvan in de app bundelt.
+  - `go.mod`: de versies uit `require`.
+- De uitkomst staat in de notitie **Beveiligingsmeldingen** (Ongesorteerd; verplaatsen
+  mag). Bovenaan staat wanneer er voor het laatst is gecontroleerd; dan per app de
+  meldingen, de ernstigste eerst, met pakket, versie, de versie waarin het is
+  opgelost, een link naar OSV.dev en het CVE-nummer; daarna apps die niet gelezen
+  konden worden (bijvoorbeeld een verlopen token) en wat je kunt doen.
+- Dezelfde melding onder meerdere namen (GHSA en PYSEC) komt één keer in de lijst.
+- Verandert de uitkomst niet, dan verandert alleen de tijd van de controle: geen
+  nieuwe versie en "laatst bewerkt" blijft gelijk. Verandert ze wel, dan is dat een
+  gewone bewerking, zodat de geschiedenis laat zien wanneer iets opdook of verdween.
+- Een **nieuwe** melding maakt de notitie vast, zodat ze op de hoofdpagina staat.
+  Zijn er geen meldingen meer, dan wordt ze losgemaakt.
+- Is OSV.dev onbereikbaar, dan blijft de notitie zoals ze was en probeert de app het
+  een uur later opnieuw. Is de notitie verwijderd, dan maakt de volgende controle
+  haar opnieuw. Eigen aantekeningen in de notitie gaan bij een wijziging verloren.
+- Wat de controle niet doet: kijken of de code het kwetsbare deel echt gebruikt (dat
+  kan `govulncheck`), en de Debian-pakketten in de Docker-images controleren (die
+  worden bijgewerkt door opnieuw te bouwen met `--pull`).
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -681,6 +718,9 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand, en van de bijlagen per keer opslaan |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
 | `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` en de iPhone-opdracht `/api/links` gebruiken, minstens 20 tekens. Leeg = API uit |
+| `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
+| `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad`, bijvoorbeeld `zmeel/move/pyproject.toml` |
+| `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; nodig voor privé-repo's |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
 ## 7. Kwaliteitseisen
@@ -805,6 +845,9 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Logo "verbonden N" als SVG, iconen als PNG daarvan afgeleid | Gekozen uit vier opties; blijft herkenbaar op 16 pixels en past bij de wiki-links. Eén SVG-bron voor logo en favicon. |
 | 2026-12-17 | Terug-pijltje boven elke pagina, naast het kruimelpad | Eén vaste plek om een niveau omhoog te gaan, ook op de telefoon; het kruimelpad blijft voor verder springen. |
 | 2026-12-17 | Verbeteringen na een review door een ontwerper: zoeken op elke pagina, onderwerpen in de zoekresultaten, concept in de browser, opslaan-balk en +-knop op de telefoon | Snel terugvinden, snel vastleggen op de telefoon en geen tekst kwijt waren de grootste winst. Het concept staat in `localStorage` omdat iOS de vraag bij het verlaten negeert. |
+| 2026-12-17 | Dagelijkse controle op kwetsbaarheden via OSV.dev, met de uitkomst in een notitie | Eén plek voor Go, PyPI en npm, met een gratis API zonder account. Een notitie past bij de app: ze staat vast op de hoofdpagina zodra er iets nieuws is en de geschiedenis laat zien wanneer iets veranderde. |
+| 2026-12-17 | Move wordt gecontroleerd op de laagste toegestane versie uit `pyproject.toml` | Keuze van de gebruiker (optie b): Move heeft geen lockfile. Dit kan vals alarm geven voor meldingen die in de draaiende versie al zijn opgelost. |
+| 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |
 
