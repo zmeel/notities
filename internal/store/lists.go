@@ -11,6 +11,7 @@ type NoteFilter struct {
 	TopicID  int64  // only notes directly in this topic
 	Unsorted bool   // only notes without a topic
 	Tag      string // only notes with this tag
+	Pinned   bool   // only pinned notes
 	Archived bool   // archived notes instead of active ones
 	Limit    int    // 0 means no limit
 }
@@ -37,6 +38,9 @@ func (f NoteFilter) conditions() (string, []any) {
 	}
 	if f.Unsorted {
 		clauses = append(clauses, "topic_id IS NULL")
+	}
+	if f.Pinned {
+		clauses = append(clauses, "pinned = 1")
 	}
 	if f.Tag != "" {
 		clauses = append(clauses, "id IN (SELECT note_id FROM note_tags WHERE tag = ?)")

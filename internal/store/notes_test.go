@@ -71,6 +71,7 @@ func filterCases(tuin int64) []filterCase {
 		{NoteFilter{Unsorted: true, Tag: "onbekend"}, 0},
 		{NoteFilter{Archived: true}, 1},
 		{NoteFilter{Limit: 1}, 1},
+		{NoteFilter{Pinned: true}, 1},
 		{NoteFilter{}, 2},
 	}
 }
@@ -78,7 +79,8 @@ func filterCases(tuin int64) []filterCase {
 func TestNotesFilter(t *testing.T) {
 	s, ctx := newTestStore(t), context.Background()
 	tuin := mustTopic(t, s, 0, "Tuin")
-	mustNote(t, s, tuin, "in topic")
+	pinned := mustNote(t, s, tuin, "in topic")
+	_ = s.SetPinned(ctx, pinned, true)
 	mustNote(t, s, 0, "soep", "recepten")
 	archived := mustNote(t, s, 0, "oud")
 	_ = s.SetArchived(ctx, archived, true)

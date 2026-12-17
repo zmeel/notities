@@ -12,7 +12,7 @@ const (
 	settingHomeLayout     = "home_layout"
 	settingPreviewSeconds = "preview_seconds"
 
-	defaultHomeLayout     = "topics,recent,about;current,tasks;forgotten,image"
+	defaultHomeLayout     = "topics,recent,about;pinned,tasks;forgotten,image"
 	defaultPreviewSeconds = 3
 	maxPreviewSeconds     = 60
 	homeRowCount          = 4 // rows offered on the settings page
@@ -43,11 +43,11 @@ func homeBlocks() []homeBlock {
 		{"topics", "Onderwerpen", "de hoofdonderwerpen, de grootste eerst", false},
 		{"recent", "Recent gewijzigd", "de laatst gewijzigde notities", false},
 		{"about", "Over je notities", "aantallen, taken, reservekopie en export", false},
-		{"current", "Actueel", "de laatst gewijzigde notitie met een stuk tekst", true},
+		{"pinned", "Vastgemaakt", "de notities die je hebt vastgemaakt", true},
 		{"tasks", "Openstaande taken", "de eerste drie open taken", true},
 		{"forgotten", "Wist je nog …", "notities die al 90 dagen niet zijn gewijzigd", false},
 		{"image", "Afbeelding", "elke dag een andere afbeelding uit de bijlagen", false},
-		{"featured", "Uitgelicht", "elke dag een vastgezette of langere notitie", true},
+		{"featured", "Uitgelicht", "elke dag een vastgemaakte of langere notitie", true},
 	}
 }
 
@@ -63,6 +63,7 @@ func parseHomeLayout(text string) homeLayout {
 	for _, part := range strings.Split(text, ";") {
 		var row []string
 		for _, id := range strings.Split(part, ",") {
+			id = renamedBlock(id)
 			if isHomeBlock(id) && !seen[id] {
 				seen[id] = true
 				row = append(row, id)
@@ -73,6 +74,15 @@ func parseHomeLayout(text string) homeLayout {
 		}
 	}
 	return layout
+}
+
+// renamedBlock keeps saved layouts working: "Actueel" became "Vastgemaakt",
+// in the same place on the page.
+func renamedBlock(id string) string {
+	if id == "current" {
+		return "pinned"
+	}
+	return id
 }
 
 func isHomeBlock(id string) bool {

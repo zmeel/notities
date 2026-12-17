@@ -14,7 +14,7 @@
         {{end}}
         <div class="note-item-body">
           <a class="note-title" href="/notes/{{.ID}}">{{title .}}</a>
-          {{if .Pinned}}<span class="badge">vastgezet</span>{{end}}
+          {{if .Pinned}}<span class="badge">vastgemaakt</span>{{end}}
           {{with summary .}}<p class="note-summary">{{.}}</p>{{end}}
           <p class="note-meta">
             {{if $.ShowPath}}{{template "topic-mark" (mark $.Tree .TopicID)}}{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}} · {{end}}
@@ -78,7 +78,7 @@
   {{if eq .Current "read"}}
   <form method="post" action="/notes/{{.Note.ID}}/pin">
     <input type="hidden" name="value" value="{{if .Note.Pinned}}0{{else}}1{{end}}">
-    <button type="submit" class="tab">{{if .Note.Pinned}}Losmaken{{else}}Vastzetten{{end}}</button>
+    <button type="submit" class="tab">{{if .Note.Pinned}}Losmaken{{else}}Vastmaken{{end}}</button>
   </form>
   <form method="post" action="/notes/{{.Note.ID}}/archive">
     <input type="hidden" name="value" value="{{if .Note.Archived}}0{{else}}1{{end}}">

@@ -1,7 +1,7 @@
 {{define "content"}}
 <div class="tabs"><span class="tab" aria-current="page">Hoofdpagina</span></div>
 
-{{if and (not .Tree.Roots) (not .Data.Current)}}
+{{if and (not .Tree.Roots) (not .Data.Recent)}}
   <section class="panel panel-mint panel-start">
     <h2>Aan de slag</h2>
     <p>Er zijn nog geen notities. Begin met je notities uit Memos, of schrijf de eerste zelf.</p>
@@ -27,7 +27,7 @@
   {{$d := .Page.Data}}
   {{$wide := .Block.Wide}}
   {{if eq .Block.ID "topics"}}
-    <section class="panel panel-beige panel-topics">
+    <section class="panel panel-beige panel-fill">
       <h2>Onderwerpen</h2>
       {{template "topic-index" .Page}}
     </section>
@@ -43,13 +43,17 @@
       <h2>Over je notities</h2>
       {{template "about-notes" $d.About}}
     </section>
-  {{else if eq .Block.ID "current"}}
-    {{with $d.Current}}
-      <section class="panel{{if $wide}} panel-wide{{end}}">
-        <h2>Actueel</h2>
-        {{template "note-block" .}}
-      </section>
-    {{end}}
+  {{else if eq .Block.ID "pinned"}}
+    <section class="panel panel-fill{{if $wide}} panel-wide{{end}}">
+      <h2>Vastgemaakt</h2>
+      {{with $d.Pinned}}
+        <div class="panel-scroll" tabindex="0" aria-label="Vastgemaakte notities">
+          {{template "pinned-list" (panel $.Page $.Block)}}
+        </div>
+      {{else}}
+        <p class="empty">Nog niets vastgemaakt. Dat doe je met <em>Vastmaken</em> boven een notitie.</p>
+      {{end}}
+    </section>
   {{else if eq .Block.ID "tasks"}}
     {{with $d.Tasks}}
       <section class="panel panel-mint panel-tasks{{if $wide}} panel-wide{{end}}">
@@ -100,6 +104,19 @@
   </ul>
 {{end}}
 
+{{define "pinned-list"}}
+  <ul class="dated-list pinned-list">
+    {{range .Page.Data.Pinned}}
+      <li>
+        {{template "date-badge" .Note.UpdatedAt}}
+        <div><a href="/notes/{{.Note.ID}}">{{title .Note}}</a>
+          <small>{{with $.Page.Tree.PathName .Note.TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</small>
+          {{with .Excerpt}}<p>{{.}}</p>{{end}}</div>
+      </li>
+    {{end}}
+  </ul>
+{{end}}
+
 {{define "task-cards"}}
   <div class="task-cards">
     {{range .Tasks}}
@@ -126,7 +143,7 @@
 
 {{define "topic-index"}}
   {{if .Tree.Roots}}
-    <div class="topic-scroll" tabindex="0" aria-label="Hoofdonderwerpen, de grootste eerst">
+    <div class="panel-scroll" tabindex="0" aria-label="Hoofdonderwerpen, de grootste eerst">
       <ul class="topic-index">
         {{range byNoteCount .Tree.Roots}}
           <li>

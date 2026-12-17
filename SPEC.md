@@ -57,7 +57,7 @@ geplaatst; dat controleert de code bij elke verplaatsing.
 | `topic_id` | INTEGER NULL | Verwijst naar `topics.id`. `NULL` = ongesorteerd. |
 | `title` | TEXT | Optioneel. Leeg = titel wordt afgeleid uit de inhoud (zie hieronder). |
 | `content` | TEXT | Markdown. |
-| `pinned` | INTEGER | 0 of 1. Vastgezette notities staan bovenaan in hun onderwerp. |
+| `pinned` | INTEGER | 0 of 1. Vastgemaakte notities staan bovenaan in hun onderwerp. |
 | `archived` | INTEGER | 0 of 1. Gearchiveerde notities zijn verborgen in lijsten, wel vindbaar met zoeken. |
 | `title_key` | TEXT | De volledige titel in kleine letters, voor het opzoeken van wiki-links. |
 | `source` | TEXT | Herkomst, bijvoorbeeld `memos`. Leeg voor notities die in de app zijn gemaakt. |
@@ -157,7 +157,7 @@ gebruiker zijn Memos-notities kan importeren en indelen.
 - Notitie bekijken: weergegeven als Markdown, met kruimelpad
   (Alle onderwerpen › Huis › Verbouwing).
 - Notitie bewerken: titel (optioneel) en inhoud in een tekstveld.
-- Notitie vastzetten, archiveren en verwijderen (met bevestiging).
+- Notitie vastmaken, archiveren en verwijderen (met bevestiging).
 - Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
   (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
 - Afvinklijstjes zijn in de weergave direct aan te vinken.
@@ -340,7 +340,7 @@ Onderaan elke notitie staat welke notities ernaar linken.
 
 - "Exporteren als Markdown" in de zijbalk downloadt een zip met een map per
   onderwerp (`Huis/Tuin/Titel.md`) en `Ongesorteerd/` voor de rest.
-- Elk bestand begint met de gegevens van de notitie (datums, tags, vastgezet,
+- Elk bestand begint met de gegevens van de notitie (datums, tags, vastgemaakt,
   gearchiveerd) tussen `---`-regels. De beschrijving van een onderwerp staat in
   `_onderwerp.md` in de map van dat onderwerp.
 - Tekens die niet in bestandsnamen mogen, worden vervangen; dubbele namen krijgen
@@ -445,7 +445,7 @@ Welke vlakken er staan, en in welke rij en volgorde, kies je bij Instellingen (4
 Standaard:
 
 1. Onderwerpen · Recent gewijzigd · Over je notities
-2. Actueel · Openstaande taken
+2. Vastgemaakt · Openstaande taken
 3. Wist je nog … · Afbeelding
 
 De vlakken:
@@ -454,11 +454,11 @@ De vlakken:
   grootste eerst. Daaronder hoeveel notities nog geen onderwerp hebben. Het vak wordt
   niet hoger dan de andere vakken in de rij: de lijst scrolt binnen het vak. Op de
   telefoon staan de vakken onder elkaar en is de hele lijst te zien.
-- **Recent gewijzigd**: de laatst gewijzigde notities, met een datumblokje. Staat
-  Actueel ook op de pagina, dan begint de lijst bij de notitie daarvoor.
+- **Recent gewijzigd**: de vier laatst gewijzigde notities, met een datumblokje.
 - **Over je notities**: aantallen, open taken, ongesorteerde notities, het grootste
   onderwerp, de laatste reservekopie en een link naar de export.
-- **Actueel**: de laatst gewijzigde notitie met een stuk tekst en de eerste afbeelding.
+- **Vastgemaakt**: alle vastgemaakte notities, met hun onderwerp en het begin van de
+  tekst. Is er niets vastgemaakt, dan blijft het vak staan met een korte uitleg.
 - **Openstaande taken**: de eerste drie open taken als kaartjes, af te vinken op de
   pagina zelf. In een smal vak staan ze onder elkaar. Het datumblokje is de datum
   waarop de notitie is gewijzigd; taken hebben geen deadline.
@@ -466,8 +466,8 @@ De vlakken:
   andere.
 - **Afbeelding**: elke dag een andere afbeelding uit de bijlagen, met de notitie
   waar ze bij hoort.
-- **Uitgelicht** (standaard uit): een vastgezette notitie, elke dag een andere als er
-  meer zijn. Is er niets vastgezet, dan een van de langere notities (vanaf 200
+- **Uitgelicht** (standaard uit): een vastgemaakte notitie, elke dag een andere als er
+  meer zijn. Is er niets vastgemaakt, dan een van de langere notities (vanaf 200
   tekens). Met een stuk tekst, de eerste afbeelding en "(Lees verder)".
 - "Elke dag een andere" wisselt om middernacht en is de hele dag hetzelfde, ook na
   herladen.
@@ -550,7 +550,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /notes/{id}/edit` | Notitie bewerken |
 | `POST /notes/{id}` | Notitie opslaan |
 | `POST /notes/{id}/delete` | Notitie verwijderen |
-| `POST /notes/{id}/pin` | Notitie vastzetten of losmaken |
+| `POST /notes/{id}/pin` | Notitie vastmaken of losmaken |
 | `POST /notes/{id}/archive` | Notitie archiveren of terugzetten |
 | `POST /notes/{id}/task` | Afvinkvakje omzetten (volgnummer van het vakje in het formulier) |
 | `POST /notes/move` | Eén of meer notities verplaatsen |
@@ -635,7 +635,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | Importer gericht op Memos v0.31.0 | De versie die de gebruiker draait. Tags en titel komen uit `memo.payload`. |
 | 2026-12-16 | Memos-reacties worden onderdeel van de oorspronkelijke notitie | Een reactie zonder context is als losse notitie niet bruikbaar. |
 | 2026-12-16 | Titel = eerste regel tekst als er geen titel is ingevuld | Eenvoudig en voorspelbaar; werkt ook voor Memos-notities zonder kop. |
-| 2026-12-16 | Vastzetten en archiveren als losse acties op de notitiepagina | Memos kent beide; zo gaat er bij de import niets verloren. |
+| 2026-12-16 | Vastmaken en archiveren als losse acties op de notitiepagina | Memos kent beide; zo gaat er bij de import niets verloren. |
 | 2026-12-16 | Vormgeving van het moderne wiki-prototype | Gekozen door de gebruiker. Naar voren gehaald uit fase 3. |
 | 2026-12-16 | Lettertypes zelf leveren in plaats van via Google Fonts | Geen verzoeken naar Google, en het werkt zonder internet. |
 | 2026-12-16 | Een korte eerste regel die als titel dient, staat niet nog eens in de tekst | Anders staat de titel van Memos-notities er twee keer. Lijsten en lange regels blijven staan. |
@@ -664,6 +664,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Smallere pagina's en notities gecentreerd | Wens van de gebruiker: links uitgelijnd liet rechts een lege strook. Bij een notitie staat titel, tekst en inhoudsopgave samen in het midden; een lege kolom links als tegenwicht voor de inhoudsopgave maakte de tekst bij een smalle pagina te smal. |
 | 2026-12-17 | Regelafstand, tekstgrootte en breedte per notitie aan te passen; tekstgrootte ook algemeen | Wens van de gebruiker. Opgeslagen als één tekstkolom `look` bij de notitie, zodat er later makkelijk een keuze bij kan. |
 | 2026-12-17 | API met één vast token uit `.env` en één route om regels toe te voegen | Wens van de gebruiker: Move en Stap leggen inlogpogingen vast. Eén token past bij een app voor één gebruiker; meer routes kunnen later. |
+| 2026-12-17 | Vak Vastgemaakt in plaats van Actueel; „vastzetten” heet overal „vastmaken” | Wens van de gebruiker. Actueel liet maar één notitie zien, die ook al bovenaan Recent gewijzigd stond. Een opgeslagen indeling met Actueel krijgt op die plek Vastgemaakt. |
 | 2026-12-17 | Tijdzone via `TZ`, met tijdzonegegevens in de binary | De container had geen tijdzones, dus tijden stonden in UTC. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 

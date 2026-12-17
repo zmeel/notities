@@ -19,12 +19,35 @@ func TestHomeShowsPanels(t *testing.T) {
 	expectPage(t, status, body, http.StatusOK,
 		"Onderwerpen", "Huis <span class=\"count\">1</span>", "met 1 subonderwerp",
 		"Wist je nog …", "schreef over <a", "Fietsketting smeren</a>?",
-		"Actueel", "Recent gewijzigd", `class="date-badge"`,
+		"Vastgemaakt", "Nog niets vastgemaakt", "Recent gewijzigd", `class="date-badge"`,
 		"Openstaande taken", `data-task-index="0"`)
 	expectInOrder(t, body, "<h2>Onderwerpen", "<h2>Recent gewijzigd", "<h2>Over je notities",
-		"<h2>Actueel", "<h2>Openstaande taken", "<h2>Wist je nog")
+		"<h2>Vastgemaakt", "<h2>Openstaande taken", "<h2>Wist je nog")
 	if strings.Contains(body, "<h2>Uitgelicht") {
 		t.Error("the featured panel is shown, but it is off by default")
+	}
+}
+
+func TestHomeShowsPinnedNotes(t *testing.T) {
+	app := loggedIn(t)
+	huis := app.topic(0, "Huis")
+	pinned := app.note(huis, "# Wachtwoorden\nStaan in de kluis.")
+	app.note(0, "# Niet vast\nGewone notitie.")
+	if err := app.store.SetPinned(t.Context(), pinned, true); err != nil {
+		t.Fatal(err)
+	}
+	_, body := app.get("/")
+	panel := body[strings.Index(body, "<h2>Vastgemaakt"):]
+	panel = panel[:strings.Index(panel, "</section>")]
+	expectPage(t, http.StatusOK, panel, http.StatusOK, "Wachtwoorden</a>", "<small>Huis</small>", "Staan in de kluis.")
+	if strings.Contains(panel, "Niet vast") {
+		t.Error("the pinned panel shows a note that is not pinned")
+	}
+}
+
+func TestSavedLayoutKeepsRenamedPanel(t *testing.T) {
+	if got := parseHomeLayout("topics;current,tasks").String(); got != "topics;pinned,tasks" {
+		t.Errorf("layout = %q, want the old current panel as pinned", got)
 	}
 }
 

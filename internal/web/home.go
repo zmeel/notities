@@ -12,10 +12,11 @@ import (
 )
 
 const (
-	recentOnHome   = 4   // notes under "Recent gewijzigd", after the one under "Actueel"
+	recentOnHome   = 4   // notes under "Recent gewijzigd"
 	forgottenLimit = 4   // notes under "Wist je nog …"
 	forgottenAfter = 90  // days without a change before a note counts as forgotten
-	excerptLength  = 320 // characters of text under "Uitgelicht" and "Actueel"
+	excerptLength  = 320 // characters of text under "Uitgelicht"
+	pinnedExcerpt  = 140 // characters of text under each note in "Vastgemaakt"
 )
 
 // homeData holds the blocks of the home page. A block without content is
@@ -26,7 +27,7 @@ type homeData struct {
 	About     aboutData
 	Forgotten []store.Note
 	Image     *imageBlock
-	Current   *noteBlock // the most recently changed note
+	Pinned    []noteBlock // every pinned note, with a short piece of text
 	Recent    []store.Note
 	Tasks     []taskItem // the first open tasks
 	TaskCount int        // all open tasks
@@ -89,7 +90,7 @@ func (s *Server) homeData(ctx context.Context, p *page, layout homeLayout, now t
 	d := homeData{Rows: layout.blocks()}
 	var errs [5]error
 	d.Featured, errs[0] = s.featuredBlock(ctx, day)
-	d.Current, d.Recent, errs[1] = s.recentBlocks(ctx, layout.Has("current"))
+	d.Pinned, d.Recent, errs[1] = s.pinnedAndRecent(ctx)
 	d.Forgotten, errs[2] = s.store.ForgottenNotes(ctx, before, day, forgottenLimit)
 	d.Image, errs[3] = s.imageBlock(ctx, day)
 	d.Tasks, d.TaskCount, errs[4] = s.homeTasks(ctx)
@@ -128,19 +129,19 @@ func (s *Server) noteBlock(ctx context.Context, note store.Note) (*noteBlock, er
 	return block, nil
 }
 
-// recentBlocks returns the most recently changed note with its text, and
-// the notes changed before it. When "Actueel" is not shown, the list under
-// "Recent gewijzigd" starts with that note itself.
-func (s *Server) recentBlocks(ctx context.Context, currentShown bool) (*noteBlock, []store.Note, error) {
-	notes, err := s.store.RecentNotes(ctx, recentOnHome+1)
-	if err != nil || len(notes) == 0 {
+// pinnedAndRecent returns the pinned notes, each with a piece of its text,
+// and the most recently changed notes.
+func (s *Server) pinnedAndRecent(ctx context.Context) ([]noteBlock, []store.Note, error) {
+	pinned, err := s.store.Notes(ctx, store.NoteFilter{Pinned: true})
+	if err != nil {
 		return nil, nil, err
 	}
-	current, err := s.noteBlock(ctx, notes[0])
-	if currentShown {
-		return current, notes[1:], err
+	blocks := make([]noteBlock, len(pinned))
+	for i, note := range pinned {
+		blocks[i] = noteBlock{Note: note, Excerpt: markdown.Excerpt(note.Title, note.Content, pinnedExcerpt)}
 	}
-	return current, notes[:min(len(notes), recentOnHome)], err
+	recent, err := s.store.RecentNotes(ctx, recentOnHome)
+	return blocks, recent, err
 }
 
 func (s *Server) imageBlock(ctx context.Context, day int64) (*imageBlock, error) {

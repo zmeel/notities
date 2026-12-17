@@ -6,7 +6,7 @@
 {{template "breadcrumb" (crumbs .Tree $n.TopicID true)}}
 {{if or $n.Pinned $n.Archived}}
   <p class="status-line">
-    {{if $n.Pinned}}<span class="badge">vastgezet</span>{{end}}
+    {{if $n.Pinned}}<span class="badge">vastgemaakt</span>{{end}}
     {{if $n.Archived}}<span class="badge">gearchiveerd</span>{{end}}
   </p>
 {{end}}
