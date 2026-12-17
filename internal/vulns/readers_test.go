@@ -47,6 +47,21 @@ const testPackageLock = `{"lockfileVersion": 3, "packages": {
 	"node_modules/local": {"link": true}
 }}`
 
+func TestRequirementsPackages(t *testing.T) {
+	lock := "# Exact versions\nAPScheduler==3.11.3\nJinja2==3.1.6 \\\n    --hash=sha256:abc\ntzdata==2025.1 ; sys_platform == 'win32'\n-e .\nloose>=1\n"
+	app := RequirementsPackages("move", "requirements.lock", []byte(lock))
+	if want := []string{"apscheduler@3.11.3", "jinja2@3.1.6", "tzdata@2025.1"}; !slices.Equal(packageNames(app.Packages), want) {
+		t.Errorf("packages = %v, want %v", packageNames(app.Packages), want)
+	}
+	if !slices.Equal(app.Unchecked, []string{"loose>=1"}) || app.Note != "Exacte versies uit requirements.lock." {
+		t.Errorf("unchecked = %v, note = %q", app.Unchecked, app.Note)
+	}
+	source := Source{"zmeel/move", "requirements.lock"}
+	if got, err := ReadPackages(source, []byte(lock)); err != nil || len(got.Packages) != 3 {
+		t.Errorf("ReadPackages(requirements.lock) = %v, %v", got, err)
+	}
+}
+
 func TestPackageLockPackages(t *testing.T) {
 	app, err := PackageLockPackages("stap", []byte(testPackageLock))
 	if err != nil {

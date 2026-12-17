@@ -619,12 +619,15 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   en meer.
 - **Notities zelf**: de Go-versie en de pakketten waarmee de binary gebouwd is
   (`runtime/debug.ReadBuildInfo`): precies wat er draait.
-- **Andere apps**: het bestand met hun pakketten wordt via de GitHub-API gelezen van de
-  standaardbranch, met een alleen-lezen token (`NOTITIES_GITHUB_TOKEN`). Ondersteund:
+- **Andere apps** (nu `zmeel/move/requirements.lock` en
+  `zmeel/stappenchallenge/package-lock.json`): het bestand met hun pakketten wordt
+  via de GitHub-API gelezen van de standaardbranch, met een alleen-lezen token (`NOTITIES_GITHUB_TOKEN`). Ondersteund:
+  - `requirements.lock` of `requirements*.txt` (pip): regels `naam==versie`, de
+    exacte versies die draaien. Move installeert zijn image uit `requirements.lock`.
   - `pyproject.toml`: de lijsten `dependencies` en `optional-dependencies`, op de
-    **laagste versie die is toegestaan** (`>=`, `==` of `~=`). Move heeft geen
-    lockfile, dus wat echt draait is onbekend: een melding kan daar al opgelost zijn.
-    Pakketten zonder versie staan als "niet gecontroleerd" in de notitie.
+    **laagste versie die is toegestaan** (`>=`, `==` of `~=`). Alleen voor een app
+    zonder lockfile: wat echt draait is dan onbekend, dus een melding kan daar al
+    opgelost zijn. Pakketten zonder versie staan als "niet gecontroleerd" in de notitie.
   - `package-lock.json` (versie 2 en 3): de exacte versies, ook van
     ontwikkelpakketten (gemarkeerd), omdat SvelteKit een deel daarvan in de app bundelt.
   - `go.mod`: de versies uit `require`.
@@ -724,7 +727,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
 | `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` en de iPhone-opdracht `/api/links` gebruiken, minstens 20 tekens. Leeg = API uit |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
-| `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad`, bijvoorbeeld `zmeel/move/pyproject.toml` |
+| `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad`, bijvoorbeeld `zmeel/move/requirements.lock` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; nodig voor privé-repo's |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
@@ -851,7 +854,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Terug-pijltje boven elke pagina, naast het kruimelpad | Eén vaste plek om een niveau omhoog te gaan, ook op de telefoon; het kruimelpad blijft voor verder springen. |
 | 2026-12-17 | Verbeteringen na een review door een ontwerper: zoeken op elke pagina, onderwerpen in de zoekresultaten, concept in de browser, opslaan-balk en +-knop op de telefoon | Snel terugvinden, snel vastleggen op de telefoon en geen tekst kwijt waren de grootste winst. Het concept staat in `localStorage` omdat iOS de vraag bij het verlaten negeert. |
 | 2026-12-17 | Dagelijkse controle op kwetsbaarheden via OSV.dev, met de uitkomst in een notitie | Eén plek voor Go, PyPI en npm, met een gratis API zonder account. Een notitie past bij de app: ze staat vast op de hoofdpagina zodra er iets nieuws is en de geschiedenis laat zien wanneer iets veranderde. |
-| 2026-12-17 | Move wordt gecontroleerd op de laagste toegestane versie uit `pyproject.toml` | Keuze van de gebruiker (optie b): Move heeft geen lockfile. Dit kan vals alarm geven voor meldingen die in de draaiende versie al zijn opgelost. |
+| 2026-12-17 | Move wordt gecontroleerd op de laagste toegestane versie uit `pyproject.toml` (vervangen, zie de volgende regel) | Keuze van de gebruiker (optie b): Move heeft geen lockfile. Dit kan vals alarm geven voor meldingen die in de draaiende versie al zijn opgelost. |
+| 2026-12-17 | Move krijgt toch een lockfile (`requirements.lock`, optie a) en Notities leest die | De eerste echte controle gaf 23 meldingen voor Move op de ondergrenzen uit `pyproject.toml`; met de exacte versies 0. Vals alarm maakt de notitie onbruikbaar. `pyproject.toml` lezen blijft voor apps zonder lockfile. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

@@ -97,3 +97,23 @@ func parseRequirement(requirement string) (name, version string) {
 func normalizePyPIName(name string) string {
 	return strings.ToLower(nameSeparators.ReplaceAllString(name, "-"))
 }
+
+// RequirementsPackages reads a pip lock file such as requirements.lock or the
+// output of pip freeze: one "name==version" per line, exactly what runs.
+func RequirementsPackages(app, file string, data []byte) AppPackages {
+	result := AppPackages{App: app, Note: "Exacte versies uit " + file + "."}
+	for _, line := range strings.Split(string(data), "\n") {
+		line, _, _ = strings.Cut(line, ";")
+		line, _, _ = strings.Cut(strings.TrimSpace(line), " ")
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "-") {
+			continue
+		}
+		name, version, pinned := strings.Cut(line, "==")
+		if !pinned {
+			result.Unchecked = append(result.Unchecked, line)
+			continue
+		}
+		result.Packages = append(result.Packages, Package{App: app, Ecosystem: EcosystemPyPI, Name: normalizePyPIName(name), Version: version})
+	}
+	return result
+}

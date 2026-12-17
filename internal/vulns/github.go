@@ -93,7 +93,11 @@ func githubError(status int) error {
 
 // ReadPackages reads the dependencies from a file, by its name.
 func ReadPackages(s Source, data []byte) (AppPackages, error) {
-	switch path.Base(s.Path) {
+	file := path.Base(s.Path)
+	if strings.HasPrefix(file, "requirements") && (strings.HasSuffix(file, ".lock") || strings.HasSuffix(file, ".txt")) {
+		return RequirementsPackages(s.App(), file, data), nil
+	}
+	switch file {
 	case "pyproject.toml":
 		return PyprojectPackages(s.App(), data), nil
 	case "package-lock.json":
@@ -101,5 +105,5 @@ func ReadPackages(s Source, data []byte) (AppPackages, error) {
 	case "go.mod":
 		return GoModPackages(s.App(), data), nil
 	}
-	return AppPackages{}, fmt.Errorf("onbekend bestand %s: gebruik pyproject.toml, package-lock.json of go.mod", path.Base(s.Path))
+	return AppPackages{}, fmt.Errorf("onbekend bestand %s: gebruik requirements.lock, pyproject.toml, package-lock.json of go.mod", file)
 }

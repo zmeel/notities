@@ -147,8 +147,8 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:5231`.
 Elke dag kijkt Notities bij [OSV.dev](https://osv.dev) of er bekende kwetsbaarheden
 zijn in de pakketten van Notities zelf, Move en Stap. De uitkomst staat in de notitie
 **Beveiligingsmeldingen**; bij een nieuwe melding wordt die vastgemaakt op de
-hoofdpagina. Move wordt gecontroleerd op de laagste versie uit `pyproject.toml`, dus
-een melding kan daar al opgelost zijn.
+hoofdpagina. Van Move en Stap worden de exacte versies gecontroleerd, uit
+`requirements.lock` en `package-lock.json`.
 
 Voor de privé-repo's van Move en Stap is een GitHub-token nodig:
 
