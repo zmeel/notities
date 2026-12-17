@@ -113,9 +113,10 @@ func (s *Store) UnsortedTags(ctx context.Context) ([]TagCount, error) {
 
 // NotesWithOpenTasks returns the active notes that may contain an unticked
 // task ("[ ]"), most recently changed first. The caller reads the tasks.
+// Link notes are left out: there a box means "not read yet".
 func (s *Store) NotesWithOpenTasks(ctx context.Context) ([]Note, error) {
 	query := `SELECT ` + noteColumns + ` FROM notes
-		WHERE archived = 0 AND instr(content, '[ ]') > 0
+		WHERE archived = 0 AND kind <> '` + KindLinks + `' AND instr(content, '[ ]') > 0
 		ORDER BY updated_at DESC, id DESC`
 	return queryNotes(ctx, s.db, query)
 }

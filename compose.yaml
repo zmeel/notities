@@ -12,7 +12,7 @@ services:
     environment:
       # Set the password in a .env file next to this file: NOTITIES_PASSWORD=...
       NOTITIES_PASSWORD: ${NOTITIES_PASSWORD:?zet NOTITIES_PASSWORD in .env}
-      # Token for other apps (Move, Stap) to use /api/log; empty turns the API off.
+      # Token for other apps (Move, Stap) and the iPhone shortcut to use the API; empty turns it off.
       # Also in .env: NOTITIES_API_TOKEN=... (at least 20 characters)
       NOTITIES_API_TOKEN: ${NOTITIES_API_TOKEN:-}
       # Dates and times in the app and in log lines are in this time zone.

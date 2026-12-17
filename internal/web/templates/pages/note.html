@@ -11,6 +11,9 @@
   </p>
 {{end}}
 
+{{if .Data.Links}}
+  {{template "link-note" .Data.Links}}
+{{else}}
 <div class="note-layout" data-note-layout>
   <article class="markdown{{if gt $n.Columns 1}} columns-{{$n.Columns}}{{end}}" data-task-url="/notes/{{$n.ID}}/task">{{.Data.HTML}}</article>
   <aside class="toc" data-toc hidden aria-label="Inhoud"></aside>
@@ -40,6 +43,7 @@
     <button type="submit" class="button">Toevoegen</button>
   </form>
 </section>
+{{end}}
 
 {{with .Data.Backlinks}}
   <section class="section backlinks">

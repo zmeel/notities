@@ -34,6 +34,7 @@ type logEntry struct {
 // such as Move and Stap, can write to a note.
 func (s *Server) apiRoutes(mux *http.ServeMux) {
 	mux.Handle("POST /api/log", s.requireToken(http.HandlerFunc(s.apiLog)))
+	mux.Handle("POST /api/links", s.requireToken(http.HandlerFunc(s.apiLinks)))
 }
 
 // requireToken lets a request through when it carries the API token as

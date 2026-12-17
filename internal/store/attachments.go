@@ -115,16 +115,28 @@ func AttachmentHashesIn(ctx context.Context, path string) (map[string]bool, erro
 		return nil, fmt.Errorf("open %s: %w", path, err)
 	}
 	defer db.Close()
-	var tables int
-	const check = `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'attachments'`
-	if err := db.QueryRowContext(ctx, check).Scan(&tables); err != nil || tables == 0 {
-		return map[string]bool{}, err
+	if !hasTable(ctx, db, "attachments") {
+		return map[string]bool{}, nil
 	}
 	return attachmentHashes(ctx, db)
 }
 
+// hasTable reports whether the database has the table. An error counts as no.
+func hasTable(ctx context.Context, q querier, name string) bool {
+	var tables int
+	const check = `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?`
+	err := q.QueryRowContext(ctx, check, name).Scan(&tables)
+	return err == nil && tables > 0
+}
+
+// attachmentHashes also counts the images of link previews: they live in
+// the same folder. A database from before link notes has none.
 func attachmentHashes(ctx context.Context, q querier) (map[string]bool, error) {
-	rows, err := q.QueryContext(ctx, `SELECT DISTINCT sha256 FROM attachments`)
+	query := `SELECT DISTINCT sha256 FROM attachments`
+	if hasTable(ctx, q, "link_previews") {
+		query += ` UNION SELECT image_sha256 FROM link_previews WHERE image_sha256 <> ''`
+	}
+	rows, err := q.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("list attachment files: %w", err)
 	}

@@ -519,6 +519,36 @@ De vlakken:
 - Antwoord in JSON: `201` of `200` met `{"note": id, "url": "/notes/id"}`, anders
   `{"error": "…"}` met 400, 401 of 404.
 
+#### 4.23 Links bewaren
+
+Wens van de gebruiker: een kleine vervanger van Linkwarden. Links komen binnen via een
+iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
+
+- `POST /api/links` met het API-token en JSON `{"url": "…", "comment": "…"}`. In
+  `url` mag ook tekst rond de link staan; het eerste http(s)-adres telt (max. 2000
+  tekens). `comment` is optioneel (max. 500 tekens).
+- Notities haalt de pagina op (max. 10 seconden, max. 1 MB) en leest de titel, de
+  beschrijving, de naam van de site en de afbeelding uit de Open Graph- en
+  Twitter-tags, of anders uit `<title>`. De afbeelding (JPEG, PNG, GIF of WebP, max.
+  4 MB) wordt opgeslagen in de map met bestanden, zodat het lezen niets van de site
+  laadt. Lukt het ophalen niet, dan wordt de link toch bewaard, met het adres als titel.
+- De link komt in de **linknotitie** "Nieuwe links" in het onderwerp "Links"; beide
+  worden zo nodig gemaakt. Een link die al in een linknotitie staat, komt er niet
+  nog een keer bij (antwoord `200` in plaats van `201`, met `message`).
+- Een linknotitie is een gewone notitie met `kind = 'links'`. Elke link is één regel:
+  `- [ ] 2026-12-17 · [Titel](<https://…>) · opmerking`; een vinkje betekent gelezen.
+  De voorbeelden staan apart in `link_previews`, per adres.
+- De pagina van een linknotitie toont bovenaan alle linknotities met het aantal
+  ongelezen links (de inbox eerst) en een knop voor een nieuwe linknotitie. Daaronder
+  de ongelezen links als kaartjes, de nieuwste eerst, en ingeklapt "Gelezen (n)".
+- Per link: afvinken of terugzetten, verplaatsen naar een andere linknotitie of naar
+  een nieuwe (die komt in het onderwerp "Links"), en verwijderen. Links verdwijnen
+  nooit vanzelf.
+- Afvinken, verplaatsen en verwijderen zijn geen bewerking: geen versie en
+  `updated_at` blijft gelijk. Linknotities tellen niet mee bij Openstaande taken.
+- Op een onderwerppagina toont het blok van een linknotitie hoeveel links er te lezen
+  zijn en de drie nieuwste titels.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -534,6 +564,13 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /settings`, `POST /settings` | Instellingen bekijken en opslaan |
 | `POST /settings/reset` | Instellingen terug naar de standaard |
 | `POST /api/log` | Regel toevoegen aan een notitie, voor andere apps (token, geen sessie) |
+| `POST /api/links` | Link bewaren in "Nieuwe links", voor de iPhone-opdracht (token, geen sessie) |
+| `GET /links` | Naar de linknotitie "Nieuwe links" |
+| `POST /links/new` | Nieuwe linknotitie maken |
+| `GET /links/image/{sha256}` | Afbeelding van een linkvoorbeeld |
+| `POST /notes/{id}/links/read` | Link afvinken of terugzetten |
+| `POST /notes/{id}/links/move` | Link verplaatsen naar een andere of nieuwe linknotitie |
+| `POST /notes/{id}/links/delete` | Link verwijderen |
 | `POST /theme` | Licht of donker thema kiezen op dit apparaat, en terug naar de pagina |
 | `GET /tasks` | Alle openstaande taken, per notitie |
 | `GET /export` | Alle notities als zip met Markdown-bestanden |
@@ -583,7 +620,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand, en van de bijlagen per keer opslaan |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
-| `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` gebruiken, minstens 20 tekens. Leeg = API uit |
+| `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` en de iPhone-opdracht `/api/links` gebruiken, minstens 20 tekens. Leeg = API uit |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
 ## 7. Kwaliteitseisen
@@ -674,6 +711,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Smallere pagina's en notities gecentreerd | Wens van de gebruiker: links uitgelijnd liet rechts een lege strook. Bij een notitie staat titel, tekst en inhoudsopgave samen in het midden; een lege kolom links als tegenwicht voor de inhoudsopgave maakte de tekst bij een smalle pagina te smal. |
 | 2026-12-17 | Regelafstand, tekstgrootte en breedte per notitie aan te passen; tekstgrootte ook algemeen | Wens van de gebruiker. Opgeslagen als één tekstkolom `look` bij de notitie, zodat er later makkelijk een keuze bij kan. |
 | 2026-12-17 | API met één vast token uit `.env` en één route om regels toe te voegen | Wens van de gebruiker: Move en Stap leggen inlogpogingen vast. Eén token past bij een app voor één gebruiker; meer routes kunnen later. |
+| 2026-12-17 | Links als regels in linknotities, voorbeelden apart per adres | De tekst blijft leesbaar, doorzoekbaar en te bewerken; verplaatsen is een regel van de ene naar de andere notitie. Het voorbeeld hoeft dan niet mee. |
+| 2026-12-17 | Pagina's uitlezen zonder HTML-parser | Alleen een paar `<meta>`-tags en `<title>` nodig; zo blijft het bij de standaardbibliotheek. |
 | 2026-12-17 | Onderwerppagina met een vak per subonderwerp en de eigen notities als blokken; verplaatsbalk onderaan | Wens van de gebruiker: een onderwerp leest als een kleine hoofdpagina. De notities per subonderwerp komen in één query (`ROW_NUMBER`), de eerste afbeeldingen ook. |
 | 2026-12-17 | Vak Vastgemaakt in plaats van Actueel; „vastzetten” heet overal „vastmaken” | Wens van de gebruiker. Actueel liet maar één notitie zien, die ook al bovenaan Recent gewijzigd stond. Een opgeslagen indeling met Actueel krijgt op die plek Vastgemaakt. |
 | 2026-12-17 | Tijdzone via `TZ`, met tijdzonegegevens in de binary | De container had geen tijdzones, dus tijden stonden in UTC. |

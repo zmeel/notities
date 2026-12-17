@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	"github.com/zmeel/notities/internal/files"
+	"github.com/zmeel/notities/internal/linkpreview"
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
 )
@@ -39,6 +40,8 @@ type Server struct {
 	limiter  *loginLimiter
 	handler  http.Handler
 	logLock  sync.Mutex // see appendLog
+	linkLock sync.Mutex // see linkNoteNamed
+	fetcher  linkpreview.Fetcher
 
 	static       fs.FS  // the embedded static directory
 	assetVersion string // fingerprint of the static files, see assetVersion
@@ -52,6 +55,7 @@ func New(cfg Config, st *store.Store) (*Server, error) {
 		files:    files.New(cfg.FilesDir),
 		markdown: markdown.NewRenderer(),
 		limiter:  newLoginLimiter(),
+		fetcher:  linkpreview.Fetcher{Client: &http.Client{Timeout: linkFetchTimeout}},
 	}
 	if err := s.loadStatic(); err != nil {
 		return nil, err
@@ -100,6 +104,7 @@ func (s *Server) appRoutes() http.Handler {
 	s.historyRoutes(mux)
 	s.settingsRoutes(mux)
 	s.importRoutes(mux)
+	s.linkRoutes(mux)
 	return mux
 }
 

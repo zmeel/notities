@@ -687,6 +687,59 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .note-card .badge { margin-left: 0; }
 .note-card .panel-thumb { width: 5.5rem; }
 
+/* Link notes: the link notes as a row of buttons, each link a card with
+   the image and text the page itself offers. */
+.link-notes { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 1.2rem 0 0.5rem; }
+.link-notes > a, .new-link-note summary {
+  display: inline-flex; gap: 0.4rem; align-items: center; min-height: 2.25rem;
+  padding: 0.25rem 0.8rem; border-radius: 999px; border: 1px solid var(--color-border);
+  font-size: 0.875rem; font-weight: 500; color: var(--color-text);
+}
+.link-notes > a:hover { border-color: var(--color-link); color: var(--color-link); text-decoration: none; }
+.link-notes > a[aria-current="page"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
+.link-notes .count { font-weight: 400; opacity: 0.7; }
+.new-link-note summary { list-style: none; cursor: pointer; border-style: dashed; color: var(--color-link); }
+.new-link-note summary::-webkit-details-marker { display: none; }
+.new-link-note[open] { flex-basis: 100%; }
+.new-link-note form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.new-link-note input[type="text"] { flex: 1 1 12rem; max-width: 20rem; }
+.section-hint { font-size: var(--text-small); color: var(--color-muted); }
+
+.link-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-hairline); border-radius: 12px; }
+.link-card { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; border-top: 1px solid var(--color-hairline); }
+.link-card:first-child { border-top: 0; }
+.link-check {
+  flex: none; width: 1.35rem; height: 1.35rem; margin-top: 0.15rem; padding: 0;
+  display: grid; place-content: center; cursor: pointer;
+  border: 1.5px solid var(--color-border); border-radius: 4px; background: var(--color-bg);
+  color: var(--color-bg); font: 700 0.85rem/1 var(--font-sans);
+}
+.link-check:hover { border-color: var(--color-link); }
+.is-read .link-check { background: var(--color-link); border-color: var(--color-link); }
+.link-thumb {
+  flex: none; width: 8.5rem; aspect-ratio: 3 / 2; object-fit: cover;
+  border-radius: 6px; border: 1px solid var(--color-hairline); background: var(--color-soft);
+}
+.link-thumb-empty { display: grid; place-content: center; color: var(--color-muted); font: 600 1.6rem var(--font-heading); }
+.link-body { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.link-title { font: 600 1.05rem/1.35 var(--font-heading); }
+.link-title span { font-size: 0.8em; color: var(--color-muted); }
+.link-site { margin: 0.15rem 0 0.35rem; font-size: var(--text-small); color: var(--color-muted); }
+.link-desc {
+  margin: 0 0 0.35rem; font-size: 0.94rem; line-height: var(--leading);
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.link-comment { margin: 0 0 0.35rem; font-size: 0.9rem; font-style: italic; }
+.link-actions { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; margin-top: 0.5rem; font-size: var(--text-small); color: var(--color-muted); }
+.link-move { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.link-move select, .link-move input[type="text"] { font-size: var(--text-small); min-height: 2rem; padding: 0.2rem 0.45rem; max-width: 12rem; }
+.link-move .button { font-size: var(--text-small); min-height: 2rem; padding: 0.2rem 0.7rem; }
+.link-actions .link-button { font-size: var(--text-small); color: var(--color-muted); }
+.link-actions .link-button:hover { color: var(--color-danger); }
+.is-read .link-title { color: var(--color-muted); }
+.read-links { margin-top: 1.25rem; }
+.read-links summary { cursor: pointer; font-weight: 600; margin-bottom: 0.75rem; }
+
 /* The topic and pinned lists take no height of their own: the panel gets
    the height of the other panels in its row, and the list scrolls inside it. */
 .panel-fill { display: flex; flex-direction: column; }
@@ -941,6 +994,9 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
   .version-list li { grid-template-columns: 1fr auto; }
   .version-list .version-title { grid-column: 1 / -1; }
   .move-bar select, .move-bar input[type="text"] { max-width: none; }
+  .link-card { gap: 0.7rem; padding: 0.85rem; }
+  .link-thumb { width: 5rem; }
+  .section-hint { display: none; }
 
   /* With JavaScript the sidebar slides in from the left. */
   .js .sidebar {

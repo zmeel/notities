@@ -88,7 +88,7 @@ func scanSearchResult(rows rowScanner) (SearchResult, error) {
 	var tags string
 	n := &result.Note
 	err := rows.Scan(&n.ID, &n.TopicID, &n.Title, &n.Content, &n.Pinned, &n.Archived,
-		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &n.Look, &tags, &result.Snippet)
+		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &n.Look, &n.Kind, &tags, &result.Snippet)
 	n.CreatedAt, n.UpdatedAt = unix(created), unix(updated)
 	n.Tags = strings.Fields(tags)
 	return result, err

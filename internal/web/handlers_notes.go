@@ -33,6 +33,7 @@ type noteData struct {
 	HTML        template.HTML // the text below the title
 	Backlinks   []store.Note  // notes that link to this one
 	Attachments []store.Attachment
+	Links       *linkView // only for a link note
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +59,11 @@ func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error
 	backlinks, backlinksErr := s.store.Backlinks(ctx, note.ID)
 	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
 	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks, Attachments: attachments}
-	return data, errors.Join(err, backlinksErr, attachmentsErr)
+	var linksErr error
+	if note.Kind == store.KindLinks {
+		data.Links, linksErr = s.linkView(ctx, note)
+	}
+	return data, errors.Join(err, backlinksErr, attachmentsErr, linksErr)
 }
 
 // loadNote reads the note from the {id} in the URL. When that fails it has

@@ -24,6 +24,7 @@ type Note struct {
 	Tags      []string
 	Columns   int    // 1 to MaxColumns; text in more columns reads like a newspaper
 	Look      string // overrides of the look settings, such as "leading=loose"; the web package reads it
+	Kind      string // "" for an ordinary note, KindLinks for a link note
 }
 
 // MaxColumns is the most columns a note can be shown in.
@@ -40,7 +41,7 @@ type NoteInput struct {
 // noteColumns ends with the note's tags as one space-separated string;
 // tags never contain spaces.
 const noteColumns = `id, COALESCE(topic_id, 0), title, content, pinned, archived,
-	source, source_id, created_at, updated_at, column_count, look,
+	source, source_id, created_at, updated_at, column_count, look, kind,
 	COALESCE((SELECT group_concat(tag, ' ') FROM note_tags WHERE note_id = notes.id), '')`
 
 func scanNote(row rowScanner) (Note, error) {
@@ -48,7 +49,7 @@ func scanNote(row rowScanner) (Note, error) {
 	var created, updated int64
 	var tags string
 	err := row.Scan(&n.ID, &n.TopicID, &n.Title, &n.Content, &n.Pinned, &n.Archived,
-		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &n.Look, &tags)
+		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &n.Look, &n.Kind, &tags)
 	n.CreatedAt, n.UpdatedAt = unix(created), unix(updated)
 	n.Tags = strings.Fields(tags)
 	return n, err
@@ -86,10 +87,10 @@ func (s *Store) CreateNote(ctx context.Context, in NoteInput) (int64, error) {
 func insertNote(ctx context.Context, q querier, n Note) (int64, error) {
 	created, updated := timestampOrNow(n.CreatedAt), timestampOrNow(n.UpdatedAt)
 	const insert = `INSERT INTO notes
-		(topic_id, title, content, pinned, archived, source, source_id, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+		(topic_id, title, content, pinned, archived, source, source_id, created_at, updated_at, kind)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 	result, err := q.ExecContext(ctx, insert, nullID(n.TopicID), strings.TrimSpace(n.Title),
-		n.Content, n.Pinned, n.Archived, n.Source, n.SourceID, created, updated)
+		n.Content, n.Pinned, n.Archived, n.Source, n.SourceID, created, updated, n.Kind)
 	if err != nil {
 		return 0, fmt.Errorf("insert note: %w", err)
 	}

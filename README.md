@@ -46,6 +46,38 @@ app dus achter een reverse proxy met HTTPS (bijvoorbeeld die van de NAS). Wil je
 eerst zonder HTTPS testen op je eigen netwerk, zet dan in `compose.yaml`
 `NOTITIES_SECURE_COOKIE: "false"` aan.
 
+## Links bewaren vanaf je iPhone
+
+Met de opdracht "Save to Notities" stuur je vanuit het deelmenu van Safari (of een
+andere app) een link naar Notities. De link komt in de linknotitie **Nieuwe links**
+in het onderwerp **Links**, met de titel, een korte beschrijving en de afbeelding van
+de pagina. Daar vink je links af als je ze gelezen hebt, verplaats je ze naar een
+eigen linknotitie (zoals *Recepten*) of verwijder je ze. `/links` opent de inbox.
+
+Je hebt het API-token nodig (zie hieronder) en je iPhone moet Notities kunnen
+bereiken: thuis via het adres van de NAS, onderweg via de reverse proxy van DSM of
+Tailscale.
+
+De opdracht maken, in de app **Opdrachten**:
+
+1. Tik op **+** en noem de opdracht `Save to Notities`.
+2. Open de details van de opdracht (ⓘ) en zet **Toon in deelmenu** aan. Kies bij de
+   invoer alleen **URL's** en **Safari-webpagina's**.
+3. Optioneel, voor een opmerking: voeg **Vraag om invoer** toe met de vraag
+   `Opmerking?`.
+4. Voeg **Haal inhoud van URL op** toe (*Get Contents of URL*) met als URL
+   `https://<adres-van-notities>/api/links`. Tik op de pijl om meer te zien:
+   - **Methode**: `POST`
+   - **Headers**: `Authorization` met de waarde `Bearer <token>`
+   - **Hoofdtekst aanvraag**: `JSON`, met het tekstveld `url` = de variabele
+     **Invoer opdracht** (*Shortcut Input*), en zo je wilt `comment` = **Gevraagde
+     invoer**.
+5. Voeg **Haal woordenboekwaarde op** toe met de sleutel `message`, en daarna
+   **Toon melding** met die waarde. Je ziet dan bijvoorbeeld "Bewaard in Notities:
+   Zo maak je de perfecte focaccia".
+
+Werkt het niet, kijk dan in de melding: bij een fout staat de reden in `error`.
+
 ## API voor andere apps
 
 Andere apps, zoals Move en Stap, kunnen een regel toevoegen aan een notitie,
@@ -55,7 +87,7 @@ bijvoorbeeld elke inlogpoging. Zet daarvoor een token in `.env` en start opnieuw
 cd /volume1/docker/notities
 echo "NOTITIES_API_TOKEN=$(openssl rand -hex 24)" | sudo tee -a .env
 sudo docker compose up -d
-sudo grep NOTITIES_API_TOKEN .env   # dit token geef je aan Move en Stap
+sudo grep NOTITIES_API_TOKEN .env   # dit token geef je aan Move, Stap en de iPhone-opdracht
 ```
 
 Een app stuurt dan:
@@ -172,5 +204,5 @@ golangci-lint run
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
-| `NOTITIES_API_TOKEN` | leeg | Token voor `/api/log` (minstens 20 tekens); leeg = API uit |
+| `NOTITIES_API_TOKEN` | leeg | Token voor `/api/log` en `/api/links` (minstens 20 tekens); leeg = API uit |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

@@ -43,6 +43,7 @@ func panelFuncs() template.FuncMap {
 		"panel":     newHomePanel,
 		"subtopic":  newSubtopicPanel,
 		"noteCards": newNoteCardList,
+		"linkCard":  newLinkCardData,
 	}
 }
 

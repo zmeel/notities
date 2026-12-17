@@ -1,0 +1,78 @@
+{{/* The page of a link note: the link notes at the top, then the unread
+     links as cards, and the read ones folded away below. */}}
+{{define "link-note"}}
+<nav class="link-notes" aria-label="Linknotities">
+  {{range .Notes}}
+    <a href="/notes/{{.Note.ID}}"{{if .Current}} aria-current="page"{{end}}>{{title .Note}} <span class="count">{{.Unread}}</span></a>
+  {{end}}
+  <details class="new-link-note">
+    <summary>+ Nieuwe linknotitie</summary>
+    <form method="post" action="/links/new">
+      <input type="hidden" name="back" value="/notes/{{.NoteID}}">
+      <label for="new-link-note" class="visually-hidden">Naam van de linknotitie</label>
+      <input id="new-link-note" type="text" name="name" required placeholder="Bijvoorbeeld Recepten">
+      <button type="submit" class="button">Aanmaken</button>
+    </form>
+  </details>
+</nav>
+
+{{with .Intro}}<div class="markdown link-intro">{{.}}</div>{{end}}
+
+<section class="section">
+  <div class="section-heading">
+    <h2>Nog te lezen</h2>
+    <span class="section-hint">Vink een link af als je hem gelezen hebt</span>
+  </div>
+  {{with .Unread}}
+    <ul class="link-list">{{range .}}{{template "link-card" (linkCard $ .)}}{{end}}</ul>
+  {{else}}
+    <p class="empty">Niets meer te lezen. Nieuwe links komen binnen met de opdracht ‘Save to Notities’ op je iPhone.</p>
+  {{end}}
+</section>
+
+{{with .Read}}
+  <details class="read-links">
+    <summary>Gelezen ({{len .}})</summary>
+    <ul class="link-list">{{range .}}{{template "link-card" (linkCard $ .)}}{{end}}</ul>
+  </details>
+{{end}}
+{{end}}
+
+{{define "link-card"}}
+{{$link := .Card.Link}}{{$id := .View.NoteID}}
+<li class="link-card{{if $link.Read}} is-read{{end}}">
+  <form method="post" action="/notes/{{$id}}/links/read" class="link-check-form">
+    <input type="hidden" name="url" value="{{$link.URL}}">
+    <input type="hidden" name="value" value="{{if $link.Read}}0{{else}}1{{end}}">
+    <button type="submit" class="link-check" title="{{if $link.Read}}Terug naar nog te lezen{{else}}Gelezen{{end}}"
+      aria-label="{{if $link.Read}}Terug naar nog te lezen{{else}}Markeer als gelezen{{end}}: {{$link.Title}}">{{if $link.Read}}✓{{end}}</button>
+  </form>
+  {{with .Card.Preview.ImageSHA256}}
+    <img class="link-thumb" src="/links/image/{{.}}" alt="" loading="lazy">
+  {{else}}
+    <span class="link-thumb link-thumb-empty" aria-hidden="true">{{.Card.Initial}}</span>
+  {{end}}
+  <div class="link-body">
+    <a class="link-title" href="{{$link.URL}}" target="_blank" rel="noopener noreferrer">{{$link.Title}} <span aria-hidden="true">↗</span></a>
+    <p class="link-site">{{with .Card.Preview.Site}}{{.}} · {{end}}{{date $link.Added}}</p>
+    {{with .Card.Preview.Description}}<p class="link-desc">{{.}}</p>{{end}}
+    {{with $link.Comment}}<p class="link-comment">“{{.}}”</p>{{end}}
+    <div class="link-actions">
+      <form method="post" action="/notes/{{$id}}/links/move" class="link-move">
+        <input type="hidden" name="url" value="{{$link.URL}}">
+        <span>Verplaats naar</span>
+        <select name="target" aria-label="Verplaats naar linknotitie">
+          <option value="">Kies…</option>
+          {{range .Others}}<option value="{{.Note.ID}}">{{title .Note}}</option>{{end}}
+        </select>
+        <input type="text" name="new_name" placeholder="of nieuw: Recepten" aria-label="of een nieuwe linknotitie">
+        <button type="submit" class="button">Verplaatsen</button>
+      </form>
+      <form method="post" action="/notes/{{$id}}/links/delete" data-confirm="Link “{{$link.Title}}” verwijderen?">
+        <input type="hidden" name="url" value="{{$link.URL}}">
+        <button type="submit" class="link-button">Verwijderen</button>
+      </form>
+    </div>
+  </div>
+</li>
+{{end}}
