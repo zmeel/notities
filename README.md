@@ -29,7 +29,7 @@ sudo git pull
 sudo docker compose up -d --build
 ```
 
-Open daarna `http://<adres-van-de-nas>:8080` en log in.
+Open daarna `http://<adres-van-de-nas>:5231` en log in.
 
 De database staat in `/volume1/docker/notities/data/notities.db`. Git negeert
 `data/` en `.env`, dus `git pull` raakt ze niet aan.
@@ -93,7 +93,7 @@ sudo grep NOTITIES_API_TOKEN .env   # dit token geef je aan Move, Stap en de iPh
 Een app stuurt dan:
 
 ```sh
-curl -X POST http://<adres-van-de-nas>:8080/api/log \
+curl -X POST http://<adres-van-de-nas>:5231/api/log \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"note": "Inlogpogingen", "text": "Move · gelukt · jan · 192.168.1.20"}'
@@ -137,7 +137,7 @@ en importeer opnieuw. Daarna mag `data/memos/` weer weg.
 
 Open Notities in de browser van je telefoon en kies **Zet op beginscherm**
 (Safari: deelknop; Chrome: menu ⋮ → *App installeren*). Dit werkt alleen via
-HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
+HTTPS, dus achter de reverse proxy, niet via `http://<adres>:5231`.
 
 ## Bijlagen en geschiedenis
 

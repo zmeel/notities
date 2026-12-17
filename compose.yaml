@@ -8,7 +8,8 @@ services:
     # and remove this line.
     user: "0:0"
     ports:
-      - "8080:8080"
+      # The NAS serves Notities on port 5231; inside the container it is 8080.
+      - "5231:8080"
     environment:
       # Set the password in a .env file next to this file: NOTITIES_PASSWORD=...
       NOTITIES_PASSWORD: ${NOTITIES_PASSWORD:?zet NOTITIES_PASSWORD in .env}
