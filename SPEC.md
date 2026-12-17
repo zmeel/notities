@@ -552,9 +552,10 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 
 Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 
-- **Lettertypes**: Inter voor tekst, Source Serif 4 voor titels en koppen. Ze worden
-  door de app zelf geleverd (`static/fonts/`), niet door Google: dat is privé en werkt
-  ook zonder internet.
+- **Lettertypes**: Instrument Sans voor tekst en de koppen in notities, met een
+  regelafstand van 1,5. Source Serif 4 voor de grote paginatitels en de koppen van de
+  vlakken op de hoofdpagina. Ze worden door de app zelf geleverd (`static/fonts/`),
+  niet door Google: dat is privé en werkt ook zonder internet.
 - **Kleuren**: rustig grijs met blauwe links. Elk hoofdonderwerp krijgt een eigen kleur
   en een tegel met de eerste letter; alles eronder deelt die kleur.
 - **Indeling**: links een lichte zijbalk met het menu en de onderwerpenboom (in- en
@@ -610,6 +611,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Volle schermbreedte voor pagina's en notities | Wens van de gebruiker. De breedte is één CSS-variabele, dus makkelijk terug te draaien. |
 | 2026-12-17 | Indeling van de hoofdpagina en de wachttijd van het voorbeeld zijn in te stellen | Wens van de gebruiker. Rij en plaats per vlak werkt zonder JavaScript; opgeslagen in een eenvoudige tabel `settings`. |
 | 2026-12-17 | Onderwerpenvak toont alleen hoofdonderwerpen; Uitgelicht standaard uit | Wens van de gebruiker. |
+| 2026-12-17 | Instrument Sans in plaats van Inter, regelafstand 1,5 | De gebruiker vond de letter en regelafstand van de Claude-app mooi. Die letter is niet vrij te gebruiken; Instrument Sans (OFL) komt qua verhoudingen het dichtst in de buurt. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen
