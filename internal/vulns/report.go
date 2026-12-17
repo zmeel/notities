@@ -23,7 +23,7 @@ var severityLabels = []struct{ Severity, Label string }{
 // the check: it only changes when the findings change.
 func (r Report) Markdown() string {
 	var b strings.Builder
-	b.WriteString(r.summary() + "\n")
+	b.WriteString(r.summary())
 	for _, app := range r.Apps {
 		r.writeApp(&b, app)
 	}
@@ -37,35 +37,46 @@ func (r Report) Markdown() string {
 	return b.String()
 }
 
+// summary counts the findings and lists, per package, what to update to.
 func (r Report) summary() string {
-	switch len(r.Findings) {
-	case 0:
-		return "**Geen bekende kwetsbaarheden gevonden.**"
-	case 1:
-		return "**1 bekende kwetsbaarheid gevonden.**"
+	if len(r.Findings) == 0 {
+		return "**Geen bekende kwetsbaarheden gevonden.**\n"
 	}
-	return fmt.Sprintf("**%d bekende kwetsbaarheden gevonden.**", len(r.Findings))
+	text := fmt.Sprintf("**%s gevonden.** Bijwerken lost ze op:\n\n", countFindings(len(r.Findings)))
+	for _, app := range r.Apps {
+		for _, group := range groupByPackage(r.findingsOf(app.App)) {
+			text += fmt.Sprintf("- %s: %s (%s)\n", app.App, group.upgrade(), countFindings(len(group.Findings)))
+		}
+	}
+	return text
 }
 
 func (r Report) writeApp(b *strings.Builder, app AppPackages) {
-	fmt.Fprintf(b, "\n## %s\n\n%s %s gecontroleerd.\n\n", app.App, app.Note, countPackages(len(app.Packages)))
-	findings := r.findingsOf(app.App)
-	if len(findings) == 0 {
-		b.WriteString("Niets gevonden.\n")
+	fmt.Fprintf(b, "\n## %s\n\n%s %s gecontroleerd.\n", app.App, app.Note, countWord(len(app.Packages), "pakket", "pakketten"))
+	groups := groupByPackage(r.findingsOf(app.App))
+	if len(groups) == 0 {
+		b.WriteString("\nNiets gevonden.\n")
 	}
-	for _, f := range findings {
-		b.WriteString(findingLine(f))
+	for _, group := range groups {
+		fmt.Fprintf(b, "\n### %s\n\n", group.title())
+		for _, f := range group.Findings {
+			b.WriteString(findingLine(f))
+		}
 	}
 	if len(app.Unchecked) > 0 {
 		fmt.Fprintf(b, "\nZonder versie, dus niet gecontroleerd: %s.\n", strings.Join(app.Unchecked, ", "))
 	}
 }
 
-func countPackages(n int) string {
+func countFindings(n int) string {
+	return countWord(n, "bekende kwetsbaarheid", "bekende kwetsbaarheden")
+}
+
+func countWord(n int, one, more string) string {
 	if n == 1 {
-		return "1 pakket"
+		return "1 " + one
 	}
-	return fmt.Sprintf("%d pakketten", n)
+	return fmt.Sprintf("%d %s", n, more)
 }
 
 // findingsOf returns the findings of one app, the worst first.
@@ -77,10 +88,7 @@ func (r Report) findingsOf(app string) []Finding {
 		}
 	}
 	slices.SortStableFunc(found, func(a, b Finding) int {
-		if rank := severityRank(a.Severity) - severityRank(b.Severity); rank != 0 {
-			return rank
-		}
-		return strings.Compare(a.Package.Name, b.Package.Name)
+		return severityRank(a.Severity) - severityRank(b.Severity)
 	})
 	return found
 }
@@ -94,33 +102,26 @@ func severityRank(severity string) int {
 	return len(severityLabels)
 }
 
-// findingLine is one item in the list: how bad, which package, the fix and
-// a link to the full description, with the summary below it.
+// findingLine is one item in the list: how bad, a link to the full
+// description, the version that fixes it, and a summary below it.
 func findingLine(f Finding) string {
-	line := "- " + strings.Join(findingParts(f), " · ") + "\n"
-	if f.Summary != "" {
-		line += "  " + f.Summary + "\n"
-	}
-	return line
-}
-
-func findingParts(f Finding) []string {
 	parts := []string{}
 	if rank := severityRank(f.Severity); rank < len(severityLabels) {
 		parts = append(parts, "**"+severityLabels[rank].Label+"**")
-	}
-	parts = append(parts, fmt.Sprintf("`%s` %s", f.Package.Name, f.Package.Version))
-	if f.Package.Dev {
-		parts = append(parts, "ontwikkelpakket")
-	}
-	if len(f.Fixed) > 0 {
-		parts = append(parts, "opgelost in "+strings.Join(f.Fixed, " of "))
 	}
 	link := fmt.Sprintf("[%s](https://osv.dev/vulnerability/%s)", f.ID, f.ID)
 	if cve := cveOf(f); cve != "" {
 		link += " (" + cve + ")"
 	}
-	return append(parts, link)
+	parts = append(parts, link)
+	if len(f.Fixed) > 0 {
+		parts = append(parts, "opgelost in "+strings.Join(f.Fixed, " of "))
+	}
+	line := "- " + strings.Join(parts, " · ") + "\n"
+	if f.Summary != "" {
+		line += "  " + f.Summary + "\n"
+	}
+	return line
 }
 
 func cveOf(f Finding) string {

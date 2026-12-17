@@ -629,10 +629,15 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
     ontwikkelpakketten (gemarkeerd), omdat SvelteKit een deel daarvan in de app bundelt.
   - `go.mod`: de versies uit `require`.
 - De uitkomst staat in de notitie **Beveiligingsmeldingen** (Ongesorteerd; verplaatsen
-  mag). Bovenaan staat wanneer er voor het laatst is gecontroleerd; dan per app de
-  meldingen, de ernstigste eerst, met pakket, versie, de versie waarin het is
-  opgelost, een link naar OSV.dev en het CVE-nummer; daarna apps die niet gelezen
-  konden worden (bijvoorbeeld een verlopen token) en wat je kunt doen.
+  mag). Bovenaan staat wanneer er voor het laatst is gecontroleerd, met een overzicht
+  van één regel per pakket: welke app, welke versie, naar welke versie bijwerken alles
+  oplost en hoeveel meldingen dat zijn. Die versie is per melding de eerste oplossing
+  na de gebruikte versie, en daarvan de hoogste (testversies zoals `-rc` tellen niet).
+- Daarna per app een kop, en per pakket een kop met de meldingen, de ernstigste
+  eerst: ernst, link naar OSV.dev, CVE-nummer, de versie waarin het is opgelost en
+  een korte omschrijving. De inhoudsopgave van de notitie toont zo apps en pakketten.
+  Onderaan staan apps die niet gelezen konden worden (bijvoorbeeld een verlopen
+  token) en wat je kunt doen.
 - Dezelfde melding onder meerdere namen (GHSA en PYSEC) komt één keer in de lijst.
 - Verandert de uitkomst niet, dan verandert alleen de tijd van de controle: geen
   nieuwe versie en "laatst bewerkt" blijft gelijk. Verandert ze wel, dan is dat een

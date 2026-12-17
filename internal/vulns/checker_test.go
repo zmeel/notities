@@ -73,9 +73,11 @@ func TestCheckerWritesAndPinsTheNote(t *testing.T) {
 		t.Errorf("note %q pinned=%v, want %q pinned", note.Title, note.Pinned, NoteTitle)
 	}
 	contains(t, note.Content, "Laatst gecontroleerd op 18 december 2026 om 06:00",
-		"**2 bekende kwetsbaarheden gevonden.**", "## Notities", "## move",
-		"`stdlib` 1.26.0 · opgelost in 1.26.2 · [GO-2026-0001](https://osv.dev/vulnerability/GO-2026-0001) (CVE-2026-0001)",
-		"- **Kritiek** · `psycopg` 3.2 · opgelost in 3.2.4", "Probleem in psycopg",
+		"**2 bekende kwetsbaarheden gevonden.** Bijwerken lost ze op:",
+		"- Notities: `stdlib` 1.26.0 → 1.26.2 of nieuwer (1 bekende kwetsbaarheid)",
+		"- move: `psycopg` 3.2 → 3.2.4 of nieuwer", "## Notities", "## move", "### `stdlib` 1.26.0",
+		"- [GO-2026-0001](https://osv.dev/vulnerability/GO-2026-0001) (CVE-2026-0001) · opgelost in 1.26.2",
+		"- **Kritiek** · [GHSA-bbbb]", "Probleem in psycopg",
 		"Zonder versie, dus niet gecontroleerd: unpinned.", "## Kon niet worden gecontroleerd",
 		"gone (zmeel/gone/go.mod): niet gevonden", "## Wat te doen")
 }
