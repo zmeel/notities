@@ -20,6 +20,12 @@
         <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
       {{end}}
     </select>
+    <label for="note-columns">Kolommen</label>
+    <select id="note-columns" name="columns">
+      {{range .Data.ColumnChoices}}
+        <option value="{{.}}"{{if eq . $n.Columns}} selected{{end}}>{{if eq . 1}}1 kolom{{else}}{{.}} kolommen{{end}}</option>
+      {{end}}
+    </select>
     <span class="editor-actions">
       <a href="{{if $n.ID}}/notes/{{$n.ID}}{{else if $n.TopicID}}/topics/{{$n.TopicID}}{{else}}/{{end}}">Annuleren</a>
       <button type="submit" class="button primary">Opslaan</button>

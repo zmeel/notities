@@ -78,9 +78,21 @@
   --note-width: none;     /* notes and versions too; set e.g. 80ch to narrow them */
   --reading-width: 70ch;  /* help texts and forms */
   --toc-width: 13rem;
+  --column-min: 17rem;     /* a note in columns gets fewer columns when they would be narrower */
   --page-padding: max(4vw, 1rem);
   --topbar-height: 4.25rem;
 }
+
+/* Look chosen on the settings page. The classes sit on <html>; the
+   defaults above need no class. */
+
+html.leading-compact { --leading: 1.4; }
+html.leading-loose   { --leading: 1.65; }
+html.leading-looser  { --leading: 1.8; }
+html.page-wide       { --content-width: 90rem; }
+html.page-narrow     { --content-width: 68rem; }
+html.note-wide       { --note-width: 100ch; }
+html.note-reading    { --note-width: 72ch; }
 
 /* Base */
 
@@ -398,6 +410,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .editor-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; }
 .editor-row label { color: var(--color-muted); }
 .editor-row select { flex: 1; max-width: 20rem; }
+.editor-row #note-columns { flex: none; width: auto; }
 .editor-actions { display: flex; gap: 1rem; align-items: center; margin-left: auto; }
 
 .editor > label[for="topic-description"] { display: block; margin: 0.5rem 0 0.3rem; font-weight: 600; }
@@ -534,6 +547,15 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .markdown th { background: var(--color-soft); }
 .markdown img { max-width: 100%; border-radius: var(--radius); }
 .markdown hr { border: 0; border-top: 1px solid var(--color-hairline); margin: 1.5rem 0; }
+
+/* A note in newspaper columns. The browser drops a column when the
+   columns would get narrower than --column-min, so phones show one. */
+.markdown.columns-2 { columns: var(--column-min) 2; }
+.markdown.columns-3 { columns: var(--column-min) 3; }
+.markdown:is(.columns-2, .columns-3) { column-gap: 2.5rem; column-rule: 1px solid var(--color-hairline); margin-bottom: 1.5rem; }
+.markdown:is(.columns-2, .columns-3) :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+.markdown:is(.columns-2, .columns-3) :is(li, blockquote, pre, table, img, tr) { break-inside: avoid; }
+
 .description { margin-bottom: 1rem; }
 
 /* A wiki link to a note that does not exist yet: red, as in a wiki. */
@@ -675,6 +697,19 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
   font-size: var(--text-small); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .sketch-row .is-wide { flex-grow: 1.5; }
+
+.choice-group { border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
+.choice-group legend { padding: 0; font-weight: 600; }
+.choice-group legend small { display: block; font-weight: 400; color: var(--color-muted); font-size: var(--text-small); }
+.choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.choice {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.4rem 0.8rem; border: 1px solid var(--color-border); border-radius: 999px;
+  font-size: 0.9rem; cursor: pointer;
+}
+.choice:hover { border-color: var(--color-link); }
+.choice:has(input:checked) { background: var(--color-link-bg); border-color: var(--color-link); color: var(--color-link); font-weight: 600; }
+.choice input { margin: 0; accent-color: var(--color-link); }
 
 .inline-field { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.75rem 0 0; }
 .inline-field input[type="number"] { width: 5rem; }

@@ -22,7 +22,11 @@ type Note struct {
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	Tags      []string
+	Columns   int // 1 to MaxColumns; text in more columns reads like a newspaper
 }
+
+// MaxColumns is the most columns a note can be shown in.
+const MaxColumns = 3
 
 // NoteInput holds the fields a user can edit.
 type NoteInput struct {
@@ -35,7 +39,7 @@ type NoteInput struct {
 // noteColumns ends with the note's tags as one space-separated string;
 // tags never contain spaces.
 const noteColumns = `id, COALESCE(topic_id, 0), title, content, pinned, archived,
-	source, source_id, created_at, updated_at,
+	source, source_id, created_at, updated_at, column_count,
 	COALESCE((SELECT group_concat(tag, ' ') FROM note_tags WHERE note_id = notes.id), '')`
 
 func scanNote(row rowScanner) (Note, error) {
@@ -43,7 +47,7 @@ func scanNote(row rowScanner) (Note, error) {
 	var created, updated int64
 	var tags string
 	err := row.Scan(&n.ID, &n.TopicID, &n.Title, &n.Content, &n.Pinned, &n.Archived,
-		&n.Source, &n.SourceID, &created, &updated, &tags)
+		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &tags)
 	n.CreatedAt, n.UpdatedAt = unix(created), unix(updated)
 	n.Tags = strings.Fields(tags)
 	return n, err
@@ -157,6 +161,18 @@ func (s *Store) setNoteFlag(ctx context.Context, update string, id int64, value 
 	result, err := s.db.ExecContext(ctx, update, value, id)
 	if err != nil {
 		return fmt.Errorf("update note %d: %w", id, err)
+	}
+	return expectOneRow(result)
+}
+
+// SetColumns sets the number of columns a note is shown in.
+func (s *Store) SetColumns(ctx context.Context, id int64, columns int) error {
+	if columns < 1 || columns > MaxColumns {
+		return fmt.Errorf("set columns of note %d: %d is not between 1 and %d", id, columns, MaxColumns)
+	}
+	result, err := s.db.ExecContext(ctx, `UPDATE notes SET column_count = ? WHERE id = ?`, columns, id)
+	if err != nil {
+		return fmt.Errorf("set columns of note %d: %w", id, err)
 	}
 	return expectOneRow(result)
 }

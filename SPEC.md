@@ -63,6 +63,7 @@ geplaatst; dat controleert de code bij elke verplaatsing.
 | `source` | TEXT | Herkomst, bijvoorbeeld `memos`. Leeg voor notities die in de app zijn gemaakt. |
 | `source_id` | TEXT | Het id in de bron. Samen met `source` uniek, zodat een import nooit dubbel wordt uitgevoerd. |
 | `created_at`, `updated_at` | INTEGER | Bij import overgenomen uit de bron. |
+| `column_count` | INTEGER | 1, 2 of 3: in hoeveel kolommen de tekst staat, zoals een krant. Standaard 1. |
 
 **Weergegeven titel**: de `title` als die is ingevuld. Anders de eerste regel tekst
 van de inhoud (buiten codeblokken), ingekort tot 80 tekens zonder Markdown-tekens.
@@ -113,7 +114,7 @@ opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 
 | Kolom | Type | Toelichting |
 |---|---|---|
-| `key` | TEXT PK | Naam van de instelling, zoals `home_layout` of `preview_seconds`. |
+| `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `page_width` of `note_width`. |
 | `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `topics,recent,about;current,tasks;forgotten,image`: rijen gescheiden door `;`, vlakken door `,`. |
 
 ### notes_fts
@@ -159,6 +160,9 @@ gebruiker zijn Memos-notities kan importeren en indelen.
 - Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
   (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
 - Afvinklijstjes zijn in de weergave direct aan te vinken.
+- Per notitie in te stellen bij het bewerken: **Kolommen** (1, 2 of 3). Met meer
+  kolommen loopt de tekst door zoals in een krant. Een kolom wordt nooit smaller dan
+  ca. 17 rem; is daar geen plaats voor, dan komen er minder kolommen (op de telefoon één).
 
 #### 4.3 Verplaatsen
 
@@ -468,6 +472,11 @@ De vlakken:
   - **Hoofdpagina**: per vlak een rij (1 tot en met 4, of "Niet tonen") en een plaats
     in die rij. Vlakken met dezelfde plaats houden de volgorde van de lijst; lege
     rijen vallen weg. Onder de lijst een schets van de huidige indeling.
+  - **Weergave**: regelafstand (Compact 1,4 · Normaal 1,5 · Ruim 1,65 · Extra ruim 1,8),
+    breedte van de pagina (Volle breedte · Breed 90 rem · Smal 68 rem) en breedte van
+    de tekst van een notitie (Volle breedte · Breed 100 tekens · Leesbreedte 72 tekens).
+    De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
+    doet, zodat er geen opmaak in de templates staat.
   - **Schrijven**: na hoeveel seconden zonder typen de editor het voorbeeld toont
     (0 tot en met 60; 0 zet het uit). Standaard 3.
 - **Standaard herstellen** zet alles terug naar de standaard.
@@ -553,7 +562,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 
 - **Lettertype**: Instrument Sans voor alles: tekst, titels en koppen, met een
-  regelafstand van 1,5. Grote paginatitels zijn bescheiden (1,6 tot 2 rem). De letter
+  regelafstand van 1,5 (in te stellen, zie 4.21). Grote paginatitels zijn bescheiden (1,6 tot 2 rem). De letter
   wordt door de app zelf geleverd (`static/fonts/`), niet door Google: dat is privé
   en werkt ook zonder internet.
 - **Kleuren**: rustig grijs met blauwe links. Elk hoofdonderwerp krijgt een eigen kleur
@@ -563,9 +572,11 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   Ctrl+K). Op de telefoon schuift de zijbalk in achter een menuknop.
 - **Pagina's** hebben tabbladen zoals een wiki (Lezen, Bewerken, …), een vette
   titel en daaronder het pad (`Notities / Huis / Tuin`).
-- **Breedte**: pagina's en notities gebruiken de volle breedte van het venster
-  (`--content-width` en `--note-width`; met bijvoorbeeld `80ch` worden notities
-  weer smaller). Hulpteksten en formulieren houden ca. 70 tekens.
+- **Breedte**: pagina's en notities gebruiken standaard de volle breedte van het
+  venster (`--content-width` en `--note-width`); bij Instellingen kies je smaller (4.21).
+  Hulpteksten en formulieren houden ca. 70 tekens.
+- **Kolommen**: een notitie in kolommen krijgt een dunne lijn tussen de kolommen; koppen
+  blijven bij de tekst eronder en lijstpunten breken niet over twee kolommen.
 - **Notities**: bij twee of meer koppen verschijnt rechts een inhoudsopgave die
   meeloopt met het lezen (op smallere schermen boven de tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
 - **Hoofdpagina**: vlakken in zachte kleuren (mint, beige, lavendel, olijf,
@@ -613,6 +624,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Onderwerpenvak toont alleen hoofdonderwerpen; Uitgelicht standaard uit | Wens van de gebruiker. |
 | 2026-12-17 | Instrument Sans in plaats van Inter, regelafstand 1,5 | De gebruiker vond de letter en regelafstand van de Claude-app mooi. Die letter is niet vrij te gebruiken; Instrument Sans (OFL) komt qua verhoudingen het dichtst in de buurt. |
 | 2026-12-17 | Ook titels en koppen in Instrument Sans; Source Serif 4 vervalt; kleinere paginatitels | Wens van de gebruiker. Eén letter maakt de pagina rustiger en scheelt een download van 120 kB. |
+| 2026-12-17 | Regelafstand en breedtes als vaste keuzes in Instellingen, als class op `<html>` | Wens van de gebruiker. Vaste keuzes houden de pagina netjes en de opmaak blijft in de CSS. |
+| 2026-12-17 | Kolommen per notitie (1 tot 3), als kolom `column_count` bij de notitie | Wens van de gebruiker: een notitie als een krant. CSS-kolommen met een minimale breedte, zodat een smal scherm vanzelf één kolom toont. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

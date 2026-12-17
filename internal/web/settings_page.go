@@ -20,7 +20,14 @@ type settingsPage struct {
 	Sketch         [][]homeBlock // the home page as it is now
 	PreviewSeconds int
 	MaxPreview     int
+	Looks          []lookChoice
 	Error          string
+}
+
+// lookChoice is a look setting with the value chosen now.
+type lookChoice struct {
+	lookSetting
+	Chosen string
 }
 
 // blockChoice is a panel with its row and place; Row 0 means hidden.
@@ -48,6 +55,9 @@ func newSettingsPage(settings appSettings) settingsPage {
 	page := settingsPage{Sketch: settings.Home.blocks(), PreviewSeconds: settings.PreviewSeconds, MaxPreview: maxPreviewSeconds}
 	for row := 1; row <= homeRowCount; row++ {
 		page.Rows = append(page.Rows, row)
+	}
+	for _, setting := range lookSettings() {
+		page.Looks = append(page.Looks, lookChoice{setting, settings.Look[setting.Class]})
 	}
 	for _, block := range homeBlocks() {
 		row, place := settings.Home.position(block.ID)
@@ -79,8 +89,7 @@ func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) resetSettings(w http.ResponseWriter, r *http.Request) {
-	defaults := appSettings{Home: parseHomeLayout(defaultHomeLayout), PreviewSeconds: defaultPreviewSeconds}
-	s.storeSettings(w, r, defaults, "De standaardinstellingen zijn teruggezet.")
+	s.storeSettings(w, r, defaultSettings(), "De standaardinstellingen zijn teruggezet.")
 }
 
 func (s *Server) storeSettings(w http.ResponseWriter, r *http.Request, settings appSettings, message string) {
@@ -97,6 +106,7 @@ func (s *Server) storeSettings(w http.ResponseWriter, r *http.Request, settings 
 // so the form can show it again.
 func settingsFromForm(r *http.Request) (appSettings, string) {
 	settings := appSettings{Home: layoutFromForm(r)}
+	settings.Look = lookFrom(r.FormValue, func(l lookSetting) string { return l.Class })
 	seconds, err := strconv.Atoi(strings.TrimSpace(r.FormValue("preview")))
 	settings.PreviewSeconds = seconds
 	if err != nil || seconds < 0 || seconds > maxPreviewSeconds {

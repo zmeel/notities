@@ -24,6 +24,7 @@ type page struct {
 	SearchTopic  int64  // search only within this topic (search page only)
 	Path         string // URL path, to highlight the current menu item
 	Flash        string // one-time message after an action
+	Look         string // classes on <html> for the chosen line spacing and widths
 	Data         any
 }
 
@@ -67,7 +68,12 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 	if err != nil {
 		return nil, err
 	}
-	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: popFlash(w, r), Path: r.URL.Path}, nil
+	settings, err := s.loadSettings(r.Context())
+	if err != nil {
+		return nil, err
+	}
+	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: popFlash(w, r), Path: r.URL.Path,
+		Look: settings.Look.classes()}, nil
 }
 
 // execute renders into a buffer first, so a template error never leaves

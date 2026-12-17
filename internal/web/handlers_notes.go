@@ -84,8 +84,9 @@ func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
 // noteForm is the data of the editor. PreviewDelay is in milliseconds; 0
 // means no automatic preview.
 type noteForm struct {
-	Note         store.Note
-	PreviewDelay int
+	Note          store.Note
+	PreviewDelay  int
+	ColumnChoices []int
 }
 
 func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title string, note store.Note) {
@@ -94,7 +95,7 @@ func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title st
 		s.fail(w, r, err)
 		return
 	}
-	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000}
+	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000, ColumnChoices: columnChoices()}
 	s.renderInTopic(w, r, "note_form", title, note.TopicID, form)
 }
 
@@ -104,16 +105,28 @@ func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer removeUploadedFiles(r)
-	in := noteInput(r)
-	id, err := s.store.CreateNote(r.Context(), in)
-	if err == nil {
-		err = s.attachUploads(r, id, in)
-	}
+	id, err := s.storeNewNote(r)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	redirect(w, r, noteURL(id))
+}
+
+// storeNewNote creates the note from the form with its files and columns.
+func (s *Server) storeNewNote(r *http.Request) (int64, error) {
+	in := noteInput(r)
+	id, err := s.store.CreateNote(r.Context(), in)
+	if err != nil {
+		return 0, err
+	}
+	if err := s.attachUploads(r, id, in); err != nil {
+		return 0, err
+	}
+	if columns := formColumns(r); columns > 1 {
+		return id, s.store.SetColumns(r.Context(), id, columns)
+	}
+	return id, nil
 }
 
 // attachUploads stores the files sent with a new note and links them in
@@ -138,6 +151,25 @@ func noteInput(r *http.Request) store.NoteInput {
 		Content: content,
 		Tags:    markdown.Tags(content),
 	}
+}
+
+// formColumns reads the number of columns from the note form. Anything
+// that is not a valid number means one column.
+func formColumns(r *http.Request) int {
+	columns, err := strconv.Atoi(r.FormValue("columns"))
+	if err != nil || columns < 1 || columns > store.MaxColumns {
+		return 1
+	}
+	return columns
+}
+
+// columnChoices lists the numbers of columns the editor offers.
+func columnChoices() []int {
+	choices := make([]int, store.MaxColumns)
+	for i := range choices {
+		choices[i] = i + 1
+	}
+	return choices
 }
 
 func (s *Server) editNote(w http.ResponseWriter, r *http.Request) {
@@ -177,6 +209,11 @@ func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) 
 	in.Content = content
 	if err := s.store.UpdateNote(r.Context(), note.ID, in); err != nil {
 		return err
+	}
+	if columns := formColumns(r); columns != note.Columns {
+		if err := s.store.SetColumns(r.Context(), note.ID, columns); err != nil {
+			return err
+		}
 	}
 	if in.TopicID != note.TopicID {
 		_, err = s.store.MoveNotes(r.Context(), []int64{note.ID}, in.TopicID)

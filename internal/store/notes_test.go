@@ -135,3 +135,23 @@ func TestImporterSkipsExistingNotes(t *testing.T) {
 		t.Fatalf("added %v, want first true then false", added)
 	}
 }
+
+func TestSetColumns(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	id := mustNote(t, s, 0, "Krant", "")
+	if note, _ := s.Note(ctx, id); note.Columns != 1 {
+		t.Fatalf("a new note has %d columns, want 1", note.Columns)
+	}
+	if err := s.SetColumns(ctx, id, 3); err != nil {
+		t.Fatal(err)
+	}
+	if note, _ := s.Note(ctx, id); note.Columns != 3 {
+		t.Fatalf("columns = %d, want 3", note.Columns)
+	}
+	for _, wrong := range []int{0, MaxColumns + 1} {
+		if err := s.SetColumns(ctx, id, wrong); err == nil {
+			t.Errorf("SetColumns(%d) gave no error", wrong)
+		}
+	}
+	expectError(t, s.SetColumns(ctx, id+100, 2), ErrNotFound)
+}

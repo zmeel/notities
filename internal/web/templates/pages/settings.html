@@ -45,6 +45,23 @@
   </section>
 
   <section class="section">
+    <h2>Weergave</h2>
+    <p class="lead">Geldt voor alle pagina's. Een notitie kan daarnaast in kolommen staan;
+      dat kies je bij het bewerken van die notitie.</p>
+    {{range $s.Looks}}
+      {{$look := .}}
+      <fieldset class="choice-group">
+        <legend>{{.Name}}<small>{{.About}}</small></legend>
+        <div class="choices">
+          {{range .Options}}
+            <label class="choice"><input type="radio" name="{{$look.Class}}" value="{{.Value}}"{{if eq .Value $look.Chosen}} checked{{end}}>{{.Label}}</label>
+          {{end}}
+        </div>
+      </fieldset>
+    {{end}}
+  </section>
+
+  <section class="section">
     <h2>Schrijven</h2>
     <p class="inline-field">
       <label for="preview">Voorbeeld tonen na</label>

@@ -57,3 +57,23 @@ func TestResetSettings(t *testing.T) {
 	_, body = app.get("/")
 	expectPage(t, http.StatusOK, body, http.StatusOK, "<h2>Over je notities")
 }
+
+func TestLookSettingsBecomeClassesOnEveryPage(t *testing.T) {
+	app := loggedIn(t)
+	_, body := app.get("/settings")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="leading-normal page-full note-full"`)
+	form := url.Values{"preview": {"3"}, "leading": {"loose"}, "page": {"narrow"}, "note": {"bogus"}}
+	status, body := app.post("/settings", form)
+	expectPage(t, status, body, http.StatusOK, `class="leading-loose page-narrow note-full"`,
+		`value="loose" checked`)
+	_, body = app.get("/notes/new")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="leading-loose page-narrow note-full"`)
+}
+
+func TestLookFromUsesDefaultForMissingValues(t *testing.T) {
+	values := map[string]string{"line_height": "compact", "page_width": "huge"}
+	got := lookFrom(func(key string) string { return values[key] }, func(l lookSetting) string { return l.Key })
+	if classes := got.classes(); classes != "leading-compact page-full note-full" {
+		t.Errorf("classes = %q", classes)
+	}
+}

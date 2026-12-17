@@ -12,7 +12,7 @@
 {{end}}
 
 <div class="note-layout" data-note-layout>
-  <article class="markdown" data-task-url="/notes/{{$n.ID}}/task">{{.Data.HTML}}</article>
+  <article class="markdown{{if gt $n.Columns 1}} columns-{{$n.Columns}}{{end}}" data-task-url="/notes/{{$n.ID}}/task">{{.Data.HTML}}</article>
   <aside class="toc" data-toc hidden aria-label="Inhoud"></aside>
 </div>
 

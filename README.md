@@ -85,7 +85,9 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
   te zien. Tik verder en je bent terug in de Markdown. De wachttijd stel je in bij
   **Instellingen** (0 zet het uit).
 - Bij **Instellingen** kies je ook welke vlakken de hoofdpagina toont, in welke rij
-  en in welke volgorde.
+  en in welke volgorde, en de regelafstand en de breedte van pagina's en tekst.
+- Een notitie kan in twee of drie kolommen staan, zoals een krant: kies
+  **Kolommen** bij het bewerken. Op een smal scherm wordt dat vanzelf één kolom.
 - **Geschiedenis** (tabblad bij een notitie, of klik op "Laatst bewerkt op …"):
   eerdere versies bekijken, vergelijken en terugzetten. Een versie wordt bewaard als
   je een notitie wijzigt die minstens tien minuten rust heeft gehad.

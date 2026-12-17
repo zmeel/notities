@@ -22,6 +22,12 @@ const (
 type appSettings struct {
 	Home           homeLayout
 	PreviewSeconds int // 0 turns the automatic preview off
+	Look           look
+}
+
+// defaultSettings returns the settings of a new installation.
+func defaultSettings() appSettings {
+	return appSettings{Home: parseHomeLayout(defaultHomeLayout), PreviewSeconds: defaultPreviewSeconds, Look: defaultLook()}
 }
 
 // homeBlock is a panel the home page can show. Wide panels get more room
@@ -122,7 +128,8 @@ func (s *Server) loadSettings(ctx context.Context) (appSettings, error) {
 	if err != nil {
 		return appSettings{}, err
 	}
-	settings := appSettings{Home: parseHomeLayout(defaultHomeLayout), PreviewSeconds: defaultPreviewSeconds}
+	settings := defaultSettings()
+	settings.Look = lookFrom(func(key string) string { return saved[key] }, func(l lookSetting) string { return l.Key })
 	if text, ok := saved[settingHomeLayout]; ok {
 		settings.Home = parseHomeLayout(text)
 	}
@@ -134,8 +141,8 @@ func (s *Server) loadSettings(ctx context.Context) (appSettings, error) {
 
 // saveSettings stores all settings.
 func (s *Server) saveSettings(ctx context.Context, settings appSettings) error {
-	return s.store.SaveSettings(ctx, map[string]string{
-		settingHomeLayout:     settings.Home.String(),
-		settingPreviewSeconds: strconv.Itoa(settings.PreviewSeconds),
-	})
+	values := settings.Look.saved()
+	values[settingHomeLayout] = settings.Home.String()
+	values[settingPreviewSeconds] = strconv.Itoa(settings.PreviewSeconds)
+	return s.store.SaveSettings(ctx, values)
 }
