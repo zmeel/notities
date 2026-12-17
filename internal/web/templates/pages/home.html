@@ -143,12 +143,17 @@
   {{if .Tree.Roots}}
     <div class="panel-scroll" tabindex="0" aria-label="Hoofdonderwerpen, de grootste eerst">
       <ul class="topic-index">
-        {{range byNoteCount .Tree.Roots}}
-          <li>
+        {{/* On a phone only the first eight show until you ask for all. */}}
+        {{range $i, $t := byNoteCount .Tree.Roots}}{{with $t}}
+          <li{{if ge $i 8}} class="topic-extra"{{end}}>
             <a class="topic-main" href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}} <span class="count">{{.TotalCount}}</span></a>
           </li>
-        {{end}}
+        {{end}}{{end}}
       </ul>
+      {{if gt (len .Tree.Roots) 8}}
+        <button type="button" class="link-button topic-toggle" data-topic-toggle hidden
+                data-more="Alle {{len .Tree.Roots}} onderwerpen" data-less="Minder onderwerpen">Alle {{len .Tree.Roots}} onderwerpen</button>
+      {{end}}
     </div>
   {{else}}
     <p class="empty">Nog geen onderwerpen.</p>

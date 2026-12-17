@@ -20,18 +20,16 @@
         <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
       {{end}}
     </select>
-    <label for="note-columns">Kolommen</label>
-    <select id="note-columns" name="columns">
-      {{range .Data.ColumnChoices}}
-        <option value="{{.}}"{{if eq . $n.Columns}} selected{{end}}>{{if eq . 1}}1 kolom{{else}}{{.}} kolommen{{end}}</option>
-      {{end}}
-    </select>
-    <span class="editor-actions">
-      <a href="{{if $n.ID}}/notes/{{$n.ID}}{{else if $n.TopicID}}/topics/{{$n.TopicID}}{{else}}/{{end}}">Annuleren</a>
+    <span class="editor-actions" data-editor-actions>
+      <a href="{{if $n.ID}}/notes/{{$n.ID}}{{else if $n.TopicID}}/topics/{{$n.TopicID}}{{else}}/{{end}}" data-cancel-edit>Annuleren</a>
       <button type="submit" class="button primary">Opslaan</button>
     </span>
   </div>
 
+  <p class="draft-notice" data-draft-notice hidden role="status">
+    Je tekst die nog niet was opgeslagen is teruggezet.
+    <button type="button" class="link-button">Verwerpen</button>
+  </p>
   <div class="link-suggestions" data-link-suggestions hidden aria-live="polite"></div>
   <label for="note-content" class="visually-hidden">Tekst</label>
   <textarea id="note-content" name="content" rows="18" data-autogrow data-link-editor {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
@@ -44,10 +42,18 @@
     <input id="note-files" type="file" name="files" multiple data-file-input>
     <span class="hint" data-drop-hint>of plak of sleep een bestand in de tekst</span>
   </p>
-  <details class="note-look"{{if .Data.OwnLook}} open{{end}}>
+  <details class="note-look"{{if or .Data.OwnLook (gt $n.Columns 1)}} open{{end}}>
     <summary>Weergave van deze notitie</summary>
     <p class="hint">Standaard volgt de notitie de keuzes bij <a href="/settings">Instellingen</a>.</p>
     <div class="note-look-fields">
+      <p>
+        <label for="note-columns">Kolommen</label>
+        <select id="note-columns" name="columns">
+          {{range .Data.ColumnChoices}}
+            <option value="{{.}}"{{if eq . $n.Columns}} selected{{end}}>{{if eq . 1}}1 kolom{{else}}{{.}} kolommen{{end}}</option>
+          {{end}}
+        </select>
+      </p>
       {{range .Data.Looks}}
         {{$look := .}}
         <p>

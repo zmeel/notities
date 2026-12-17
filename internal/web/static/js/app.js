@@ -5,6 +5,7 @@ const LIVE_SEARCH_DELAY = 150;
 const MOVE_TARGET_KEY = "notities.moveTarget";
 const MIN_TOC_HEADINGS = 2;
 const PREVIEW_DELAY = 3000; // milliseconds; the editor form normally gives its own
+const DRAFT_PREFIX = "notities.draft.";
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
@@ -85,6 +86,14 @@ function readStorage(key) {
   }
 }
 
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing to remove when storage is unavailable.
+  }
+}
+
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -121,6 +130,67 @@ async function refreshResults(form, results, state) {
   } catch (error) {
     if (error.name !== "AbortError") throw error;
   }
+}
+
+// On other pages a short list of results opens under the search field
+// while you type. Arrow keys choose, Enter opens, Escape closes.
+function setupQuickSearch() {
+  const form = document.querySelector("[data-search-form]");
+  const panel = document.querySelector("[data-quick-results]");
+  if (!form || !panel || document.getElementById("search-results")) return;
+  const input = form.querySelector('input[type="search"]');
+  const state = { timer: 0, request: null };
+  input.addEventListener("input", () => {
+    clearTimeout(state.timer);
+    state.timer = setTimeout(() => refreshQuickResults(input, panel, state), LIVE_SEARCH_DELAY);
+  });
+  input.addEventListener("keydown", (event) => chooseQuickResult(event, input, panel));
+  input.addEventListener("focus", () => showQuickPanel(input, panel, panel.childElementCount > 0));
+  document.addEventListener("click", (event) => {
+    if (!form.contains(event.target)) showQuickPanel(input, panel, false);
+  });
+}
+
+async function refreshQuickResults(input, panel, state) {
+  state.request?.abort();
+  const query = input.value.trim();
+  if (!query) return showQuickPanel(input, panel, false);
+  state.request = new AbortController();
+  const params = new URLSearchParams({ q: query, quick: "1" });
+  try {
+    const response = await fetch("/search?" + params, { signal: state.request.signal });
+    if (!response.ok) return;
+    panel.innerHTML = await response.text();
+    showQuickPanel(input, panel, true);
+  } catch (error) {
+    if (error.name !== "AbortError") throw error;
+  }
+}
+
+function showQuickPanel(input, panel, open) {
+  panel.hidden = !open;
+  input.setAttribute("aria-expanded", String(open));
+}
+
+// chooseQuickResult moves the highlight with the arrow keys and opens the
+// highlighted result with Enter. Without a highlight, Enter searches.
+function chooseQuickResult(event, input, panel) {
+  if (event.key === "Escape") return showQuickPanel(input, panel, false);
+  const items = [...panel.querySelectorAll(".quick-item")];
+  const current = items.findIndex((item) => item.classList.contains("is-active"));
+  if (event.key === "Enter" && current >= 0 && !panel.hidden) {
+    event.preventDefault();
+    location.href = items[current].href;
+    return;
+  }
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (!step || panel.hidden || items.length === 0) return;
+  event.preventDefault();
+  const next = (current + step + items.length + (current < 0 && step < 0 ? 1 : 0)) % items.length;
+  items.forEach((item, i) => {
+    item.classList.toggle("is-active", i === next);
+    item.setAttribute("aria-selected", String(i === next));
+  });
 }
 
 // Makes task checkboxes clickable. In a note the page shows them in the
@@ -438,6 +508,110 @@ function hidePreview(editor, preview, state) {
   state.imageURLs = [];
 }
 
+// setupUnsavedWarning asks before leaving the editor with changes that are
+// not saved, and saves with Ctrl+S or Cmd+S.
+function setupUnsavedWarning() {
+  const form = document.querySelector("[data-note-editor]");
+  if (!form) return;
+  const saved = editorSnapshot(form);
+  const state = { leaving: false };
+  form.addEventListener("submit", () => { state.leaving = true; });
+  form.querySelector("[data-cancel-edit]")?.addEventListener("click", () => { state.leaving = true; });
+  window.addEventListener("beforeunload", (event) => {
+    if (state.leaving || editorSnapshot(form) === saved) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+}
+
+// editorSnapshot is everything the form would send, to notice changes.
+function editorSnapshot(form) {
+  return [...new FormData(form)].map(([name, value]) =>
+    name + "=" + (typeof value === "string" ? value : value.name)).join("&");
+}
+
+// setupDrafts keeps the text of the editor in this browser while you type,
+// so it survives a closed tab or a crashed phone browser. Phones ignore the
+// warning before leaving a page, so this is what protects text there.
+function setupDrafts() {
+  const form = document.querySelector("[data-note-editor]");
+  if (!form) return;
+  const key = DRAFT_PREFIX + form.getAttribute("action");
+  const fields = { title: form.querySelector('[name="title"]'), content: form.querySelector("textarea") };
+  const base = fields.content.value; // the text as saved on the server
+  restoreDraft(form, key, fields, base);
+  form.addEventListener("input", () => writeStorage(key, JSON.stringify(
+    { base, title: fields.title.value, content: fields.content.value })));
+  form.addEventListener("submit", () => removeStorage(key));
+  form.querySelector("[data-cancel-edit]")?.addEventListener("click", () => removeStorage(key));
+}
+
+// restoreDraft puts back unsaved text, but only when the saved note has not
+// changed since: otherwise the draft would undo a newer version.
+function restoreDraft(form, key, fields, base) {
+  const draft = parseDraft(readStorage(key));
+  if (!draft || draft.base !== base) return removeStorage(key);
+  if (draft.content === base && draft.title === fields.title.value) return;
+  const original = { title: fields.title.value, content: base };
+  setEditorText(fields, draft);
+  const notice = form.querySelector("[data-draft-notice]");
+  if (!notice) return;
+  notice.hidden = false;
+  notice.querySelector("button").addEventListener("click", () => {
+    setEditorText(fields, original);
+    removeStorage(key);
+    notice.hidden = true;
+  });
+}
+
+function parseDraft(text) {
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
+function setEditorText(fields, text) {
+  fields.title.value = text.title ?? "";
+  fields.content.value = text.content ?? "";
+  fields.content.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+// setupEditorBar keeps the save bar of the editor just above the keyboard
+// on a phone. The bar sits at the bottom of the screen, but phone browsers
+// put the keyboard over it; visualViewport says how much is covered.
+function setupEditorBar() {
+  const bar = document.querySelector("[data-editor-actions]");
+  const viewport = window.visualViewport;
+  if (!bar || !viewport) return;
+  const place = () => {
+    const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+    bar.style.setProperty("--keyboard-offset", Math.max(0, covered) + "px");
+  };
+  viewport.addEventListener("resize", place);
+  viewport.addEventListener("scroll", place);
+  place();
+}
+
+// setupTopicToggle shows or hides the smaller topics on the home page of a
+// phone, where the full list would push everything else down.
+function setupTopicToggle() {
+  for (const button of document.querySelectorAll("[data-topic-toggle]")) {
+    const list = button.previousElementSibling;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const open = list.classList.toggle("is-open");
+      button.textContent = open ? button.dataset.less : button.dataset.more;
+    });
+  }
+}
+
 // setupConfirmations asks before forms with data-confirm are sent.
 function setupConfirmations() {
   document.addEventListener("submit", (event) => {
@@ -457,6 +631,7 @@ setupSearchShortcut();
 setupMenu();
 setupMoveForms();
 setupLiveSearch();
+setupQuickSearch();
 setupTasks();
 setupTableOfContents();
 setupAutogrow();
@@ -465,4 +640,8 @@ setupImportChoices();
 setupFileDrop();
 setupAutoPreview();
 setupConfirmations();
+setupUnsavedWarning();
+setupDrafts();
+setupEditorBar();
+setupTopicToggle();
 registerServiceWorker();

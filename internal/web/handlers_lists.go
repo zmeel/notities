@@ -39,25 +39,43 @@ type searchData struct {
 	Query   string
 	TopicID int64
 	Results []store.SearchResult
+	Topics  []*store.TopicNode // topics whose name matches the query
+	Roots   []*store.TopicNode // main topics with results, for the filter
 	Back    string
 }
 
 // search shows results for the query. With partial=1 only the result list
-// is returned, for live search while typing.
+// is returned, for live search on the search page; with quick=1 a short
+// list for the panel under the search field on other pages.
 func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	query := strings.TrimSpace(r.URL.Query().Get("q"))
 	topicID := formID(r, "topic")
 	results, err := s.store.Search(r.Context(), query, topicID)
+	var tree *store.Tree
+	if err == nil {
+		tree, err = s.store.Tree(r.Context())
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	data := searchData{Query: query, TopicID: topicID, Results: results, Back: searchURL(r.URL.Query())}
-	if r.URL.Query().Get("partial") == "1" {
-		s.renderResults(w, r, data)
-		return
+	data := searchData{Query: query, TopicID: topicID, Results: results, Back: searchURL(r.URL.Query()),
+		Topics: matchingTopics(tree, query, maxTopicMatches), Roots: resultRoots(tree, results)}
+	s.showSearch(w, r, tree, data)
+}
+
+// showSearch picks the full page, the result list or the quick list.
+func (s *Server) showSearch(w http.ResponseWriter, r *http.Request, tree *store.Tree, data searchData) {
+	switch {
+	case r.URL.Query().Get("quick") == "1":
+		data.Topics = data.Topics[:min(quickTopics, len(data.Topics))]
+		data.Results = data.Results[:min(quickNotes, len(data.Results))]
+		s.execute(w, r, "search", "quick", &page{LoggedIn: true, Tree: tree, Data: data}, http.StatusOK)
+	case r.URL.Query().Get("partial") == "1":
+		s.execute(w, r, "search", "results", &page{LoggedIn: true, Tree: tree, Data: data}, http.StatusOK)
+	default:
+		s.renderSearchPage(w, r, data)
 	}
-	s.renderSearchPage(w, r, data)
 }
 
 // searchURL is the address of the full search page for these parameters,
@@ -75,16 +93,4 @@ func (s *Server) renderSearchPage(w http.ResponseWriter, r *http.Request, data s
 	}
 	p.Title, p.Query, p.SearchTopic, p.Data, p.Up = "Zoeken", data.Query, data.TopicID, data, homeUp()
 	s.execute(w, r, "search", "layout.html", p, http.StatusOK)
-}
-
-// renderResults returns just the result list. It needs the topic tree to
-// show where each note lives.
-func (s *Server) renderResults(w http.ResponseWriter, r *http.Request, data searchData) {
-	tree, err := s.store.Tree(r.Context())
-	if err != nil {
-		s.fail(w, r, err)
-		return
-	}
-	p := &page{LoggedIn: true, Tree: tree, Data: data}
-	s.execute(w, r, "search", "results", p, http.StatusOK)
 }

@@ -30,9 +30,11 @@
           {{template "icon-search"}}
           <label class="visually-hidden" for="search-input">Zoeken</label>
           <input id="search-input" type="search" name="q" value="{{.Query}}"
-                 placeholder="Doorzoek je notities" autocomplete="off">
+                 placeholder="Doorzoek je notities" autocomplete="off"
+                 aria-controls="quick-results" aria-expanded="false">
           {{with .SearchTopic}}<input type="hidden" name="topic" value="{{.}}">{{end}}
           <kbd aria-hidden="true">/</kbd>
+          <div class="quick-panel" id="quick-results" data-quick-results hidden></div>
         </form>
         <form class="theme-toggle" method="post" action="/theme">
           <button type="submit" class="icon-button to-dark" name="theme" value="dark" title="Donker thema" aria-label="Donker thema">{{template "icon-moon"}}</button>
@@ -45,6 +47,7 @@
         {{template "content" .}}
       </main>
     </div>
+    <a class="fab" href="/notes/new{{with .CurrentTopic}}?topic={{.}}{{end}}" aria-label="Nieuwe notitie" title="Nieuwe notitie">{{template "icon-plus"}}</a>
     <nav id="sidebar" class="sidebar" aria-label="Navigatie">
       {{template "sidebar" .}}
     </nav>

@@ -9,15 +9,24 @@
 {{/* Also sent on its own while typing, so it refreshes the filters too. */}}
 {{define "results"}}
 {{if .Data.Query}}
+  {{with .Data.Topics}}
+    <h2 class="list-heading">Onderwerpen</h2>
+    <ul class="topic-matches">
+      {{range .}}{{template "topic-match" (topicMatch $.Tree .)}}{{end}}
+    </ul>
+    <h2 class="list-heading">Notities</h2>
+  {{end}}
+  {{if or .Data.Results .Data.TopicID}}
   <nav class="filter-pills" aria-label="Zoeken in">
     <a href="/search?q={{.Data.Query}}"{{if not .Data.TopicID}} aria-current="page"{{end}}>Alles</a>
-    {{range .Tree.Roots}}
+    {{range .Data.Roots}}
       <a href="/search?q={{$.Data.Query}}&amp;topic={{.ID}}"{{if eq .ID $.Data.TopicID}} aria-current="page"{{end}}>{{.Name}}</a>
     {{end}}
     {{with .Data.TopicID}}{{with $.Tree.Node .}}{{if .Parent}}
       <a href="/search?q={{$.Data.Query}}&amp;topic={{.ID}}" aria-current="page">{{$.Tree.PathName .ID}}</a>
     {{end}}{{end}}{{end}}
   </nav>
+  {{end}}
   <p class="result-count">
     {{len .Data.Results}} {{if eq (len .Data.Results) 1}}resultaat{{else}}resultaten{{end}}
     voor “{{.Data.Query}}”
@@ -48,4 +57,34 @@
 {{else}}
   <p class="lead">Typ in het zoekveld bovenaan. Druk op <kbd>/</kbd> om er meteen heen te springen.</p>
 {{end}}
+{{end}}
+
+{{/* A topic whose name matches the search. */}}
+{{define "topic-match"}}
+<li class="topic-match">
+  <a href="/topics/{{.Node.ID}}">
+    {{template "topic-mark" .Mark}}
+    <span class="topic-match-name">{{.Path}}</span>
+    <span class="count">{{.Node.TotalCount}} {{if eq .Node.TotalCount 1}}notitie{{else}}notities{{end}}</span>
+  </a>
+</li>
+{{end}}
+
+{{/* The short list under the search field on other pages. */}}
+{{define "quick"}}
+<div class="quick-results" role="listbox" aria-label="Zoekresultaten">
+  {{range .Data.Topics}}{{with topicMatch $.Tree .}}
+    <a class="quick-item" role="option" href="/topics/{{.Node.ID}}">
+      {{template "topic-mark" .Mark}}<span class="quick-title">{{.Path}}</span><span class="quick-meta">onderwerp</span>
+    </a>
+  {{end}}{{end}}
+  {{range .Data.Results}}
+    <a class="quick-item" role="option" href="/notes/{{.ID}}">
+      {{template "topic-mark" (mark $.Tree .TopicID)}}<span class="quick-title">{{title .Note}}</span>
+      <span class="quick-meta">{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</span>
+    </a>
+  {{end}}
+  {{if not (or .Data.Topics .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
+  <a class="quick-item quick-all" role="option" href="/search?q={{.Data.Query}}">Alle resultaten voor “{{.Data.Query}}” →</a>
+</div>
 {{end}}

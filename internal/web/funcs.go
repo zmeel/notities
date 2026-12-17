@@ -40,10 +40,11 @@ func (s *Server) templateFuncs() template.FuncMap {
 // panelFuncs feed the panels and cards of the home page and topic pages.
 func panelFuncs() template.FuncMap {
 	return template.FuncMap{
-		"panel":     newHomePanel,
-		"subtopic":  newSubtopicPanel,
-		"noteCards": newNoteCardList,
-		"linkCard":  newLinkCardData,
+		"panel":      newHomePanel,
+		"subtopic":   newSubtopicPanel,
+		"noteCards":  newNoteCardList,
+		"linkCard":   newLinkCardData,
+		"topicMatch": newTopicMatch,
 	}
 }
 

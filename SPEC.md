@@ -164,12 +164,26 @@ gebruiker zijn Memos-notities kan importeren en indelen.
 - Notitie aanmaken in een onderwerp of in Ongesorteerd.
 - Notitie bekijken: weergegeven als Markdown, met kruimelpad
   (Alle onderwerpen › Huis › Verbouwing).
-- Notitie bewerken: titel (optioneel) en inhoud in een tekstveld.
+- Notitie bewerken: titel (optioneel) en inhoud in een tekstveld. Opslaan kan ook
+  met Ctrl+S of ⌘S. Op de telefoon staan Opslaan en Annuleren in een vaste balk
+  onderaan het scherm, boven het toetsenbord.
+- Geen tekst kwijt: wie de editor verlaat met wijzigingen die nog niet zijn
+  opgeslagen, krijgt eerst een vraag van de browser. Daarnaast bewaart de browser
+  de tekst tijdens het typen als concept (`localStorage`, per notitie). Opent de
+  gebruiker de notitie later opnieuw, dan komt het concept terug met de melding
+  "Je tekst die nog niet was opgeslagen is teruggezet" en een knop **Verwerpen**.
+  Dat gebeurt alleen als de opgeslagen notitie sindsdien niet veranderde. Opslaan
+  of Annuleren wist het concept. Op de iPhone werkt de vraag bij het verlaten niet;
+  daar beschermt het concept de tekst.
+- Op de telefoon staat rechtsonder een ronde **+**-knop voor een nieuwe notitie, in
+  het onderwerp waar de gebruiker op dat moment is (niet in de editor).
 - Notitie vastmaken, archiveren en verwijderen (met bevestiging).
 - Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
   (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
 - Afvinklijstjes zijn in de weergave direct aan te vinken.
-- Per notitie in te stellen bij het bewerken: **Kolommen** (1, 2 of 3). Met meer
+  Het vakje hangt in de kantlijn, zodat tekst en een plaatje direct onder een
+  afvinkregel gewoon doorlopen.
+- Per notitie in te stellen onder **Weergave van deze notitie**: **Kolommen** (1, 2 of 3). Met meer
   kolommen loopt de tekst door zoals in een krant. Een kolom wordt nooit smaller dan
   ca. 17 rem; is daar geen plaats voor, dan komen er minder kolommen (op de telefoon één).
 - Per notitie in te stellen onder **Weergave van deze notitie** (uitklapblok in de
@@ -216,7 +230,15 @@ Dit moet heel makkelijk zijn, want na de import moeten honderden notities een pl
 - Filter "alleen in dit onderwerp" (inclusief subonderwerpen) wanneer je zoekt
   vanaf een onderwerppagina.
 - Met JavaScript verschijnen resultaten tijdens het typen (na 150 ms pauze);
-  zonder JavaScript werkt het als gewoon formulier.
+  zonder JavaScript werkt het als gewoon formulier. Op de zoekpagina ververst de
+  lijst zelf; op alle andere pagina's klapt onder het zoekveld een korte lijst open
+  (`quick=1`): maximaal 3 onderwerpen en 6 notities, en "Alle resultaten voor …".
+  Pijltjestoetsen kiezen, Enter opent, Escape sluit.
+- **Onderwerpen**: een onderwerp waarvan de naam het zoekwoord bevat, staat bovenaan
+  in een blok "Onderwerpen" (met pad en aantal notities), namen die ermee beginnen
+  eerst. Zo vindt "tuin" ook het onderwerp Huis › Tuin.
+- De filterknoppen per hoofdonderwerp staan er alleen als er resultaten zijn, en
+  alleen voor hoofdonderwerpen met resultaten.
 - Doel: resultaat binnen 20 ms op de server bij 10.000 notities.
 
 #### 4.6 Memos-import
@@ -463,7 +485,9 @@ De vlakken:
 - **Onderwerpen**: alleen de hoofdonderwerpen, met hun kleur en aantal notities, de
   grootste eerst. Daaronder hoeveel notities nog geen onderwerp hebben. Het vak wordt
   niet hoger dan de andere vakken in de rij: de lijst scrolt binnen het vak. Op de
-  telefoon staan de vakken onder elkaar en is de hele lijst te zien.
+  telefoon staan de vakken onder elkaar en toont het vak de acht grootste
+  onderwerpen, met een knop "Alle N onderwerpen" voor de rest (zonder JavaScript de
+  hele lijst).
 - **Recent gewijzigd**: de vier laatst gewijzigde notities, met een datumblokje.
 - **Over je notities**: aantallen, open taken, ongesorteerde notities, het grootste
   onderwerp, de laatste reservekopie en een link naar de export.
@@ -606,7 +630,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/{id}/task` | Afvinkvakje omzetten (volgnummer van het vakje in het formulier) |
 | `POST /notes/move` | Eén of meer notities verplaatsen |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
-| `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken) |
+| `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken; met `quick=1` de korte lijst onder het zoekveld) |
 | `GET /import` | Importpagina |
 | `POST /import/preview` | Memos-bestand uploaden en voorbeeld tonen |
 | `POST /import/run` | Import uitvoeren |
@@ -733,6 +757,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 | 2026-12-17 | Logo "verbonden N" als SVG, iconen als PNG daarvan afgeleid | Gekozen uit vier opties; blijft herkenbaar op 16 pixels en past bij de wiki-links. Eén SVG-bron voor logo en favicon. |
 | 2026-12-17 | Terug-pijltje boven elke pagina, naast het kruimelpad | Eén vaste plek om een niveau omhoog te gaan, ook op de telefoon; het kruimelpad blijft voor verder springen. |
+| 2026-12-17 | Verbeteringen na een review door een ontwerper: zoeken op elke pagina, onderwerpen in de zoekresultaten, concept in de browser, opslaan-balk en +-knop op de telefoon | Snel terugvinden, snel vastleggen op de telefoon en geen tekst kwijt waren de grootste winst. Het concept staat in `localStorage` omdat iOS de vraag bij het verlaten negeert. |
 
 ## 10. Open vragen
 
