@@ -86,6 +86,9 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
   **Instellingen** (0 zet het uit).
 - Bij **Instellingen** kies je ook welke vlakken de hoofdpagina toont, in welke rij
   en in welke volgorde, en de regelafstand en de breedte van pagina's en tekst.
+- Met de knop rechtsboven (maan of zon) wissel je tussen licht en donker. Die keuze
+  geldt alleen op dat apparaat; bij **Instellingen** zet je hem terug op "Zoals het
+  apparaat".
 - Een notitie kan in twee of drie kolommen staan, zoals een krant: kies
   **Kolommen** bij het bewerken. Op een smal scherm wordt dat vanzelf één kolom.
 - **Geschiedenis** (tabblad bij een notitie, of klik op "Laatst bewerkt op …"):

@@ -477,6 +477,9 @@ De vlakken:
     de tekst van een notitie (Volle breedte · Breed 100 tekens · Leesbreedte 72 tekens).
     De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
     doet, zodat er geen opmaak in de templates staat.
+  - **Thema**: Zoals het apparaat (standaard) · Licht · Donker. Dezelfde keuze als de
+    knop met de maan of zon rechtsboven. Staat in een cookie (`notities_theme`) en niet
+    in de database, zodat elk apparaat zijn eigen keuze houdt.
   - **Schrijven**: na hoeveel seconden zonder typen de editor het voorbeeld toont
     (0 tot en met 60; 0 zet het uit). Standaard 3.
 - **Standaard herstellen** zet alles terug naar de standaard.
@@ -497,6 +500,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /` | Hoofdpagina met de vlakken uit de instellingen |
 | `GET /settings`, `POST /settings` | Instellingen bekijken en opslaan |
 | `POST /settings/reset` | Instellingen terug naar de standaard |
+| `POST /theme` | Licht of donker thema kiezen op dit apparaat, en terug naar de pagina |
 | `GET /tasks` | Alle openstaande taken, per notitie |
 | `GET /export` | Alle notities als zip met Markdown-bestanden |
 | `GET /topics/{id}` | Onderwerp: kruimelpad, beschrijving, subonderwerpen, notities |
@@ -585,7 +589,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   gewijzigd, groen voor taken. Zie 4.20.
 - **Wiki-links** zijn blauw; links naar een notitie die nog niet bestaat zijn rood.
 - **App-icoon**: de logotegel, een witte vette "N" (Instrument Sans) op donkergrijs.
-- Licht en donker thema volgen de instelling van het apparaat.
+- Licht en donker thema volgen de instelling van het apparaat. Met de knop rechtsboven
+  (maan of zon) kies je zelf licht of donker; die keuze geldt per apparaat (4.21).
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
   ontwerp vooral een nieuw CSS-bestand is.
 
@@ -626,6 +631,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Ook titels en koppen in Instrument Sans; Source Serif 4 vervalt; kleinere paginatitels | Wens van de gebruiker. Eén letter maakt de pagina rustiger en scheelt een download van 120 kB. |
 | 2026-12-17 | Regelafstand en breedtes als vaste keuzes in Instellingen, als class op `<html>` | Wens van de gebruiker. Vaste keuzes houden de pagina netjes en de opmaak blijft in de CSS. |
 | 2026-12-17 | Kolommen per notitie (1 tot 3), als kolom `column_count` bij de notitie | Wens van de gebruiker: een notitie als een krant. CSS-kolommen met een minimale breedte, zodat een smal scherm vanzelf één kolom toont. |
+| 2026-12-17 | Knop voor licht en donker thema, onthouden per apparaat in een cookie | Wens van de gebruiker. Per apparaat, omdat een telefoon en een laptop vaak anders staan. De server zet de class op `<html>`, dus geen flits bij het laden en geen JavaScript nodig. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

@@ -86,6 +86,8 @@
 /* Look chosen on the settings page. The classes sit on <html>; the
    defaults above need no class. */
 
+html.theme-light { color-scheme: light; } /* light-dark() above follows color-scheme */
+html.theme-dark  { color-scheme: dark; }
 html.leading-compact { --leading: 1.4; }
 html.leading-loose   { --leading: 1.65; }
 html.leading-looser  { --leading: 1.8; }
@@ -207,6 +209,18 @@ mark { background: var(--color-mark); color: inherit; border-radius: 3px; paddin
   width: var(--control-height); height: var(--control-height);
   border: 1px solid var(--color-border); border-radius: var(--radius);
   color: var(--color-text); background: var(--color-bg);
+}
+
+/* Light/dark button in the top bar: it shows the theme you can switch to.
+   Without a choice on this device that depends on the device setting. */
+
+.theme-toggle { display: flex; margin-left: auto; }
+.theme-toggle .to-light { display: none; }
+html.theme-dark .theme-toggle .to-light { display: inline-grid; }
+html.theme-dark .theme-toggle .to-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  html:not(.theme-light) .theme-toggle .to-light { display: inline-grid; }
+  html:not(.theme-light) .theme-toggle .to-dark { display: none; }
 }
 
 /* Sidebar */

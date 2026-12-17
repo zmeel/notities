@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="nl"{{with .Look}} class="{{.}}"{{end}}>
+<html lang="nl"{{with .HTMLClass}} class="{{.}}"{{end}}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="{{or .Theme "light dark"}}">
   <title>{{if .Title}}{{.Title}} · {{end}}Notities</title>
   <link rel="preload" href="/static/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{asset "css/app.css"}}">
@@ -11,8 +11,8 @@
   <link rel="icon" href="{{asset "icons/favicon-32.png"}}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="{{asset "icons/apple-touch-icon.png"}}">
   <meta name="apple-mobile-web-app-title" content="Notities">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+  {{if ne .Theme "dark"}}<meta name="theme-color" content="#ffffff"{{if not .Theme}} media="(prefers-color-scheme: light)"{{end}}>{{end}}
+  {{if ne .Theme "light"}}<meta name="theme-color" content="#111418"{{if not .Theme}} media="(prefers-color-scheme: dark)"{{end}}>{{end}}
   <script>document.documentElement.classList.add("js")</script>
   <script type="module" src="{{asset "js/app.js"}}"></script>
 </head>
@@ -32,6 +32,10 @@
                  placeholder="Doorzoek je notities" autocomplete="off">
           {{with .SearchTopic}}<input type="hidden" name="topic" value="{{.}}">{{end}}
           <kbd aria-hidden="true">/</kbd>
+        </form>
+        <form class="theme-toggle" method="post" action="/theme">
+          <button type="submit" class="icon-button to-dark" name="theme" value="dark" title="Donker thema" aria-label="Donker thema">{{template "icon-moon"}}</button>
+          <button type="submit" class="icon-button to-light" name="theme" value="light" title="Licht thema" aria-label="Licht thema">{{template "icon-sun"}}</button>
         </form>
       </header>
       <main id="main" class="view">

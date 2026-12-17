@@ -89,6 +89,7 @@ func (s *Server) appRoutes() http.Handler {
 	mux.HandleFunc("GET /tasks", s.tasks)
 	mux.HandleFunc("GET /export", s.exportNotes)
 	mux.HandleFunc("POST /logout", s.logout)
+	mux.HandleFunc("POST /theme", s.switchTheme)
 	s.topicRoutes(mux)
 	s.noteRoutes(mux)
 	s.attachmentRoutes(mux)

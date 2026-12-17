@@ -48,6 +48,14 @@
     <h2>Weergave</h2>
     <p class="lead">Geldt voor alle pagina's. Een notitie kan daarnaast in kolommen staan;
       dat kies je bij het bewerken van die notitie.</p>
+    <fieldset class="choice-group">
+      <legend>Thema<small>licht of donker; geldt alleen op dit apparaat, net als de knop rechtsboven</small></legend>
+      <div class="choices">
+        {{range $s.Themes}}
+          <label class="choice"><input type="radio" name="theme" value="{{.Value}}"{{if eq .Value $s.Theme}} checked{{end}}>{{.Label}}</label>
+        {{end}}
+      </div>
+    </fieldset>
     {{range $s.Looks}}
       {{$look := .}}
       <fieldset class="choice-group">

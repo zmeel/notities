@@ -25,7 +25,16 @@ type page struct {
 	Path         string // URL path, to highlight the current menu item
 	Flash        string // one-time message after an action
 	Look         string // classes on <html> for the chosen line spacing and widths
+	Theme        string // "light" or "dark" when chosen on this device, else ""
 	Data         any
+}
+
+// HTMLClass returns the classes for <html>: the look and the theme.
+func (p *page) HTMLClass() string {
+	if p.Theme == "" {
+		return p.Look
+	}
+	return strings.TrimSpace(p.Look + " theme-" + p.Theme)
 }
 
 // loadPages parses each page in templates/pages together with the layout
@@ -79,6 +88,9 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 // execute renders into a buffer first, so a template error never leaves
 // half a page in the browser.
 func (s *Server) execute(w http.ResponseWriter, r *http.Request, name, block string, data any, status int) {
+	if p, ok := data.(*page); ok {
+		p.Theme = themeFrom(r)
+	}
 	var buf bytes.Buffer
 	if err := s.pages[name].ExecuteTemplate(&buf, block, data); err != nil {
 		slog.Error("render page", "page", name, "error", err)

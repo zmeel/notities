@@ -21,6 +21,8 @@ type settingsPage struct {
 	PreviewSeconds int
 	MaxPreview     int
 	Looks          []lookChoice
+	Theme          string // chosen on this device; "" follows the device
+	Themes         []lookOption
 	Error          string
 }
 
@@ -48,11 +50,12 @@ func (s *Server) showSettings(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, "settings", "Instellingen", newSettingsPage(settings))
+	s.render(w, r, "settings", "Instellingen", newSettingsPage(settings, themeFrom(r)))
 }
 
-func newSettingsPage(settings appSettings) settingsPage {
-	page := settingsPage{Sketch: settings.Home.blocks(), PreviewSeconds: settings.PreviewSeconds, MaxPreview: maxPreviewSeconds}
+func newSettingsPage(settings appSettings, theme string) settingsPage {
+	page := settingsPage{Sketch: settings.Home.blocks(), PreviewSeconds: settings.PreviewSeconds,
+		MaxPreview: maxPreviewSeconds, Theme: theme, Themes: themeChoices()}
 	for row := 1; row <= homeRowCount; row++ {
 		page.Rows = append(page.Rows, row)
 	}
@@ -80,15 +83,17 @@ func listedRow(row int) int {
 func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request) {
 	settings, problem := settingsFromForm(r)
 	if problem != "" {
-		page := newSettingsPage(settings)
+		page := newSettingsPage(settings, r.FormValue("theme"))
 		page.Error = problem
 		s.render(w, r, "settings", "Instellingen", page)
 		return
 	}
+	s.setTheme(w, r.FormValue("theme"))
 	s.storeSettings(w, r, settings, "De instellingen zijn opgeslagen.")
 }
 
 func (s *Server) resetSettings(w http.ResponseWriter, r *http.Request) {
+	s.setTheme(w, "")
 	s.storeSettings(w, r, defaultSettings(), "De standaardinstellingen zijn teruggezet.")
 }
 
