@@ -578,6 +578,9 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   titel en daaronder het pad (`Notities / Huis / Tuin`).
 - **Breedte**: pagina's en notities gebruiken standaard de volle breedte van het
   venster (`--content-width` en `--note-width`); bij Instellingen kies je smaller (4.21).
+  Een smallere pagina staat altijd in het midden, met de zoekbalk erboven uitgelijnd.
+  Een notitiepagina wordt zo breed als de tekst plus de inhoudsopgave, en dat hele blok
+  (tabbladen, titel, tekst en inhoud) staat in het midden.
   Hulpteksten en formulieren houden ca. 70 tekens.
 - **Kolommen**: een notitie in kolommen krijgt een dunne lijn tussen de kolommen; koppen
   blijven bij de tekst eronder en lijstpunten breken niet over twee kolommen.
@@ -632,6 +635,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Regelafstand en breedtes als vaste keuzes in Instellingen, als class op `<html>` | Wens van de gebruiker. Vaste keuzes houden de pagina netjes en de opmaak blijft in de CSS. |
 | 2026-12-17 | Kolommen per notitie (1 tot 3), als kolom `column_count` bij de notitie | Wens van de gebruiker: een notitie als een krant. CSS-kolommen met een minimale breedte, zodat een smal scherm vanzelf één kolom toont. |
 | 2026-12-17 | Knop voor licht en donker thema, onthouden per apparaat in een cookie | Wens van de gebruiker. Per apparaat, omdat een telefoon en een laptop vaak anders staan. De server zet de class op `<html>`, dus geen flits bij het laden en geen JavaScript nodig. |
+| 2026-12-17 | Smallere pagina's en notities gecentreerd | Wens van de gebruiker: links uitgelijnd liet rechts een lege strook. Bij een notitie staat titel, tekst en inhoudsopgave samen in het midden; een lege kolom links als tegenwicht voor de inhoudsopgave maakte de tekst bij een smalle pagina te smal. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen
