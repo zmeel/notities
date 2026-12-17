@@ -18,14 +18,15 @@ type page struct {
 	Title        string
 	LoggedIn     bool
 	Tree         *store.Tree
-	Unsorted     int    // number of unsorted notes, shown in the sidebar
-	CurrentTopic int64  // highlighted in the sidebar; offered as search scope
-	Query        string // shown in the search field
-	SearchTopic  int64  // search only within this topic (search page only)
-	Path         string // URL path, to highlight the current menu item
-	Flash        string // one-time message after an action
-	Look         look   // the line spacing, text size and widths, as classes on <html>
-	Theme        string // "light" or "dark" when chosen on this device, else ""
+	Unsorted     int     // number of unsorted notes, shown in the sidebar
+	CurrentTopic int64   // highlighted in the sidebar; offered as search scope
+	Query        string  // shown in the search field
+	SearchTopic  int64   // search only within this topic (search page only)
+	Path         string  // URL path, to highlight the current menu item
+	Flash        string  // one-time message after an action
+	Look         look    // the line spacing, text size and widths, as classes on <html>
+	Theme        string  // "light" or "dark" when chosen on this device, else ""
+	Up           *upLink // the arrow to the level above; nil on the home page
 	Data         any
 }
 
@@ -67,7 +68,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name, title stri
 		s.fail(w, r, err)
 		return
 	}
-	p.Title, p.Data = title, data
+	p.Title, p.Data, p.Up = title, data, pageUp(p.Tree, data)
 	s.execute(w, r, name, "layout.html", p, http.StatusOK)
 }
 
@@ -119,7 +120,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 
 // showError renders the error page with a message for the user.
 func (s *Server) showError(w http.ResponseWriter, r *http.Request, status int, message string) {
-	p := &page{LoggedIn: true, Title: "Fout", Tree: &store.Tree{}, Data: message}
+	p := &page{LoggedIn: true, Title: "Fout", Tree: &store.Tree{}, Data: message, Up: homeUp()}
 	if tree, treeErr := s.store.Tree(r.Context()); treeErr == nil {
 		p.Tree = tree
 	}

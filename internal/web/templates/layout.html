@@ -40,6 +40,7 @@
         </form>
       </header>
       <main id="main" class="view">
+        {{with .Up}}<a class="up-link" href="{{.Href}}" title="Terug naar {{.Label}}">{{template "icon-arrow-left"}}<span>{{.Label}}</span></a>{{end}}
         {{with .Flash}}<p class="flash" role="status">{{.}}</p>{{end}}
         {{template "content" .}}
       </main>

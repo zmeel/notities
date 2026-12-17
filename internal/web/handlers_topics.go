@@ -45,7 +45,7 @@ func (s *Server) renderWithLook(w http.ResponseWriter, r *http.Request, name, ti
 		s.fail(w, r, err)
 		return
 	}
-	p.Title, p.CurrentTopic, p.Data = title, topicID, data
+	p.Title, p.CurrentTopic, p.Data, p.Up = title, topicID, data, pageUp(p.Tree, data)
 	p.Look = p.Look.with(overrides)
 	s.execute(w, r, name, "layout.html", p, http.StatusOK)
 }

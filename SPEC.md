@@ -667,6 +667,12 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   lichtblauw) met korte vette koppen en een lijn eronder, zoals de voorpagina van
   een wiki. Datums staan in blokjes: donkerblauw voor recent
   gewijzigd, groen voor taken. Zie 4.20.
+- **Terug-pijltje**: boven elke pagina behalve de hoofdpagina staat klein en grijs
+  "← naam" naar het niveau erboven: van een notitie naar haar onderwerp (of
+  Ongesorteerd), van een subonderwerp naar het bovenliggende onderwerp, van een
+  hoofdonderwerp naar de hoofdpagina, van bewerken of geschiedenis naar de notitie,
+  van een nieuwe notitie of nieuw subonderwerp naar het onderwerp, en van de overige
+  pagina's naar de hoofdpagina.
 - **Wiki-links** zijn blauw; links naar een notitie die nog niet bestaat zijn rood.
 - **Logo en app-icoon**: de "verbonden N": een witte N van vier punten met lijnen
   ertussen (notities die naar elkaar linken) op een blauw verloop (#3b6ae0 naar
@@ -726,6 +732,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Tijdzone via `TZ`, met tijdzonegegevens in de binary | De container had geen tijdzones, dus tijden stonden in UTC. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 | 2026-12-17 | Logo "verbonden N" als SVG, iconen als PNG daarvan afgeleid | Gekozen uit vier opties; blijft herkenbaar op 16 pixels en past bij de wiki-links. Eén SVG-bron voor logo en favicon. |
+| 2026-12-17 | Terug-pijltje boven elke pagina, naast het kruimelpad | Eén vaste plek om een niveau omhoog te gaan, ook op de telefoon; het kruimelpad blijft voor verder springen. |
 
 ## 10. Open vragen
 
