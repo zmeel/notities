@@ -2,40 +2,11 @@ package web
 
 import (
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/zmeel/notities/internal/store"
 )
-
-const flashCookie = "notities_flash"
-
-// setFlash stores a message to show once on the next page.
-func setFlash(w http.ResponseWriter, message string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     flashCookie,
-		Value:    url.QueryEscape(message),
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
-}
-
-// popFlash returns the stored message, if any, and removes it.
-func popFlash(w http.ResponseWriter, r *http.Request) string {
-	cookie, err := r.Cookie(flashCookie)
-	if err != nil {
-		return ""
-	}
-	http.SetCookie(w, &http.Cookie{Name: flashCookie, Path: "/", Expires: time.Unix(0, 0), MaxAge: -1})
-	message, err := url.QueryUnescape(cookie.Value)
-	if err != nil {
-		return ""
-	}
-	return message
-}
 
 // pathID reads a numeric id from the URL, such as {id} in /notes/{id}.
 func pathID(r *http.Request) (int64, error) {

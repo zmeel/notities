@@ -42,8 +42,9 @@
         </form>
       </header>
       <main id="main" class="view">
-        {{with .Up}}<a class="up-link" href="{{.Href}}" title="Terug naar {{.Label}}">{{template "icon-arrow-left"}}<span>{{.Label}}</span></a>{{end}}
-        {{with .Flash}}<p class="flash" role="status">{{.}}</p>{{end}}
+        {{with .Up}}<a class="up-link{{if $.Crumbs}} has-trail{{end}}" href="{{.Href}}" title="Terug naar {{.Label}}">{{template "icon-arrow-left"}}<span>{{.Label}}</span></a>{{end}}
+        {{with .Crumbs}}{{template "breadcrumb" .}}{{end}}
+        {{with .Flash}}{{template "flash" .}}{{end}}
         {{template "content" .}}
       </main>
     </div>

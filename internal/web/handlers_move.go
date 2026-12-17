@@ -14,15 +14,17 @@ func (s *Server) moveNotes(w http.ResponseWriter, r *http.Request) {
 	ids := formIDs(r, "id")
 	back := localPath(r.FormValue("back"), "/")
 	if len(ids) == 0 {
-		setFlash(w, "Selecteer eerst een of meer notities.")
+		setError(w, "Selecteer eerst een of meer notities.")
 		redirect(w, r, back)
 		return
 	}
-	topicID, message := s.moveTarget(r.Context(), r)
-	if message == "" {
-		message = s.moveAndDescribe(r.Context(), ids, topicID)
+	topicID, problem := s.moveTarget(r.Context(), r)
+	if problem == "" {
+		problem = s.moveNotesTo(r.Context(), w, ids, topicID)
 	}
-	setFlash(w, message)
+	if problem != "" {
+		setError(w, problem)
+	}
 	redirect(w, r, back)
 }
 
@@ -42,9 +44,9 @@ func (s *Server) moveTarget(ctx context.Context, r *http.Request) (int64, string
 	return formID(r, "target"), ""
 }
 
-// moveAndDescribe moves the notes and returns a message such as
-// "12 notities verplaatst naar Huis › Tuin."
-func (s *Server) moveAndDescribe(ctx context.Context, ids []int64, topicID int64) string {
+// moveNotesTo moves the notes and says so, such as "12 notities verplaatst
+// naar Huis › Tuin." It returns a message when moving failed.
+func (s *Server) moveNotesTo(ctx context.Context, w http.ResponseWriter, ids []int64, topicID int64) string {
 	moved, err := s.store.MoveNotes(ctx, ids, topicID)
 	if err != nil {
 		return "Verplaatsen is niet gelukt: dat onderwerp bestaat niet meer."
@@ -57,5 +59,6 @@ func (s *Server) moveAndDescribe(ctx context.Context, ids []int64, topicID int64
 	if moved == 1 {
 		noun = "notitie"
 	}
-	return fmt.Sprintf("%d %s verplaatst naar %s.", moved, noun, destination)
+	setFlash(w, fmt.Sprintf("%d %s verplaatst naar %s.", moved, noun, destination))
+	return ""
 }

@@ -23,10 +23,11 @@ type page struct {
 	Query        string  // shown in the search field
 	SearchTopic  int64   // search only within this topic (search page only)
 	Path         string  // URL path, to highlight the current menu item
-	Flash        string  // one-time message after an action
+	Flash        *flash  // one-time message after an action
 	Look         look    // the line spacing, text size and widths, as classes on <html>
 	Theme        string  // "light" or "dark" when chosen on this device, else ""
 	Up           *upLink // the arrow to the level above; nil on the home page
+	Crumbs       *trail  // the full path above the page, shown instead of Up on wide screens
 	Data         any
 }
 
@@ -68,7 +69,8 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name, title stri
 		s.fail(w, r, err)
 		return
 	}
-	p.Title, p.Data, p.Up = title, data, pageUp(p.Tree, data)
+	p.Title, p.Data = title, data
+	p.placeIn(data)
 	s.execute(w, r, name, "layout.html", p, http.StatusOK)
 }
 

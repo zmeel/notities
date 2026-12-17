@@ -11,7 +11,8 @@
       enctype="multipart/form-data" data-note-editor data-preview-delay="{{.Data.PreviewDelay}}">
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"
-         placeholder="Titel (optioneel)">
+         placeholder="{{if $n.Content}}{{title $n}} · automatisch{{else}}Titel (optioneel){{end}}"
+         data-title-hint="Titel (optioneel)">
 
   <div class="editor-row">
     <label for="note-topic">Onderwerp</label>
@@ -21,6 +22,7 @@
       {{end}}
     </select>
     <span class="editor-actions" data-editor-actions>
+      <button type="button" class="button preview-button" data-preview-toggle hidden>Voorbeeld</button>
       <a href="{{if $n.ID}}/notes/{{$n.ID}}{{else if $n.TopicID}}/topics/{{$n.TopicID}}{{else}}/{{end}}" data-cancel-edit>Annuleren</a>
       <button type="submit" class="button primary">Opslaan</button>
     </span>
@@ -34,13 +36,13 @@
   <label for="note-content" class="visually-hidden">Tekst</label>
   <textarea id="note-content" name="content" rows="18" data-autogrow data-link-editor {{if not $n.ID}}autofocus{{end}}>{{$n.Content}}</textarea>
   <div class="editor-preview" data-editor-preview hidden>
-    <p class="preview-label" aria-hidden="true">Voorbeeld · tik om verder te schrijven</p>
+    <p class="preview-label" aria-hidden="true"><b>Voorbeeld</b> tik op de tekst om verder te schrijven</p>
     <div class="markdown" data-preview-content></div>
   </div>
-  <p class="file-field">
-    <label for="note-files">Bijlagen toevoegen</label>
-    <input id="note-files" type="file" name="files" multiple data-file-input>
-    <span class="hint" data-drop-hint>of plak of sleep een bestand in de tekst</span>
+  <p class="file-field file-picker">
+    <input id="note-files" class="file-input" type="file" name="files" multiple data-file-input>
+    <label for="note-files" class="button">Bijlagen kiezen</label>
+    <span class="file-names" data-file-names>of plak of sleep een bestand in de tekst</span>
   </p>
   <details class="note-look"{{if or .Data.OwnLook (gt $n.Columns 1)}} open{{end}}>
     <summary>Weergave van deze notitie</summary>

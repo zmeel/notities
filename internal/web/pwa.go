@@ -8,9 +8,13 @@ import (
 	"strings"
 )
 
-// windowColor is the colour of the title bar and splash screen of the
-// installed app: --color-bg of the light theme in app.css.
+// windowColor is the colour of the title bar of the installed app:
+// --color-bg of the light theme in app.css.
 const windowColor = "#ffffff"
+
+// splashColor is the background of the start screen of the installed app:
+// the dark blue of the logo, which suits both the light and dark theme.
+const splashColor = "#27407a"
 
 // manifest describes the app to a browser that installs it.
 type manifest struct {
@@ -40,7 +44,7 @@ func (s *Server) webManifest(w http.ResponseWriter, _ *http.Request) {
 	_ = json.NewEncoder(w).Encode(manifest{
 		Name: "Notities", ShortName: "Notities", Lang: "nl",
 		StartURL: "/", Scope: "/", Display: "standalone",
-		ThemeColor: windowColor, BackgroundColor: windowColor,
+		ThemeColor: windowColor, BackgroundColor: splashColor,
 		Icons: []manifestIcon{
 			{Src: s.assetURL("icons/icon-192.png"), Sizes: "192x192", Type: "image/png"},
 			{Src: s.assetURL("icons/icon-512.png"), Sizes: "512x512", Type: "image/png"},

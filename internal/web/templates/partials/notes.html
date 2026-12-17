@@ -47,7 +47,7 @@
   </select>
   <label for="move-new" class="visually-hidden">of een nieuw onderwerp</label>
   <input id="move-new" type="text" name="new_topic" placeholder="of nieuw: Huis/Tuin">
-  <button type="submit" class="button">Verplaatsen</button>
+  <button type="submit" class="button" data-move-submit>Verplaatsen</button>
 </fieldset>
 {{end}}
 
@@ -62,6 +62,8 @@
 
 {{/* Pills that link to topics, such as the subtopics of a topic. */}}
 {{/* A day and month in a small block, as in a calendar. */}}
+{{/* A quiet date at the end of a line in a list. */}}
+{{define "day-label"}}<time class="day-label" datetime="{{.Format "2006-01-02"}}">{{dayLabel .}}</time>{{end}}
 {{define "date-badge"}}<time class="date-badge" datetime="{{.Format "2006-01-02"}}"><b>{{day .}}</b> {{month .}}</time>{{end}}
 
 {{/* The tabs above a note; pin and archive only on the reading page. */}}
@@ -73,14 +75,33 @@
   <a class="tab" href="/notes/{{.Note.ID}}/edit">Bewerken</a>
   <a class="tab tab-history" href="/notes/{{.Note.ID}}/history"{{if eq .Current "history"}} aria-current="page"{{end}}>Geschiedenis</a>
   {{if eq .Current "read"}}
-  <form method="post" action="/notes/{{.Note.ID}}/pin">
-    <input type="hidden" name="value" value="{{if .Note.Pinned}}0{{else}}1{{end}}">
-    <button type="submit" class="tab">{{if .Note.Pinned}}Losmaken{{else}}Vastmaken{{end}}</button>
-  </form>
-  <form method="post" action="/notes/{{.Note.ID}}/archive">
-    <input type="hidden" name="value" value="{{if .Note.Archived}}0{{else}}1{{end}}">
-    <button type="submit" class="tab">{{if .Note.Archived}}Terugzetten uit archief{{else}}Archiveren{{end}}</button>
-  </form>
+  {{/* Actions, not places: they look like buttons, apart from the tabs. */}}
+  <span class="tab-actions">
+    <form method="post" action="/notes/{{.Note.ID}}/pin">
+      <input type="hidden" name="value" value="{{if .Note.Pinned}}0{{else}}1{{end}}">
+      <button type="submit" class="tab-action{{if .Note.Pinned}} is-on{{end}}" aria-label="{{if .Note.Pinned}}Losmaken{{else}}Vastmaken{{end}}" title="{{if .Note.Pinned}}Losmaken van de hoofdpagina{{else}}Vastmaken op de hoofdpagina{{end}}">
+        {{template "icon-pin"}}<span>{{if .Note.Pinned}}Losmaken{{else}}Vastmaken{{end}}</span></button>
+    </form>
+    <form method="post" action="/notes/{{.Note.ID}}/archive">
+      <input type="hidden" name="value" value="{{if .Note.Archived}}0{{else}}1{{end}}">
+      <button type="submit" class="tab-action{{if .Note.Archived}} is-on{{end}}" aria-label="{{if .Note.Archived}}Uit archief halen{{else}}Archiveren{{end}}" title="{{if .Note.Archived}}Uit archief halen{{else}}Archiveren{{end}}">
+        {{template "icon-archive"}}<span>{{if .Note.Archived}}Uit archief{{else}}Archiveren{{end}}</span></button>
+    </form>
+  </span>
   {{end}}
 </nav>
+{{end}}
+
+{{/* The message after an action; errors look different, some can be undone. */}}
+{{define "flash"}}
+<div class="flash{{if .Error}} is-error{{end}}" role="{{if .Error}}alert{{else}}status{{end}}" data-flash>
+  <p>{{.Text}}</p>
+  {{with .Undo}}
+  <form method="post" action="{{.URL}}">
+    <input type="hidden" name="value" value="{{.Value}}">
+    <button type="submit" class="link-button">{{.Label}}</button>
+  </form>
+  {{end}}
+  <button type="button" class="flash-close" data-flash-close hidden aria-label="Melding sluiten">×</button>
+</div>
 {{end}}

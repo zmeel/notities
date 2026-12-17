@@ -71,6 +71,7 @@ func textFuncs() template.FuncMap {
 		"day":        func(t time.Time) int { return t.Local().Day() },
 		"month":      func(t time.Time) string { return shortMonths[t.Local().Month()-1] },
 		"fullDate":   fullDate,
+		"dayLabel":   dayLabel,
 		"count":      countOf,
 		"inQuestion": inQuestion,
 	}
@@ -152,6 +153,26 @@ var longMonths = [...]string{"januari", "februari", "maart", "april", "mei", "ju
 func shortDate(t time.Time) string {
 	t = t.Local()
 	return fmt.Sprintf("%d %s %d", t.Day(), shortMonths[t.Month()-1], t.Year())
+}
+
+// dayLabel is a quiet date for lists: "vandaag", "gisteren" or "16 dec".
+func dayLabel(t time.Time) string {
+	return dayLabelAt(t, time.Now())
+}
+
+func dayLabelAt(t, now time.Time) string {
+	t, now = t.Local(), now.Local()
+	day := func(x time.Time) time.Time { return time.Date(x.Year(), x.Month(), x.Day(), 0, 0, 0, 0, time.Local) }
+	switch days := int(day(now).Sub(day(t)).Hours() / 24); days {
+	case 0:
+		return "vandaag"
+	case 1:
+		return "gisteren"
+	}
+	if t.Year() != now.Year() {
+		return shortDate(t)
+	}
+	return fmt.Sprintf("%d %s", t.Day(), shortMonths[t.Month()-1])
 }
 
 // fullDate formats a date like "16 december 2026".

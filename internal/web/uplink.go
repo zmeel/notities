@@ -77,3 +77,28 @@ func topicFormUp(tree *store.Tree, topic store.Topic) *upLink {
 	}
 	return topicUp(tree, topic.ParentID)
 }
+
+// placeIn sets where the page lives: the arrow up and, for pages in the
+// topic tree, the breadcrumb.
+func (p *page) placeIn(data any) {
+	p.Up = pageUp(p.Tree, data)
+	p.Crumbs = pageCrumbs(p.Tree, data)
+}
+
+// pageCrumbs returns the breadcrumb for notes and topics. A main topic gets
+// none: its only step would be the home page, which the arrow already shows.
+func pageCrumbs(tree *store.Tree, data any) *trail {
+	var path trail
+	switch d := data.(type) {
+	case noteData:
+		path = crumbs(tree, d.Note.TopicID, true)
+	case topicData:
+		path = crumbs(tree, d.Topic.ID, false)
+	case orderData:
+		path = crumbs(tree, d.Parent.ID, true)
+	}
+	if len(path.Steps) == 0 {
+		return nil
+	}
+	return &path
+}

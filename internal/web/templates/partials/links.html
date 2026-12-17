@@ -21,7 +21,7 @@
 <section class="section">
   <div class="section-heading">
     <h2>Nog te lezen</h2>
-    <span class="section-hint">Vink een link af als je hem gelezen hebt</span>
+    <span class="section-hint">Tik op het vakje als je een link gelezen hebt</span>
   </div>
   {{with .Unread}}
     <ul class="link-list">{{range .}}{{template "link-card" (linkCard $ .)}}{{end}}</ul>
@@ -44,8 +44,11 @@
   <form method="post" action="/notes/{{$id}}/links/read" class="link-check-form">
     <input type="hidden" name="url" value="{{$link.URL}}">
     <input type="hidden" name="value" value="{{if $link.Read}}0{{else}}1{{end}}">
-    <button type="submit" class="link-check" title="{{if $link.Read}}Terug naar nog te lezen{{else}}Gelezen{{end}}"
-      aria-label="{{if $link.Read}}Terug naar nog te lezen{{else}}Markeer als gelezen{{end}}: {{$link.Title}}">{{if $link.Read}}✓{{end}}</button>
+    <button type="submit" class="link-check-button" title="{{if $link.Read}}Terug naar nog te lezen{{else}}Markeer als gelezen{{end}}"
+      aria-label="{{if $link.Read}}Terug naar nog te lezen{{else}}Markeer als gelezen{{end}}: {{$link.Title}}">
+      <span class="link-check" aria-hidden="true">{{if $link.Read}}✓{{end}}</span>
+      <span class="link-check-text" aria-hidden="true">{{if $link.Read}}gelezen{{else}}gelezen?{{end}}</span>
+    </button>
   </form>
   {{with .Card.Preview.ImageSHA256}}
     <img class="link-thumb" src="/links/image/{{.}}" alt="" loading="lazy">
@@ -58,16 +61,18 @@
     {{with .Card.Preview.Description}}<p class="link-desc">{{.}}</p>{{end}}
     {{with $link.Comment}}<p class="link-comment">“{{.}}”</p>{{end}}
     <div class="link-actions">
-      <form method="post" action="/notes/{{$id}}/links/move" class="link-move">
-        <input type="hidden" name="url" value="{{$link.URL}}">
-        <span>Verplaats naar</span>
-        <select name="target" aria-label="Verplaats naar linknotitie">
-          <option value="">Kies…</option>
-          {{range .Others}}<option value="{{.Note.ID}}">{{title .Note}}</option>{{end}}
-        </select>
-        <input type="text" name="new_name" placeholder="of nieuw: Recepten" aria-label="of een nieuwe linknotitie">
-        <button type="submit" class="button">Verplaatsen</button>
-      </form>
+      <details class="link-more">
+        <summary>Verplaatsen…</summary>
+        <form method="post" action="/notes/{{$id}}/links/move" class="link-move">
+          <input type="hidden" name="url" value="{{$link.URL}}">
+          <select name="target" aria-label="Verplaats naar linknotitie">
+            <option value="">Kies een linknotitie…</option>
+            {{range .Others}}<option value="{{.Note.ID}}">{{title .Note}}</option>{{end}}
+          </select>
+          <input type="text" name="new_name" placeholder="of nieuw: Recepten" aria-label="of een nieuwe linknotitie">
+          <button type="submit" class="button">Verplaatsen</button>
+        </form>
+      </details>
       <form method="post" action="/notes/{{$id}}/links/delete" data-confirm="Link “{{$link.Title}}” verwijderen?">
         <input type="hidden" name="url" value="{{$link.URL}}">
         <button type="submit" class="link-button">Verwijderen</button>

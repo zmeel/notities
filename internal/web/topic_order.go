@@ -25,7 +25,8 @@ func (s *Server) topicOrder(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	p.Title, p.CurrentTopic, p.Data, p.Up = "Volgorde", data.Parent.ID, data, pageUp(p.Tree, data)
+	p.Title, p.CurrentTopic, p.Data = "Volgorde", data.Parent.ID, data
+	p.placeIn(data)
 	s.execute(w, r, "topic_order", "layout.html", p, http.StatusOK)
 }
 

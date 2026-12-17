@@ -50,3 +50,18 @@ func TestHighlightSnippetDropsMarkdown(t *testing.T) {
 		t.Errorf("highlightSnippet = %q, want %q", got, want)
 	}
 }
+
+func TestDayLabel(t *testing.T) {
+	now := time.Date(2026, 12, 17, 9, 0, 0, 0, time.Local)
+	cases := map[time.Time]string{
+		now.Add(-time.Hour): "vandaag",
+		time.Date(2026, 12, 16, 23, 30, 0, 0, time.Local): "gisteren",
+		time.Date(2026, 11, 3, 12, 0, 0, 0, time.Local):   "3 nov",
+		time.Date(2025, 11, 3, 12, 0, 0, 0, time.Local):   "3 nov 2025",
+	}
+	for when, want := range cases {
+		if got := dayLabelAt(when, now); got != want {
+			t.Errorf("dayLabelAt(%v) = %q, want %q", when, got, want)
+		}
+	}
+}

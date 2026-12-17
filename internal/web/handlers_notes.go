@@ -135,6 +135,7 @@ func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
+	setFlash(w, "Notitie opgeslagen.")
 	redirect(w, r, noteURL(id))
 }
 
@@ -244,6 +245,7 @@ func (s *Server) updateNote(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
+	setFlash(w, "Opgeslagen.")
 	redirect(w, r, noteURL(note.ID))
 }
 
@@ -279,24 +281,43 @@ func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) pinNote(w http.ResponseWriter, r *http.Request) {
-	s.setFlag(w, r, s.store.SetPinned)
+	s.setFlag(w, r, s.store.SetPinned, pinnedFlash)
 }
 
 func (s *Server) archiveNote(w http.ResponseWriter, r *http.Request) {
-	s.setFlag(w, r, s.store.SetArchived)
+	s.setFlag(w, r, s.store.SetArchived, archivedFlash)
 }
 
 // setFlag handles the pin and archive buttons; the form sends value=1 or 0.
-func (s *Server) setFlag(w http.ResponseWriter, r *http.Request, set func(ctx context.Context, id int64, on bool) error) {
+func (s *Server) setFlag(w http.ResponseWriter, r *http.Request,
+	set func(ctx context.Context, id int64, on bool) error, describe func(id int64, on bool) flash) {
 	id, err := pathID(r)
+	on := r.FormValue("value") == "1"
 	if err == nil {
-		err = set(r.Context(), id, r.FormValue("value") == "1")
+		err = set(r.Context(), id, on)
 	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
+	writeFlash(w, describe(id, on))
 	redirect(w, r, noteURL(id))
+}
+
+func pinnedFlash(_ int64, on bool) flash {
+	if on {
+		return flash{Text: "Vastgemaakt: de notitie staat nu op de hoofdpagina."}
+	}
+	return flash{Text: "Losgemaakt."}
+}
+
+// archivedFlash offers to undo archiving, which happens without asking.
+func archivedFlash(id int64, on bool) flash {
+	if !on {
+		return flash{Text: "De notitie is uit het archief gehaald."}
+	}
+	undo := &undoAction{URL: noteURL(id) + "/archive", Value: "0", Label: "Ongedaan maken"}
+	return flash{Text: "Gearchiveerd.", Undo: undo}
 }
 
 // toggleTask ticks a checkbox in the note. JavaScript calls it with

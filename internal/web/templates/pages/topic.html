@@ -9,7 +9,6 @@
     <a class="tab" href="/topics/new?parent={{.ID}}">Subonderwerp</a>
   </nav>
   <h1 class="page-title">{{.Name}}</h1>
-  {{template "breadcrumb" (crumbs $.Tree .ID false)}}
   {{with $.Data.Description}}<div class="markdown description">{{.}}</div>{{end}}
 {{end}}
 
@@ -43,8 +42,8 @@
 <section class="panel {{.Color}}">
   <h2><a class="panel-title" href="/topics/{{.Topic.ID}}">{{.Topic.Name}}</a> <span class="count">{{.Topic.TotalCount}}</span></h2>
   {{with .Notes}}
-    <ul class="dated-list">
-      {{range .}}<li>{{template "date-badge" .UpdatedAt}}<span><a href="/notes/{{.ID}}">{{title .}}</a></span></li>{{end}}
+    <ul class="panel-notes">
+      {{range .}}<li><a href="/notes/{{.ID}}">{{title .}}</a>{{template "day-label" .UpdatedAt}}</li>{{end}}
     </ul>
   {{else}}
     {{if not .Topic.Children}}<p class="empty">Nog geen notities.</p>{{end}}

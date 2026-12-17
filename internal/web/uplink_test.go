@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var upLinkPattern = regexp.MustCompile(`class="up-link" href="([^"]*)" title="Terug naar ([^"]*)"`)
+var upLinkPattern = regexp.MustCompile(`class="up-link[^"]*" href="([^"]*)" title="Terug naar ([^"]*)"`)
 
 // upTarget returns where the arrow above a page leads, and its label.
 func (a *testApp) upTarget(path string) string {

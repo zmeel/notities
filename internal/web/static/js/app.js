@@ -6,6 +6,8 @@ const MOVE_TARGET_KEY = "notities.moveTarget";
 const MIN_TOC_HEADINGS = 2;
 const PREVIEW_DELAY = 3000; // milliseconds; the editor form normally gives its own
 const DRAFT_PREFIX = "notities.draft.";
+const FLASH_SECONDS = 4;
+const TITLE_HINT_LENGTH = 80;
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
@@ -56,14 +58,22 @@ function setupMoveForms(root = document) {
       update();
     });
     form.addEventListener("change", update);
+    form.addEventListener("input", update);
     rememberMoveTarget(form);
+    update();
   }
 }
 
+// updateSelectionCount also switches the move button on only when there is
+// something to move and a place to move it to, so a mistake costs nothing.
 function updateSelectionCount(form, boxes) {
   const checked = [...boxes].filter((box) => box.checked).length;
   form.querySelector("[data-selected-count]").textContent = checked;
   form.querySelector("[data-select-all]").checked = checked > 0 && checked === boxes.length;
+  const target = form.querySelector("[data-move-target]")?.value ?? "";
+  const newTopic = form.querySelector('[name="new_topic"]')?.value.trim() ?? "";
+  const button = form.querySelector("[data-move-submit]");
+  if (button) button.disabled = checked === 0 || (target === "" && newTopic === "");
 }
 
 // Remembers the last chosen destination, because notes are often sorted in
@@ -76,6 +86,21 @@ function rememberMoveTarget(form) {
     select.value = saved;
   }
   select.addEventListener("change", () => writeStorage(MOVE_TARGET_KEY, select.value));
+}
+
+// setupFlash adds a close button to messages and lets plain success
+// messages fade after a few seconds. Errors and undo offers stay.
+function setupFlash() {
+  for (const message of document.querySelectorAll("[data-flash]")) {
+    const close = message.querySelector("[data-flash-close]");
+    close.hidden = false;
+    close.addEventListener("click", () => message.remove());
+    const lasting = message.classList.contains("is-error") || message.querySelector("form");
+    if (!lasting) setTimeout(() => message.classList.add("is-leaving"), FLASH_SECONDS * 1000);
+    message.addEventListener("transitionend", (event) => {
+      if (event.target === message && message.classList.contains("is-leaving")) message.remove();
+    });
+  }
 }
 
 function readStorage(key) {
@@ -349,6 +374,34 @@ function setupImportChoices() {
   }
 }
 
+// setupTitleHint shows the title the note will get from its first line
+// while the title field is empty, so an empty field never looks like a
+// lost title.
+function setupTitleHint() {
+  const title = document.querySelector("[data-title-hint]");
+  const editor = document.querySelector("[data-note-editor] textarea");
+  if (!title || !editor) return;
+  editor.addEventListener("input", () => {
+    const first = editor.value.split("\n").map((line) => line.replace(/^#+\s*/, "").trim()).find(Boolean);
+    title.placeholder = first ? first.slice(0, TITLE_HINT_LENGTH) + " · automatisch" : title.dataset.titleHint;
+  });
+}
+
+// setupFilePickers shows the chosen file names next to the button that
+// replaces the browser's own file field. On a note, choosing uploads at once.
+function setupFilePickers() {
+  for (const input of document.querySelectorAll(".file-input")) {
+    const names = input.parentElement.querySelector("[data-file-names]");
+    const empty = names?.textContent;
+    input.addEventListener("change", () => {
+      const chosen = [...input.files].map((file) => file.name).join(", ");
+      if (names) names.textContent = chosen || empty;
+      const form = input.form;
+      if (chosen && form?.hasAttribute("data-auto-submit")) form.requestSubmit();
+    });
+  }
+}
+
 // setupFileDrop lets you paste or drop files into the note text. They go
 // into the file field and are uploaded when the note is saved; until then
 // a "bijlage:" placeholder marks where the link will be.
@@ -387,6 +440,7 @@ function addFiles(editor, input, files) {
     links.push(placeholderLink(named));
   }
   input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
   insertAtCursor(editor, links.join("\n"));
 }
 
@@ -430,8 +484,7 @@ function setupAutoPreview() {
   const form = document.querySelector("[data-note-editor]");
   const preview = document.querySelector("[data-editor-preview]");
   if (!form || !preview) return;
-  const delay = Number(form.dataset.previewDelay ?? PREVIEW_DELAY);
-  if (!(delay > 0)) return; // turned off in the settings
+  const delay = Number(form.dataset.previewDelay ?? PREVIEW_DELAY); // 0: only with the button
   const editor = form.querySelector("textarea");
   const state = { timer: 0, request: 0, scrollY: 0, imageURLs: [] };
   const back = () => hidePreview(editor, preview, state);
@@ -439,16 +492,28 @@ function setupAutoPreview() {
   editor.addEventListener("input", () => {
     back();
     clearTimeout(state.timer);
-    state.timer = setTimeout(() => showPreview(form, preview, state), delay);
+    if (delay > 0) state.timer = setTimeout(() => showPreview(form, preview, state), delay);
   });
+  setupPreviewButton(form, preview, state, back);
   // preventDefault keeps the focus in the text field.
   preview.addEventListener("mousedown", (event) => { event.preventDefault(); back(); editor.focus(); });
   preview.addEventListener("click", (event) => event.preventDefault());
 }
 
-async function showPreview(form, preview, state) {
+// setupPreviewButton shows the formatted note on request, and goes back to
+// the text with a second press.
+function setupPreviewButton(form, preview, state, back) {
+  const button = form.querySelector("[data-preview-toggle]");
+  if (!button) return;
+  button.hidden = false;
+  button.addEventListener("click", () => (preview.hidden ? showPreview(form, preview, state, true) : back()));
+}
+
+// showPreview replaces the text with the formatted note. The automatic
+// preview only comes while you are writing; the button always works.
+async function showPreview(form, preview, state, asked = false) {
   const editor = form.querySelector("textarea");
-  if (document.activeElement !== editor || editor.value.trim() === "") return;
+  if ((!asked && document.activeElement !== editor) || editor.value.trim() === "") return;
   const request = state.request;
   const html = await fetchPreview(form, editor);
   if (html === null || request !== state.request) return; // typed again meanwhile
@@ -629,6 +694,7 @@ function registerServiceWorker() {
 
 setupSearchShortcut();
 setupMenu();
+setupFlash();
 setupMoveForms();
 setupLiveSearch();
 setupQuickSearch();
@@ -638,6 +704,8 @@ setupAutogrow();
 setupLinkSuggestions();
 setupImportChoices();
 setupFileDrop();
+setupFilePickers();
+setupTitleHint();
 setupAutoPreview();
 setupConfirmations();
 setupUnsavedWarning();

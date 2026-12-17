@@ -1,7 +1,6 @@
 {{define "content"}}
 {{$parent := .Data.Parent}}
 <h1 class="page-title">Volgorde van {{if $parent.ID}}{{$parent.Name}}{{else}}de onderwerpen{{end}}</h1>
-{{if $parent.ID}}{{template "breadcrumb" (crumbs $.Tree $parent.ID true)}}{{end}}
 <p class="lead">Zet de {{if $parent.ID}}subonderwerpen{{else}}hoofdonderwerpen{{end}} in de volgorde die jij wilt.
   {{if .Data.Manual}}Nieuwe onderwerpen komen onderaan.{{else}}Nu staan ze op alfabet.{{end}}</p>
 

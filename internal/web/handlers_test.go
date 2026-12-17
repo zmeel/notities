@@ -90,7 +90,9 @@ func TestPinAndArchiveNote(t *testing.T) {
 	_, body := app.post(fmt.Sprintf("/notes/%d/pin", id), url.Values{"value": {"1"}})
 	expectPage(t, http.StatusOK, body, http.StatusOK, "Losmaken")
 	_, body = app.post(fmt.Sprintf("/notes/%d/archive", id), url.Values{"value": {"1"}})
-	expectPage(t, http.StatusOK, body, http.StatusOK, "Terugzetten uit archief")
+	expectPage(t, http.StatusOK, body, http.StatusOK, "Uit archief halen", "Gearchiveerd.", "Ongedaan maken")
+	_, body = app.post(fmt.Sprintf("/notes/%d/archive", id), url.Values{"value": {"0"}})
+	expectPage(t, http.StatusOK, body, http.StatusOK, "uit het archief gehaald", "Archiveren")
 }
 
 func TestDeleteNote(t *testing.T) {
