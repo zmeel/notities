@@ -64,7 +64,7 @@ func TestShortAddress(t *testing.T) {
 func TestAPILinksRefusesTextWithoutLink(t *testing.T) {
 	app := newTestApp(t)
 	status, body := app.apiPost("/api/links", testAPIToken, `{"url": "geen link"}`)
-	expectPage(t, status, body, http.StatusBadRequest, "geen webadres")
+	expectPage(t, status, body, http.StatusBadRequest, `"message":"Er staat geen webadres`)
 }
 
 // linkNoteWith makes the inbox with one link, without fetching a page.

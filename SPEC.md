@@ -548,6 +548,10 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   `updated_at` blijft gelijk. Linknotities tellen niet mee bij Openstaande taken.
 - Op een onderwerppagina toont het blok van een linknotitie hoeveel links er te lezen
   zijn en de drie nieuwste titels.
+- De iPhone-opdracht staat klaar in `docs/iphone/Save to Notities.shortcut`
+  (ongetekend; de gebruiker tekent hem op een Mac met `shortcuts sign`). Bij het
+  importeren vraagt Opdrachten om het adres en het token. De opdracht toont `message`
+  uit het antwoord; daarom staat bij een fout de reden ook in `message`.
 
 ### Later
 

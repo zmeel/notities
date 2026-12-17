@@ -127,8 +127,10 @@ func cutRunes(text string, n int) string {
 	return string([]rune(text)[:n-1]) + "…"
 }
 
+// apiError answers with the problem as "error", and as "message" too, so the
+// iPhone shortcut shows it the same way as a success.
 func apiError(w http.ResponseWriter, status int, message string) {
-	writeJSON(w, status, map[string]string{"error": message})
+	writeJSON(w, status, map[string]string{"error": message, "message": message})
 }
 
 func writeJSON(w http.ResponseWriter, status int, value any) {

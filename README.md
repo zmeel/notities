@@ -58,25 +58,28 @@ Je hebt het API-token nodig (zie hieronder) en je iPhone moet Notities kunnen
 bereiken: thuis via het adres van de NAS, onderweg via de reverse proxy van DSM of
 Tailscale.
 
-De opdracht maken, in de app **Opdrachten**:
+De opdracht staat klaar in [`docs/iphone/Save to Notities.shortcut`](docs/iphone/Save%20to%20Notities.shortcut).
+Apple neemt alleen ondertekende opdrachten aan, dus onderteken hem eenmalig op een Mac
+(met je Apple ID aangemeld):
 
-1. Tik op **+** en noem de opdracht `Save to Notities`.
-2. Open de details van de opdracht (ⓘ) en zet **Toon in deelmenu** aan. Kies bij de
-   invoer alleen **URL's** en **Safari-webpagina's**.
-3. Optioneel, voor een opmerking: voeg **Vraag om invoer** toe met de vraag
-   `Opmerking?`.
-4. Voeg **Haal inhoud van URL op** toe (*Get Contents of URL*) met als URL
-   `https://<adres-van-notities>/api/links`. Tik op de pijl om meer te zien:
-   - **Methode**: `POST`
-   - **Headers**: `Authorization` met de waarde `Bearer <token>`
-   - **Hoofdtekst aanvraag**: `JSON`, met het tekstveld `url` = de variabele
-     **Invoer opdracht** (*Shortcut Input*), en zo je wilt `comment` = **Gevraagde
-     invoer**.
-5. Voeg **Haal woordenboekwaarde op** toe met de sleutel `message`, en daarna
-   **Toon melding** met die waarde. Je ziet dan bijvoorbeeld "Bewaard in Notities:
-   Zo maak je de perfecte focaccia".
+```sh
+cd ~/Downloads
+shortcuts sign --mode anyone --input "Save to Notities.shortcut" --output ~/Desktop/"Save to Notities.shortcut"
+```
 
-Werkt het niet, kijk dan in de melding: bij een fout staat de reden in `error`.
+Open daarna het bestand op je bureaublad. Opdrachten vraagt om het adres van Notities
+(bijvoorbeeld `http://192.168.1.10:5231`, zonder `/` aan het eind) en het API-token.
+Via iCloud staat de opdracht daarna ook op je iPhone; anders stuur je het getekende
+bestand met AirDrop naar je iPhone. "Save to Notities" staat dan in het deelmenu
+(soms onderaan, bij *Wijzig acties*).
+
+Zelf maken kan ook, in de app **Opdrachten**: zet *Toon in deelmenu* aan met als invoer
+alleen URL's, en voeg **Haal inhoud van URL op** toe met `POST` naar
+`<adres>/api/links`, de header `Authorization: Bearer <token>` en als JSON het veld
+`url` = **Invoer opdracht**. Toon daarna de waarde van `message` uit het antwoord met
+**Toon melding**.
+
+Werkt het niet, kijk dan in de melding: bij een fout staat daar de reden.
 
 ## API voor andere apps
 
