@@ -85,7 +85,9 @@ HTTPS, dus achter de reverse proxy, niet via `http://<adres>:8080`.
   te zien. Tik verder en je bent terug in de Markdown. De wachttijd stel je in bij
   **Instellingen** (0 zet het uit).
 - Bij **Instellingen** kies je ook welke vlakken de hoofdpagina toont, in welke rij
-  en in welke volgorde, en de regelafstand en de breedte van pagina's en tekst.
+  en in welke volgorde, en de regelafstand, tekstgrootte en breedte van pagina's en tekst.
+- Wil je één notitie anders, open dan bij het bewerken **Weergave van deze notitie**:
+  daar kies je voor die notitie een eigen regelafstand, tekstgrootte en breedte.
 - Met de knop rechtsboven (maan of zon) wissel je tussen licht en donker. Die keuze
   geldt alleen op dat apparaat; bij **Instellingen** zet je hem terug op "Zoals het
   apparaat".

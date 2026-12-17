@@ -56,12 +56,19 @@ func (s *Server) loadTopicPage(ctx context.Context, id int64) (topicData, error)
 }
 
 func (s *Server) renderInTopic(w http.ResponseWriter, r *http.Request, name, title string, topicID int64, data any) {
+	s.renderWithLook(w, r, name, title, topicID, data, nil)
+}
+
+// renderWithLook is renderInTopic for a page with its own look, such as a
+// note with a larger text than the settings page says.
+func (s *Server) renderWithLook(w http.ResponseWriter, r *http.Request, name, title string, topicID int64, data any, overrides look) {
 	p, err := s.basePage(w, r)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	p.Title, p.CurrentTopic, p.Data = title, topicID, data
+	p.Look = p.Look.with(overrides)
 	s.execute(w, r, name, "layout.html", p, http.StatusOK)
 }
 

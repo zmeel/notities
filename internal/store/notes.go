@@ -22,7 +22,8 @@ type Note struct {
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	Tags      []string
-	Columns   int // 1 to MaxColumns; text in more columns reads like a newspaper
+	Columns   int    // 1 to MaxColumns; text in more columns reads like a newspaper
+	Look      string // overrides of the look settings, such as "leading=loose"; the web package reads it
 }
 
 // MaxColumns is the most columns a note can be shown in.
@@ -39,7 +40,7 @@ type NoteInput struct {
 // noteColumns ends with the note's tags as one space-separated string;
 // tags never contain spaces.
 const noteColumns = `id, COALESCE(topic_id, 0), title, content, pinned, archived,
-	source, source_id, created_at, updated_at, column_count,
+	source, source_id, created_at, updated_at, column_count, look,
 	COALESCE((SELECT group_concat(tag, ' ') FROM note_tags WHERE note_id = notes.id), '')`
 
 func scanNote(row rowScanner) (Note, error) {
@@ -47,7 +48,7 @@ func scanNote(row rowScanner) (Note, error) {
 	var created, updated int64
 	var tags string
 	err := row.Scan(&n.ID, &n.TopicID, &n.Title, &n.Content, &n.Pinned, &n.Archived,
-		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &tags)
+		&n.Source, &n.SourceID, &created, &updated, &n.Columns, &n.Look, &tags)
 	n.CreatedAt, n.UpdatedAt = unix(created), unix(updated)
 	n.Tags = strings.Fields(tags)
 	return n, err
@@ -173,6 +174,15 @@ func (s *Store) SetColumns(ctx context.Context, id int64, columns int) error {
 	result, err := s.db.ExecContext(ctx, `UPDATE notes SET column_count = ? WHERE id = ?`, columns, id)
 	if err != nil {
 		return fmt.Errorf("set columns of note %d: %w", id, err)
+	}
+	return expectOneRow(result)
+}
+
+// SetLook stores how a note overrides the look settings.
+func (s *Store) SetLook(ctx context.Context, id int64, look string) error {
+	result, err := s.db.ExecContext(ctx, `UPDATE notes SET look = ? WHERE id = ?`, look, id)
+	if err != nil {
+		return fmt.Errorf("set look of note %d: %w", id, err)
 	}
 	return expectOneRow(result)
 }

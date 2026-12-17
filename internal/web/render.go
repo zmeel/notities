@@ -24,17 +24,21 @@ type page struct {
 	SearchTopic  int64  // search only within this topic (search page only)
 	Path         string // URL path, to highlight the current menu item
 	Flash        string // one-time message after an action
-	Look         string // classes on <html> for the chosen line spacing and widths
+	Look         look   // the line spacing, text size and widths, as classes on <html>
 	Theme        string // "light" or "dark" when chosen on this device, else ""
 	Data         any
 }
 
 // HTMLClass returns the classes for <html>: the look and the theme.
 func (p *page) HTMLClass() string {
-	if p.Theme == "" {
-		return p.Look
+	var classes []string
+	if p.Look != nil {
+		classes = append(classes, p.Look.classes())
 	}
-	return strings.TrimSpace(p.Look + " theme-" + p.Theme)
+	if p.Theme != "" {
+		classes = append(classes, "theme-"+p.Theme)
+	}
+	return strings.Join(classes, " ")
 }
 
 // loadPages parses each page in templates/pages together with the layout
@@ -82,7 +86,7 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 		return nil, err
 	}
 	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: popFlash(w, r), Path: r.URL.Path,
-		Look: settings.Look.classes()}, nil
+		Look: settings.Look}, nil
 }
 
 // execute renders into a buffer first, so a template error never leaves

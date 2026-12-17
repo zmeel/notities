@@ -44,6 +44,22 @@
     <input id="note-files" type="file" name="files" multiple data-file-input>
     <span class="hint" data-drop-hint>of plak of sleep een bestand in de tekst</span>
   </p>
+  <details class="note-look"{{if .Data.OwnLook}} open{{end}}>
+    <summary>Weergave van deze notitie</summary>
+    <p class="hint">Standaard volgt de notitie de keuzes bij <a href="/settings">Instellingen</a>.</p>
+    <div class="note-look-fields">
+      {{range .Data.Looks}}
+        {{$look := .}}
+        <p>
+          <label for="look-{{.Class}}">{{.Name}}</label>
+          <select id="look-{{.Class}}" name="look-{{.Class}}">
+            <option value=""{{if not .Chosen}} selected{{end}}>Standaard ({{.Global}})</option>
+            {{range .Options}}<option value="{{.Value}}"{{if eq .Value $look.Chosen}} selected{{end}}>{{.Label}}</option>{{end}}
+          </select>
+        </p>
+      {{end}}
+    </div>
+  </details>
   <p class="hint">
     Markdown: <code>## kop</code> · <code>- [ ] vinkje</code> · <code>**vet**</code> · <code>#tag</code> · <code>[[</code> om te linken
     · zonder titel wordt de eerste regel de titel

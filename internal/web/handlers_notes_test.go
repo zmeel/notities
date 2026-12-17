@@ -24,3 +24,21 @@ func TestNewNoteInColumns(t *testing.T) {
 	status, body := app.post("/notes", url.Values{"content": {"# Twee\n\nTekst"}, "columns": {"2"}})
 	expectPage(t, status, body, http.StatusOK, `class="markdown columns-2"`)
 }
+
+func TestNoteOverridesLook(t *testing.T) {
+	app := loggedIn(t)
+	app.post("/settings", url.Values{"preview": {"3"}, "page": {"narrow"}, "note": {"reading"}})
+	id := app.note(0, "# Groot\n\nTekst")
+	_, body := app.get(noteURL(id) + "/edit")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `<option value="" selected>Standaard (Leesbreedte)</option>`)
+	form := url.Values{"content": {"# Groot\n\nTekst"}, "look-size": {"larger"}, "look-note": {"full"}, "look-leading": {"bogus"}}
+	status, body := app.post(noteURL(id), form)
+	expectPage(t, status, body, http.StatusOK, `class="leading-normal size-larger page-full note-full"`)
+	if note, _ := app.store.Note(t.Context(), id); note.Look != "size=larger note=full" {
+		t.Errorf("look = %q", note.Look)
+	}
+	_, body = app.get(noteURL(id) + "/edit")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `<details class="note-look" open>`, `<option value="larger" selected>`)
+	_, body = app.get("/")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="leading-normal size-normal page-narrow note-reading"`)
+}

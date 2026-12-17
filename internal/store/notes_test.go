@@ -155,3 +155,15 @@ func TestSetColumns(t *testing.T) {
 	}
 	expectError(t, s.SetColumns(ctx, id+100, 2), ErrNotFound)
 }
+
+func TestSetLook(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	id := mustNote(t, s, 0, "Groot", "")
+	if err := s.SetLook(ctx, id, "size=large"); err != nil {
+		t.Fatal(err)
+	}
+	if note, _ := s.Note(ctx, id); note.Look != "size=large" {
+		t.Fatalf("look = %q, want size=large", note.Look)
+	}
+	expectError(t, s.SetLook(ctx, id+100, ""), ErrNotFound)
+}

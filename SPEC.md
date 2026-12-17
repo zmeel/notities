@@ -64,6 +64,7 @@ geplaatst; dat controleert de code bij elke verplaatsing.
 | `source_id` | TEXT | Het id in de bron. Samen met `source` uniek, zodat een import nooit dubbel wordt uitgevoerd. |
 | `created_at`, `updated_at` | INTEGER | Bij import overgenomen uit de bron. |
 | `column_count` | INTEGER | 1, 2 of 3: in hoeveel kolommen de tekst staat, zoals een krant. Standaard 1. |
+| `look` | TEXT | Eigen weergave van de notitie, bijvoorbeeld `leading=loose size=large note=reading`. Leeg = volgt Instellingen. |
 
 **Weergegeven titel**: de `title` als die is ingevuld. Anders de eerste regel tekst
 van de inhoud (buiten codeblokken), ingekort tot 80 tekens zonder Markdown-tekens.
@@ -114,7 +115,7 @@ opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 
 | Kolom | Type | Toelichting |
 |---|---|---|
-| `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `page_width` of `note_width`. |
+| `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `text_size`, `page_width` of `note_width`. |
 | `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `topics,recent,about;current,tasks;forgotten,image`: rijen gescheiden door `;`, vlakken door `,`. |
 
 ### notes_fts
@@ -163,6 +164,11 @@ gebruiker zijn Memos-notities kan importeren en indelen.
 - Per notitie in te stellen bij het bewerken: **Kolommen** (1, 2 of 3). Met meer
   kolommen loopt de tekst door zoals in een krant. Een kolom wordt nooit smaller dan
   ca. 17 rem; is daar geen plaats voor, dan komen er minder kolommen (op de telefoon één).
+- Per notitie in te stellen onder **Weergave van deze notitie** (uitklapblok in de
+  editor): regelafstand, tekstgrootte en breedte van de tekst. Elk staat op
+  "Standaard (…)" en volgt dan Instellingen. Kiest een notitie een eigen breedte, dan
+  geldt voor die notitie ook de volle paginabreedte, zodat alleen de notitie bepaalt
+  hoe breed ze is.
 
 #### 4.3 Verplaatsen
 
@@ -473,6 +479,7 @@ De vlakken:
     in die rij. Vlakken met dezelfde plaats houden de volgorde van de lijst; lege
     rijen vallen weg. Onder de lijst een schets van de huidige indeling.
   - **Weergave**: regelafstand (Compact 1,4 · Normaal 1,5 · Ruim 1,65 · Extra ruim 1,8),
+    tekstgrootte van notities (Klein 92% · Normaal · Groot 112% · Extra groot 125%),
     breedte van de pagina (Volle breedte · Breed 90 rem · Smal 68 rem) en breedte van
     de tekst van een notitie (Volle breedte · Breed 100 tekens · Leesbreedte 72 tekens).
     De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
@@ -636,6 +643,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Kolommen per notitie (1 tot 3), als kolom `column_count` bij de notitie | Wens van de gebruiker: een notitie als een krant. CSS-kolommen met een minimale breedte, zodat een smal scherm vanzelf één kolom toont. |
 | 2026-12-17 | Knop voor licht en donker thema, onthouden per apparaat in een cookie | Wens van de gebruiker. Per apparaat, omdat een telefoon en een laptop vaak anders staan. De server zet de class op `<html>`, dus geen flits bij het laden en geen JavaScript nodig. |
 | 2026-12-17 | Smallere pagina's en notities gecentreerd | Wens van de gebruiker: links uitgelijnd liet rechts een lege strook. Bij een notitie staat titel, tekst en inhoudsopgave samen in het midden; een lege kolom links als tegenwicht voor de inhoudsopgave maakte de tekst bij een smalle pagina te smal. |
+| 2026-12-17 | Regelafstand, tekstgrootte en breedte per notitie aan te passen; tekstgrootte ook algemeen | Wens van de gebruiker. Opgeslagen als één tekstkolom `look` bij de notitie, zodat er later makkelijk een keuze bij kan. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

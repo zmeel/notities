@@ -45,7 +45,7 @@ func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	s.renderInTopic(w, r, "note", data.Title, note.TopicID, data)
+	s.renderWithLook(w, r, "note", data.Title, note.TopicID, data, parseNoteLook(note.Look))
 }
 
 // noteView gathers everything the note page shows.
@@ -87,6 +87,25 @@ type noteForm struct {
 	Note          store.Note
 	PreviewDelay  int
 	ColumnChoices []int
+	Looks         []noteLookChoice
+	OwnLook       bool // the note overrides at least one look setting
+}
+
+// noteLookChoice is a look setting in the editor. Chosen is the note's own
+// value, or "" to follow the settings page, whose choice is Global.
+type noteLookChoice struct {
+	lookSetting
+	Chosen, Global string
+}
+
+func noteLookChoices(global look, note store.Note) []noteLookChoice {
+	overrides := parseNoteLook(note.Look)
+	var choices []noteLookChoice
+	for _, class := range noteLookClasses() {
+		setting, _ := noteLookSetting(class)
+		choices = append(choices, noteLookChoice{setting, overrides[class], global.label(setting)})
+	}
+	return choices
 }
 
 func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title string, note store.Note) {
@@ -95,7 +114,8 @@ func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title st
 		s.fail(w, r, err)
 		return
 	}
-	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000, ColumnChoices: columnChoices()}
+	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000, ColumnChoices: columnChoices(),
+		Looks: noteLookChoices(settings.Look, note), OwnLook: note.Look != ""}
 	s.renderInTopic(w, r, "note_form", title, note.TopicID, form)
 }
 
@@ -123,10 +143,31 @@ func (s *Server) storeNewNote(r *http.Request) (int64, error) {
 	if err := s.attachUploads(r, id, in); err != nil {
 		return 0, err
 	}
-	if columns := formColumns(r); columns > 1 {
-		return id, s.store.SetColumns(r.Context(), id, columns)
+	return id, s.saveNoteLook(r, id, store.Note{Columns: 1})
+}
+
+// saveNoteLook stores the columns and the look chosen in the editor, when
+// they differ from what the note had.
+func (s *Server) saveNoteLook(r *http.Request, id int64, before store.Note) error {
+	if columns := formColumns(r); columns != before.Columns {
+		if err := s.store.SetColumns(r.Context(), id, columns); err != nil {
+			return err
+		}
 	}
-	return id, nil
+	if own := noteLookFromForm(r).noteString(); own != before.Look {
+		return s.store.SetLook(r.Context(), id, own)
+	}
+	return nil
+}
+
+// noteLookFromForm reads the look-<class> fields of the editor; an empty
+// or unknown value follows the settings page.
+func noteLookFromForm(r *http.Request) look {
+	var pairs []string
+	for _, class := range noteLookClasses() {
+		pairs = append(pairs, class+"="+r.FormValue("look-"+class))
+	}
+	return parseNoteLook(strings.Join(pairs, " "))
 }
 
 // attachUploads stores the files sent with a new note and links them in
@@ -210,10 +251,8 @@ func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) 
 	if err := s.store.UpdateNote(r.Context(), note.ID, in); err != nil {
 		return err
 	}
-	if columns := formColumns(r); columns != note.Columns {
-		if err := s.store.SetColumns(r.Context(), note.ID, columns); err != nil {
-			return err
-		}
+	if err := s.saveNoteLook(r, note.ID, note); err != nil {
+		return err
 	}
 	if in.TopicID != note.TopicID {
 		_, err = s.store.MoveNotes(r.Context(), []int64{note.ID}, in.TopicID)

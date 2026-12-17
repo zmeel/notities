@@ -65,6 +65,7 @@
   --text-small: 0.8125rem;
   --text-body: 1rem;
   --text-reading: 1.03rem;
+  --text-scale: 1;         /* text size of notes, chosen on the settings page or per note */
   --leading: 1.5;          /* line height of all running text */
   --leading-tight: 1.25;   /* headings */
 
@@ -92,6 +93,9 @@ html.theme-dark  { color-scheme: dark; }
 html.leading-compact { --leading: 1.4; }
 html.leading-loose   { --leading: 1.65; }
 html.leading-looser  { --leading: 1.8; }
+html.size-small      { --text-scale: 0.92; }
+html.size-large      { --text-scale: 1.12; }
+html.size-larger     { --text-scale: 1.25; }
 html.page-wide       { --content-width: 90rem; }
 html.page-narrow     { --content-width: 68rem; }
 html.note-wide       { --note-width: 100ch; }
@@ -440,6 +444,14 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .editor-row #note-columns { flex: none; width: auto; }
 .editor-actions { display: flex; gap: 1rem; align-items: center; margin-left: auto; }
 
+.note-look { margin: 0.75rem 0; font-size: 0.9rem; }
+.note-look summary { cursor: pointer; color: var(--color-muted); }
+.note-look summary:hover { color: var(--color-text); }
+.note-look .hint { margin: 0.5rem 0; }
+.note-look-fields { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.note-look-fields p { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+.note-look-fields label { color: var(--color-muted); }
+
 .editor > label[for="topic-description"] { display: block; margin: 0.5rem 0 0.3rem; font-weight: 600; }
 
 .editor textarea {
@@ -544,7 +556,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
 .note-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--toc-gap); align-items: start; }
 .note-layout.has-toc { grid-template-columns: minmax(0, 1fr) var(--toc-width); }
 
-.markdown { font-size: var(--text-reading); line-height: var(--leading); max-width: var(--note-width); overflow-wrap: anywhere; }
+.markdown { font-size: calc(var(--text-reading) * var(--text-scale)); line-height: var(--leading); max-width: var(--note-width); overflow-wrap: anywhere; }
 .markdown > :first-child { margin-top: 0; }
 .markdown h1, .markdown h2 {
   font: 600 1.3rem/var(--leading-tight) var(--font-heading);
