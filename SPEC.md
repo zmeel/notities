@@ -152,7 +152,7 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   eerst, en ziet hoeveel notities en subonderwerpen er verhuizen.
 
 - **Pagina van een onderwerp**: titel, kruimelpad en beschrijving. Daaronder een
-  gekleurd vak per subonderwerp (in de eigen volgorde, twee naast elkaar, op de
+  gekleurd vak per subonderwerp (in de eigen volgorde, drie naast elkaar, op de
   telefoon onder elkaar) met de naam en het aantal notities, de vijf nieuwste notities
   die direct in dat subonderwerp staan (vastgemaakte eerst), de subonderwerpen daarvan
   als links, en "en nog N · Naar … →". Daarna de notities die direct in het onderwerp

@@ -667,7 +667,7 @@ input.title-input:focus { border-bottom-color: var(--color-link); box-shadow: no
    and the notes of the topic itself as cards. */
 .subtopic-panels {
   display: grid; gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(max(17rem, calc(50% - 0.5rem)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(15rem, calc((100% - 2rem) / 3)), 1fr));
 }
 .panel-title { color: inherit; }
 .panel h2 .count { font: 400 var(--text-small) var(--font-sans); color: var(--color-muted); }
