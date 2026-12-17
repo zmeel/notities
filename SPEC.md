@@ -151,6 +151,14 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   hoofdonderwerp was. Er gaat dus nooit een notitie verloren. De gebruiker bevestigt
   eerst, en ziet hoeveel notities en subonderwerpen er verhuizen.
 
+- **Pagina van een onderwerp**: titel, kruimelpad en beschrijving. Daaronder een
+  gekleurd vak per subonderwerp (in de eigen volgorde, twee naast elkaar, op de
+  telefoon onder elkaar) met de naam en het aantal notities, de vijf nieuwste notities
+  die direct in dat subonderwerp staan (vastgemaakte eerst), de subonderwerpen daarvan
+  als links, en "en nog N · Naar … →". Daarna de notities die direct in het onderwerp
+  staan als blokken: titel, ongeveer 300 tekens tekst, de eerste afbeelding als klein
+  plaatje, datum en tags. Vastgemaakte notities eerst, daarna de nieuwste.
+
 #### 4.2 Notities
 
 - Notitie aanmaken in een onderwerp of in Ongesorteerd.
@@ -178,7 +186,9 @@ Dit moet heel makkelijk zijn, want na de import moeten honderden notities een pl
   onderwerpen als ingesprongen boom, plus "Ongesorteerd".
 - **Meerdere notities**: in elke lijst met notities (onderwerp, Ongesorteerd,
   zoekresultaten, filter op tag) staat een selectievakje per notitie, een knop
-  "Alles selecteren" en een balk "Verplaats geselecteerde naar …".
+  "Alles selecteren" en een balk "Verplaats geselecteerde naar …". Op de pagina van
+  een onderwerp staat die balk onder de notities, onderaan de pagina; in de andere
+  lijsten bovenaan, waar hij in beeld blijft tijdens het aanvinken.
 - In dezelfde balk kan de gebruiker **meteen een nieuw onderwerp aanmaken** als doel,
   zodat hij niet eerst naar een ander scherm hoeft.
 - Na het verplaatsen blijft de gebruiker op dezelfde lijst, met een melding
@@ -664,6 +674,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Smallere pagina's en notities gecentreerd | Wens van de gebruiker: links uitgelijnd liet rechts een lege strook. Bij een notitie staat titel, tekst en inhoudsopgave samen in het midden; een lege kolom links als tegenwicht voor de inhoudsopgave maakte de tekst bij een smalle pagina te smal. |
 | 2026-12-17 | Regelafstand, tekstgrootte en breedte per notitie aan te passen; tekstgrootte ook algemeen | Wens van de gebruiker. Opgeslagen als één tekstkolom `look` bij de notitie, zodat er later makkelijk een keuze bij kan. |
 | 2026-12-17 | API met één vast token uit `.env` en één route om regels toe te voegen | Wens van de gebruiker: Move en Stap leggen inlogpogingen vast. Eén token past bij een app voor één gebruiker; meer routes kunnen later. |
+| 2026-12-17 | Onderwerppagina met een vak per subonderwerp en de eigen notities als blokken; verplaatsbalk onderaan | Wens van de gebruiker: een onderwerp leest als een kleine hoofdpagina. De notities per subonderwerp komen in één query (`ROW_NUMBER`), de eerste afbeeldingen ook. |
 | 2026-12-17 | Vak Vastgemaakt in plaats van Actueel; „vastzetten” heet overal „vastmaken” | Wens van de gebruiker. Actueel liet maar één notitie zien, die ook al bovenaan Recent gewijzigd stond. Een opgeslagen indeling met Actueel krijgt op die plek Vastgemaakt. |
 | 2026-12-17 | Tijdzone via `TZ`, met tijdzonegegevens in de binary | De container had geen tijdzones, dus tijden stonden in UTC. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |

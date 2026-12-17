@@ -30,11 +30,20 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"noteList":     newNoteList,
 		"topicOptions": topicOptions,
 		"byNoteCount":  byNoteCount,
-		"panel":        newHomePanel,
 	}
+	maps.Copy(funcs, panelFuncs())
 	maps.Copy(funcs, textFuncs())
 	maps.Copy(funcs, noteFuncs())
 	return funcs
+}
+
+// panelFuncs feed the panels and cards of the home page and topic pages.
+func panelFuncs() template.FuncMap {
+	return template.FuncMap{
+		"panel":     newHomePanel,
+		"subtopic":  newSubtopicPanel,
+		"noteCards": newNoteCardList,
+	}
 }
 
 // noteFuncs help to show notes, their files and their versions.

@@ -61,11 +61,8 @@
 {{end}}
 
 {{/* Pills that link to topics, such as the subtopics of a topic. */}}
-{{define "topic-pills"}}
-<ul class="pills">
-  {{range .}}<li><a class="pill" href="/topics/{{.ID}}">{{.Name}} <span class="count">{{.TotalCount}}</span></a></li>{{end}}
-</ul>
-{{end}}
+{{/* A day and month in a small block, as in a calendar. */}}
+{{define "date-badge"}}<time class="date-badge" datetime="{{.Format "2006-01-02"}}"><b>{{day .}}</b> {{month .}}</time>{{end}}
 
 {{/* The tabs above a note; pin and archive only on the reading page. */}}
 {{define "note-tabs"}}

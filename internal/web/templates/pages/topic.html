@@ -13,22 +13,69 @@
   {{with $.Data.Description}}<div class="markdown description">{{.}}</div>{{end}}
 {{end}}
 
-{{with $.Tree.Node .Data.Topic.ID}}{{with .Children}}
+{{$children := ($.Tree.Node .Data.Topic.ID).Children}}
+{{with $children}}
   <section class="section">
     <div class="section-heading">
       <h2>Subonderwerpen</h2>
       <a href="/topics/order?parent={{$.Data.Topic.ID}}">Volgorde aanpassen</a>
     </div>
-    {{template "topic-pills" .}}
+    <div class="subtopic-panels">
+      {{range $i, $child := .}}{{template "subtopic-panel" (subtopic $child (index $.Data.SubtopicNotes $child.ID) $i)}}{{end}}
+    </div>
   </section>
-{{end}}{{end}}
+{{end}}
 
 <section class="section">
-  <h2>Notities</h2>
-  {{if or .Data.Notes (not ($.Tree.Node .Data.Topic.ID).Children)}}
-    {{template "note-list" (noteList .Data.Notes .Tree (printf "/topics/%d" .Data.Topic.ID) false)}}
+  <h2>{{if $children}}Notities in {{.Data.Topic.Name}}{{else}}Notities{{end}}</h2>
+  {{if .Data.Cards}}
+    {{template "note-cards" (noteCards .Data.Cards .Tree (printf "/topics/%d" .Data.Topic.ID))}}
+  {{else if $children}}
+    <p class="empty">Geen notities direct in {{.Data.Topic.Name}}; ze staan in de subonderwerpen.</p>
   {{else}}
-    <p class="empty">Geen notities direct onder {{.Data.Topic.Name}}; ze staan in de subonderwerpen.</p>
+    <p class="empty">Nog geen notities. <a href="/notes/new?topic={{.Data.Topic.ID}}">Schrijf de eerste</a>.</p>
   {{end}}
 </section>
+{{end}}
+
+{{/* The panel of one subtopic: its newest notes and its own subtopics. */}}
+{{define "subtopic-panel"}}
+<section class="panel {{.Color}}">
+  <h2><a class="panel-title" href="/topics/{{.Topic.ID}}">{{.Topic.Name}}</a> <span class="count">{{.Topic.TotalCount}}</span></h2>
+  {{with .Notes}}
+    <ul class="dated-list">
+      {{range .}}<li>{{template "date-badge" .UpdatedAt}}<span><a href="/notes/{{.ID}}">{{title .}}</a></span></li>{{end}}
+    </ul>
+  {{else}}
+    {{if not .Topic.Children}}<p class="empty">Nog geen notities.</p>{{end}}
+  {{end}}
+  {{with .Topic.Children}}
+    <p class="panel-meta">{{if eq (len .) 1}}Subonderwerp{{else}}Subonderwerpen{{end}}:
+      {{range $i, $c := .}}{{if $i}}, {{end}}<a href="/topics/{{.ID}}">{{.Name}}</a> ({{.TotalCount}}){{end}}</p>
+  {{end}}
+  <p class="panel-more">{{with .Hidden}}en nog {{.}} · {{end}}<a href="/topics/{{.Topic.ID}}">Naar {{.Topic.Name}} →</a></p>
+</section>
+{{end}}
+
+{{/* The notes of a topic as cards with the start of their text. The move
+     controls come after the cards, at the bottom of the page. */}}
+{{define "note-cards"}}
+<form method="post" action="/notes/move" class="move-form" data-move-form>
+  <input type="hidden" name="back" value="{{.Back}}">
+  <div class="note-cards">
+    {{range .Cards}}{{$id := .Note.ID}}
+      <article class="note-card">
+        <input type="checkbox" name="id" value="{{.Note.ID}}" aria-label="Selecteer {{title .Note}}">
+        <div class="note-card-body">
+          {{with .Image}}<a class="panel-thumb" href="/notes/{{$id}}"><img src="{{fileURL .}}" alt="" loading="lazy"></a>{{end}}
+          <h3><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h3>
+          {{with .Excerpt}}<p>{{.}} <a class="read-more" href="/notes/{{$id}}">(Lees verder)</a></p>{{end}}
+          <p class="note-meta">{{if .Note.Pinned}}<span class="badge">vastgemaakt</span> {{end}}{{ago .Note.UpdatedAt}}
+            {{range .Note.Tags}}<span class="tag">#{{.}}</span> {{end}}</p>
+        </div>
+      </article>
+    {{end}}
+  </div>
+  {{template "move-bar" .}}
+</form>
 {{end}}

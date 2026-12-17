@@ -1,9 +1,7 @@
 package web
 
 import (
-	"context"
 	"errors"
-	"html/template"
 	"net/http"
 	"strings"
 
@@ -22,12 +20,6 @@ func (s *Server) topicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /topics/{id}/delete", s.deleteTopic)
 }
 
-type topicData struct {
-	Topic       store.Topic
-	Description template.HTML
-	Notes       []store.Note
-}
-
 func (s *Server) showTopic(w http.ResponseWriter, r *http.Request) {
 	id, err := pathID(r)
 	var data topicData
@@ -39,20 +31,6 @@ func (s *Server) showTopic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.renderInTopic(w, r, "topic", data.Topic.Name, id, data)
-}
-
-// loadTopicPage reads a topic, its rendered description and its notes.
-func (s *Server) loadTopicPage(ctx context.Context, id int64) (topicData, error) {
-	topic, err := s.store.Topic(ctx, id)
-	if err != nil {
-		return topicData{}, err
-	}
-	description, err := s.renderLinked(ctx, topic.Description, id)
-	if err != nil {
-		return topicData{}, err
-	}
-	notes, err := s.store.Notes(ctx, store.NoteFilter{TopicID: id})
-	return topicData{Topic: topic, Description: description, Notes: notes}, err
 }
 
 func (s *Server) renderInTopic(w http.ResponseWriter, r *http.Request, name, title string, topicID int64, data any) {

@@ -139,8 +139,6 @@
   <p class="panel-meta">Bijgewerkt {{ago .Note.UpdatedAt}}</p>
 {{end}}
 
-{{define "date-badge"}}<time class="date-badge" datetime="{{.Format "2006-01-02"}}"><b>{{day .}}</b> {{month .}}</time>{{end}}
-
 {{define "topic-index"}}
   {{if .Tree.Roots}}
     <div class="panel-scroll" tabindex="0" aria-label="Hoofdonderwerpen, de grootste eerst">
