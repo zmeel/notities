@@ -46,6 +46,38 @@ app dus achter een reverse proxy met HTTPS (bijvoorbeeld die van de NAS). Wil je
 eerst zonder HTTPS testen op je eigen netwerk, zet dan in `compose.yaml`
 `NOTITIES_SECURE_COOKIE: "false"` aan.
 
+## API voor andere apps
+
+Andere apps, zoals Move en Stap, kunnen een regel toevoegen aan een notitie,
+bijvoorbeeld elke inlogpoging. Zet daarvoor een token in `.env` en start opnieuw:
+
+```sh
+cd /volume1/docker/notities
+echo "NOTITIES_API_TOKEN=$(openssl rand -hex 24)" | sudo tee -a .env
+sudo docker compose up -d
+sudo grep NOTITIES_API_TOKEN .env   # dit token geef je aan Move en Stap
+```
+
+Een app stuurt dan:
+
+```sh
+curl -X POST http://<adres-van-de-nas>:8080/api/log \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"note": "Inlogpogingen", "text": "Move · gelukt · jan · 192.168.1.20"}'
+```
+
+- `note` is de titel van de notitie. Bestaat die nog niet, dan wordt ze gemaakt
+  (in Ongesorteerd; verplaatsen mag, ze wordt op titel teruggevonden).
+- `text` komt als één regel onderaan: `- 2026-12-17 09:30:12 · Move · gelukt · …`.
+- Optioneel `"time": "2026-12-17T09:30:12+01:00"` voor het moment zelf.
+- Antwoord: `201` (notitie gemaakt) of `200`, met `{"note": 12, "url": "/notes/12"}`.
+  Fout: `400` (verkeerde invoer), `401` (verkeerd token) of `404` (API staat uit),
+  met `{"error": "…"}`.
+- Zulke regels tellen niet als bewerking: de notitie springt niet bovenaan bij
+  "Recent gewijzigd" en er komen geen versies in de geschiedenis. Archiveer je de
+  notitie, dan blijven er gewoon regels bij komen, maar staat ze niet in de lijsten.
+
 ## Memos importeren
 
 1. Stop Memos, zodat alle wijzigingen in `memos_prod.db` zelf staan. Kopieer dan
@@ -140,3 +172,5 @@ golangci-lint run
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
+| `NOTITIES_API_TOKEN` | leeg | Token voor `/api/log` (minstens 20 tekens); leeg = API uit |
+| `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

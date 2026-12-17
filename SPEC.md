@@ -493,6 +493,22 @@ De vlakken:
 - Instellingen staan in de tabel `settings`. Wat nooit is opgeslagen, krijgt de
   standaardwaarde.
 
+#### 4.22 API voor andere apps
+
+- `POST /api/log` voegt één regel toe aan een notitie. Bedoeld voor andere eigen
+  apps (Move, Stap) die bijvoorbeeld elke inlogpoging vastleggen.
+- Toegang met `Authorization: Bearer <NOTITIES_API_TOKEN>`, zonder sessie. Zonder
+  token staat de API uit (404). Het token wordt in constante tijd vergeleken.
+- Invoer (JSON, max. 16 kB): `note` (titel, max. 200 tekens), `text` (wordt één regel,
+  max. 1000 tekens) en optioneel `time` (RFC 3339).
+- De notitie wordt op titel gezocht (hoofdletters tellen niet; een actieve gaat voor
+  een gearchiveerde). Bestaat ze niet, dan wordt ze in Ongesorteerd gemaakt.
+- De regel komt onderaan: `- 2026-12-17 09:30:12 · tekst`, in de tijdzone van `TZ`.
+- Zo'n regel is geen bewerking: geen versie in de geschiedenis en `updated_at` blijft
+  gelijk, zodat een lognotitie niet steeds bovenaan "Recent gewijzigd" staat.
+- Antwoord in JSON: `201` of `200` met `{"note": id, "url": "/notes/id"}`, anders
+  `{"error": "…"}` met 400, 401 of 404.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -507,6 +523,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /` | Hoofdpagina met de vlakken uit de instellingen |
 | `GET /settings`, `POST /settings` | Instellingen bekijken en opslaan |
 | `POST /settings/reset` | Instellingen terug naar de standaard |
+| `POST /api/log` | Regel toevoegen aan een notitie, voor andere apps (token, geen sessie) |
 | `POST /theme` | Licht of donker thema kiezen op dit apparaat, en terug naar de pagina |
 | `GET /tasks` | Alle openstaande taken, per notitie |
 | `GET /export` | Alle notities als zip met Markdown-bestanden |
@@ -556,6 +573,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand, en van de bijlagen per keer opslaan |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
+| `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` gebruiken, minstens 20 tekens. Leeg = API uit |
+| `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
 ## 7. Kwaliteitseisen
 
@@ -644,6 +663,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Knop voor licht en donker thema, onthouden per apparaat in een cookie | Wens van de gebruiker. Per apparaat, omdat een telefoon en een laptop vaak anders staan. De server zet de class op `<html>`, dus geen flits bij het laden en geen JavaScript nodig. |
 | 2026-12-17 | Smallere pagina's en notities gecentreerd | Wens van de gebruiker: links uitgelijnd liet rechts een lege strook. Bij een notitie staat titel, tekst en inhoudsopgave samen in het midden; een lege kolom links als tegenwicht voor de inhoudsopgave maakte de tekst bij een smalle pagina te smal. |
 | 2026-12-17 | Regelafstand, tekstgrootte en breedte per notitie aan te passen; tekstgrootte ook algemeen | Wens van de gebruiker. Opgeslagen als één tekstkolom `look` bij de notitie, zodat er later makkelijk een keuze bij kan. |
+| 2026-12-17 | API met één vast token uit `.env` en één route om regels toe te voegen | Wens van de gebruiker: Move en Stap leggen inlogpogingen vast. Eén token past bij een app voor één gebruiker; meer routes kunnen later. |
+| 2026-12-17 | Tijdzone via `TZ`, met tijdzonegegevens in de binary | De container had geen tijdzones, dus tijden stonden in UTC. |
 | 2026-12-16 | App in `/volume1/docker/notities`, data in de submap `data/`; container draait als root | Eén map voor alles; `git pull` raakt de data niet. Werkt zonder de rechten op de NAS aan te passen. |
 
 ## 10. Open vragen

@@ -15,7 +15,10 @@ import (
 	"github.com/zmeel/notities/internal/store"
 )
 
-const testPassword = "geheim"
+const (
+	testPassword = "geheim"
+	testAPIToken = "een-lang-genoeg-test-token"
+)
 
 // testApp is a running server with a browser-like client that keeps cookies.
 type testApp struct {
@@ -35,7 +38,7 @@ func newTestApp(t *testing.T) *testApp {
 	}
 	t.Cleanup(func() { _ = st.Close() })
 	cfg := Config{Password: testPassword, UploadDir: filepath.Join(dir, "uploads"),
-		FilesDir: filepath.Join(dir, "files"), MaxUpload: 10 << 20}
+		FilesDir: filepath.Join(dir, "files"), MaxUpload: 10 << 20, APIToken: testAPIToken}
 	srv, err := New(cfg, st)
 	if err != nil {
 		t.Fatal(err)

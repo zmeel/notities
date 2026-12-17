@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"sync"
 
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/markdown"
@@ -25,6 +26,7 @@ type Config struct {
 	MemosDir     string // where the user copies files that Memos kept on disk
 	BackupDir    string // where the daily copies of the database are kept
 	MaxUpload    int64  // maximum size of an uploaded file in bytes
+	APIToken     string // lets other apps use /api/; empty turns the API off
 }
 
 // Server handles all HTTP requests of the app.
@@ -36,6 +38,7 @@ type Server struct {
 	pages    map[string]*template.Template
 	limiter  *loginLimiter
 	handler  http.Handler
+	logLock  sync.Mutex // see appendLog
 
 	static       fs.FS  // the embedded static directory
 	assetVersion string // fingerprint of the static files, see assetVersion
@@ -77,6 +80,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /sw.js", s.serviceWorker)
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.HandleFunc("POST /login", s.login)
+	s.apiRoutes(mux)
 	mux.Handle("/", s.requireLogin(s.appRoutes()))
 	return http.NewCrossOriginProtection().Handler(mux)
 }

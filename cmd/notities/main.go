@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"syscall"
 	"time"
+	_ "time/tzdata" // the container has no time zone files; TZ needs these
 
 	"github.com/zmeel/notities/internal/backup"
 	"github.com/zmeel/notities/internal/files"
@@ -73,9 +74,9 @@ func loadConfig() (config, error) {
 }
 
 func loadWebConfig(data string) (web.Config, error) {
-	password := os.Getenv("NOTITIES_PASSWORD")
-	if password == "" {
-		return web.Config{}, errors.New("NOTITIES_PASSWORD is not set")
+	password, token, err := secrets()
+	if err != nil {
+		return web.Config{}, err
 	}
 	maxUpload, err := maxUploadBytes()
 	if err != nil {
@@ -89,7 +90,21 @@ func loadWebConfig(data string) (web.Config, error) {
 		MemosDir:     filepath.Join(data, "memos"),
 		BackupDir:    filepath.Join(data, "backups"),
 		MaxUpload:    maxUpload,
+		APIToken:     token,
 	}, nil
+}
+
+// secrets reads the login password and the token other apps use for
+// /api/. An empty token turns the API off; a short one is easy to guess.
+func secrets() (password, token string, err error) {
+	password, token = os.Getenv("NOTITIES_PASSWORD"), os.Getenv("NOTITIES_API_TOKEN")
+	if password == "" {
+		return "", "", errors.New("NOTITIES_PASSWORD is not set")
+	}
+	if token != "" && len(token) < web.MinAPITokenSize {
+		return "", "", fmt.Errorf("NOTITIES_API_TOKEN must be at least %d characters", web.MinAPITokenSize)
+	}
+	return password, token, nil
 }
 
 // backupCount is how many daily copies to keep; 0 turns backups off.
