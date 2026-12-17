@@ -5,8 +5,16 @@
     <span class="tabs-spacer"></span>
     <a class="tab" href="/topics/{{.ID}}" aria-current="page">Lezen</a>
     <a class="tab" href="/topics/{{.ID}}/edit">Bewerken</a>
-    <a class="tab" href="/notes/new?topic={{.ID}}">Nieuwe notitie</a>
-    <a class="tab" href="/topics/new?parent={{.ID}}">Subonderwerp</a>
+    <a class="tab tab-extra" href="/notes/new?topic={{.ID}}">Nieuwe notitie</a>
+    <a class="tab tab-extra" href="/topics/new?parent={{.ID}}">Subonderwerp</a>
+    {{/* On a phone these go behind "⋯", next to the arrow up. */}}
+    <details class="tab-menu" data-menu-dismiss>
+      <summary class="tab-action" aria-label="Meer acties" title="Meer acties">{{template "icon-more"}}</summary>
+      <div class="tab-menu-items">
+        <a class="tab-action" href="/notes/new?topic={{.ID}}">{{template "icon-plus"}}<span>Nieuwe notitie</span></a>
+        <a class="tab-action" href="/topics/new?parent={{.ID}}">{{template "icon-plus"}}<span>Subonderwerp</span></a>
+      </div>
+    </details>
   </nav>
   <h1 class="page-title">{{.Name}}</h1>
   {{with $.Data.Description}}<div class="markdown description">{{.}}</div>{{end}}
@@ -68,7 +76,7 @@
         <div class="note-card-body">
           {{with .Image}}<a class="panel-thumb" href="/notes/{{$id}}"><img src="{{fileURL .}}" alt="" loading="lazy"></a>{{end}}
           <h3><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h3>
-          {{with .Excerpt}}<p>{{.}} <a class="read-more" href="/notes/{{$id}}">(Lees verder)</a></p>{{end}}
+          {{with .Excerpt}}<p>{{.}}</p>{{end}}
           <p class="note-meta">{{if .Note.Pinned}}<span class="badge">vastgemaakt</span> {{end}}{{ago .Note.UpdatedAt}}
             {{range .Note.Tags}}<span class="tag">#{{.}}</span> {{end}}</p>
         </div>

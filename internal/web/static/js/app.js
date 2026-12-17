@@ -8,6 +8,7 @@ const PREVIEW_DELAY = 3000; // milliseconds; the editor form normally gives its 
 const DRAFT_PREFIX = "notities.draft.";
 const FLASH_SECONDS = 4;
 const TITLE_HINT_LENGTH = 80;
+const FAB_SCROLL_STEP = 8; // pixels of scrolling before the + button reacts
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
@@ -186,6 +187,7 @@ async function refreshQuickResults(input, panel, state) {
     const response = await fetch("/search?" + params, { signal: state.request.signal });
     if (!response.ok) return;
     panel.innerHTML = await response.text();
+    input.removeAttribute("aria-activedescendant");
     showQuickPanel(input, panel, true);
   } catch (error) {
     if (error.name !== "AbortError") throw error;
@@ -195,6 +197,7 @@ async function refreshQuickResults(input, panel, state) {
 function showQuickPanel(input, panel, open) {
   panel.hidden = !open;
   input.setAttribute("aria-expanded", String(open));
+  if (!open) input.removeAttribute("aria-activedescendant");
 }
 
 // chooseQuickResult moves the highlight with the arrow keys and opens the
@@ -212,10 +215,18 @@ function chooseQuickResult(event, input, panel) {
   if (!step || panel.hidden || items.length === 0) return;
   event.preventDefault();
   const next = (current + step + items.length + (current < 0 && step < 0 ? 1 : 0)) % items.length;
+  highlightQuickItem(input, items, next);
+}
+
+// highlightQuickItem marks one result, also for screen readers: the focus
+// stays in the search field, which names the marked result.
+function highlightQuickItem(input, items, next) {
   items.forEach((item, i) => {
+    item.id ||= "quick-item-" + i;
     item.classList.toggle("is-active", i === next);
     item.setAttribute("aria-selected", String(i === next));
   });
+  input.setAttribute("aria-activedescendant", items[next].id);
 }
 
 // Makes task checkboxes clickable. In a note the page shows them in the
@@ -383,7 +394,7 @@ function setupTitleHint() {
   if (!title || !editor) return;
   editor.addEventListener("input", () => {
     const first = editor.value.split("\n").map((line) => line.replace(/^#+\s*/, "").trim()).find(Boolean);
-    title.placeholder = first ? first.slice(0, TITLE_HINT_LENGTH) + " · automatisch" : title.dataset.titleHint;
+    title.placeholder = first ? first.slice(0, TITLE_HINT_LENGTH) : title.dataset.titleHint;
   });
 }
 
@@ -526,6 +537,7 @@ async function showPreview(form, preview, state, asked = false) {
   const before = pointAt(editor, ratio);
   editor.classList.add("is-previewing");
   preview.hidden = false;
+  markPreviewButton(form, true);
   window.scrollBy(0, pointAt(preview, ratio) - before);
 }
 
@@ -563,11 +575,21 @@ function showPendingImages(preview, form, state) {
   }
 }
 
+// markPreviewButton names what the button does next: show the preview, or
+// go back to the text.
+function markPreviewButton(form, previewing) {
+  const button = form.querySelector("[data-preview-toggle]");
+  if (!button) return;
+  button.textContent = previewing ? "Bewerken" : "Voorbeeld";
+  button.classList.toggle("is-on", previewing);
+}
+
 function hidePreview(editor, preview, state) {
   state.request++; // a preview still on its way is no longer wanted
   if (preview.hidden) return;
   preview.hidden = true;
   editor.classList.remove("is-previewing");
+  markPreviewButton(editor.form, false);
   window.scrollTo(0, state.scrollY);
   state.imageURLs.forEach((url) => URL.revokeObjectURL(url));
   state.imageURLs = [];
@@ -678,6 +700,32 @@ function setupTopicToggle() {
 }
 
 // setupConfirmations asks before forms with data-confirm are sent.
+// setupFabScroll moves the new-note button away while you scroll down, so it
+// does not cover what you read, and brings it back when you scroll up.
+function setupFabScroll() {
+  const fab = document.querySelector(".fab");
+  if (!fab) return;
+  let last = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - last) < FAB_SCROLL_STEP) return;
+    fab.classList.toggle("is-tucked", y > last && y > FAB_SCROLL_STEP * 10);
+    last = y;
+  }, { passive: true });
+}
+
+// setupMenuDismiss closes small menus (a details element) with a click
+// elsewhere or with Escape, as menus usually do.
+function setupMenuDismiss() {
+  const menus = [...document.querySelectorAll("details[data-menu-dismiss]")];
+  if (menus.length === 0) return;
+  const close = (keep) => menus.forEach((menu) => { if (menu !== keep) menu.open = false; });
+  document.addEventListener("click", (event) => close(menus.find((menu) => menu.contains(event.target))));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close(null);
+  });
+}
+
 function setupConfirmations() {
   document.addEventListener("submit", (event) => {
     const message = event.target.dataset && event.target.dataset.confirm;
@@ -712,4 +760,6 @@ setupUnsavedWarning();
 setupDrafts();
 setupEditorBar();
 setupTopicToggle();
+setupFabScroll();
+setupMenuDismiss();
 registerServiceWorker();

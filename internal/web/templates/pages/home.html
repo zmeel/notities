@@ -135,7 +135,7 @@
 {{define "note-block"}}
   {{with .Image}}<a class="panel-thumb" href="/notes/{{$.Note.ID}}"><img src="{{fileURL .}}" alt="" loading="lazy"></a>{{end}}
   <h3><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h3>
-  <p>{{.Excerpt}} <a class="read-more" href="/notes/{{.Note.ID}}">(Lees verder)</a></p>
+  <p>{{.Excerpt}}</p>
   <p class="panel-meta">Bijgewerkt {{ago .Note.UpdatedAt}}</p>
 {{end}}
 

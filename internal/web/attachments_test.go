@@ -42,7 +42,7 @@ func TestUploadReplacesPlaceholder(t *testing.T) {
 	fields := map[string]string{"title": "Tuin", "content": "Voor:\n![voor](bijlage:voor%20%281%29.png)\nEinde"}
 	status, body := app.postNote("/notes", fields, upload{"voor (1).png", pngHeader}, upload{"lijst.txt", []byte("hark")})
 	expectPage(t, status, body, http.StatusOK, `<img src="/files/1/voor%20%281%29.png"`,
-		"Bijlagen", "lijst.txt", `href="/files/2/lijst.txt"`)
+		"Bijlagen", "lijst.txt", `href="/files/2/lijst.txt"`, "1 afbeelding staat in de tekst")
 	note, _ := app.store.Note(t.Context(), 1)
 	want := "Voor:\n![voor](/files/1/voor%20%281%29.png)\nEinde\n\n[lijst.txt](/files/2/lijst.txt)"
 	if note.Content != want {

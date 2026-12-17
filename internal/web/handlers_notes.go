@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"fmt"
 	"html/template"
 	"net/http"
 	"strconv"
@@ -30,10 +31,11 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 type noteData struct {
 	Note        store.Note
 	Title       string
-	HTML        template.HTML // the text below the title
-	Backlinks   []store.Note  // notes that link to this one
-	Attachments []store.Attachment
-	Links       *linkView // only for a link note
+	HTML        template.HTML      // the text below the title
+	Backlinks   []store.Note       // notes that link to this one
+	Attachments []store.Attachment // the files below the note
+	InText      []store.Attachment // pictures the text already shows, folded away
+	Links       *linkView          // only for a link note
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -58,12 +60,27 @@ func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error
 	html, err := s.renderLinked(ctx, body, note.TopicID)
 	backlinks, backlinksErr := s.store.Backlinks(ctx, note.ID)
 	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
-	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks, Attachments: attachments}
+	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
+	data.Attachments, data.InText = splitInText(note.Content, attachments)
 	var linksErr error
 	if note.Kind == store.KindLinks {
 		data.Links, linksErr = s.linkView(ctx, note)
 	}
 	return data, errors.Join(err, backlinksErr, attachmentsErr, linksErr)
+}
+
+// splitInText separates the pictures that the text shows from the other
+// attachments, so a picture is not shown a second time below the note.
+// Other files stay below it: there they show their size and type.
+func splitInText(content string, all []store.Attachment) (apart, inText []store.Attachment) {
+	for _, a := range all {
+		if isImage(a) && strings.Contains(content, fmt.Sprintf("](/files/%d/", a.ID)) {
+			inText = append(inText, a)
+		} else {
+			apart = append(apart, a)
+		}
+	}
+	return apart, inText
 }
 
 // loadNote reads the note from the {id} in the URL. When that fails it has

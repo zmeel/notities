@@ -27,7 +27,7 @@ type page struct {
 	Look         look    // the line spacing, text size and widths, as classes on <html>
 	Theme        string  // "light" or "dark" when chosen on this device, else ""
 	Up           *upLink // the arrow to the level above; nil on the home page
-	Crumbs       *trail  // the full path above the page, shown instead of Up on wide screens
+	Crumbs       *trail  // the path to the level above, shown instead of Up on wide screens
 	Data         any
 }
 
@@ -122,7 +122,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 
 // showError renders the error page with a message for the user.
 func (s *Server) showError(w http.ResponseWriter, r *http.Request, status int, message string) {
-	p := &page{LoggedIn: true, Title: "Fout", Tree: &store.Tree{}, Data: message, Up: homeUp()}
+	p := &page{LoggedIn: true, Title: "Fout", Tree: &store.Tree{}, Data: message, Up: homeUp(), Crumbs: &trail{}}
 	if tree, treeErr := s.store.Tree(r.Context()); treeErr == nil {
 		p.Tree = tree
 	}

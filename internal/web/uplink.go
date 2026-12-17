@@ -78,27 +78,65 @@ func topicFormUp(tree *store.Tree, topic store.Topic) *upLink {
 	return topicUp(tree, topic.ParentID)
 }
 
-// placeIn sets where the page lives: the arrow up and, for pages in the
-// topic tree, the breadcrumb.
+// placeIn sets where the page lives: the arrow up for a phone and the
+// breadcrumb for wider screens. Both lead to the same level above.
 func (p *page) placeIn(data any) {
 	p.Up = pageUp(p.Tree, data)
 	p.Crumbs = pageCrumbs(p.Tree, data)
 }
 
-// pageCrumbs returns the breadcrumb for notes and topics. A main topic gets
-// none: its only step would be the home page, which the arrow already shows.
+// pageCrumbs returns the path from the home page to the level above the
+// page: the last step is where the arrow up leads.
 func pageCrumbs(tree *store.Tree, data any) *trail {
 	var path trail
 	switch d := data.(type) {
 	case noteData:
 		path = crumbs(tree, d.Note.TopicID, true)
+	case noteForm:
+		path = noteFormCrumbs(tree, d.Note)
+	case historyData:
+		path = noteCrumbs(tree, d.Note)
+	case versionData:
+		path = noteCrumbs(tree, d.Note).then(upLink{fmt.Sprintf("/notes/%d/history", d.Note.ID), "Geschiedenis"})
 	case topicData:
 		path = crumbs(tree, d.Topic.ID, false)
+	case topicForm:
+		path = topicFormCrumbs(tree, d.Topic)
 	case orderData:
-		path = crumbs(tree, d.Parent.ID, true)
-	}
-	if len(path.Steps) == 0 {
-		return nil
+		path = topicCrumbs(tree, d.Parent.ID)
 	}
 	return &path
+}
+
+// then returns the trail with one more step at the end.
+func (t trail) then(step upLink) trail {
+	steps := append(t.Steps[:len(t.Steps):len(t.Steps)], crumb{step.Label, step.Href})
+	return trail{Steps: steps}
+}
+
+// topicCrumbs is the path up to and including a topic; none for the top.
+func topicCrumbs(tree *store.Tree, topicID int64) trail {
+	if topicID == 0 {
+		return trail{}
+	}
+	return crumbs(tree, topicID, true)
+}
+
+// noteCrumbs is the path up to and including a note.
+func noteCrumbs(tree *store.Tree, note store.Note) trail {
+	return crumbs(tree, note.TopicID, true).then(*noteUp(note))
+}
+
+func noteFormCrumbs(tree *store.Tree, note store.Note) trail {
+	if note.ID != 0 {
+		return noteCrumbs(tree, note)
+	}
+	return topicCrumbs(tree, note.TopicID)
+}
+
+func topicFormCrumbs(tree *store.Tree, topic store.Topic) trail {
+	if topic.ID != 0 {
+		return topicCrumbs(tree, topic.ID)
+	}
+	return topicCrumbs(tree, topic.ParentID)
 }

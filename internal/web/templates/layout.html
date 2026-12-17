@@ -31,7 +31,7 @@
           <label class="visually-hidden" for="search-input">Zoeken</label>
           <input id="search-input" type="search" name="q" value="{{.Query}}"
                  placeholder="Doorzoek je notities" autocomplete="off"
-                 aria-controls="quick-results" aria-expanded="false">
+                 role="combobox" aria-autocomplete="list" aria-controls="quick-results" aria-expanded="false">
           {{with .SearchTopic}}<input type="hidden" name="topic" value="{{.}}">{{end}}
           <kbd aria-hidden="true">/</kbd>
           <div class="quick-panel" id="quick-results" data-quick-results hidden></div>
@@ -42,7 +42,7 @@
         </form>
       </header>
       <main id="main" class="view">
-        {{with .Up}}<a class="up-link{{if $.Crumbs}} has-trail{{end}}" href="{{.Href}}" title="Terug naar {{.Label}}">{{template "icon-arrow-left"}}<span>{{.Label}}</span></a>{{end}}
+        {{with .Up}}<a class="up-link" href="{{.Href}}" title="Terug naar {{.Label}}">{{template "icon-arrow-left"}}<span>{{.Label}}</span></a>{{end}}
         {{with .Crumbs}}{{template "breadcrumb" .}}{{end}}
         {{with .Flash}}{{template "flash" .}}{{end}}
         {{template "content" .}}

@@ -18,23 +18,18 @@
   <aside class="toc" data-toc hidden aria-label="Inhoud"></aside>
 </div>
 
-{{with .Data.Attachments}}
+{{if or .Data.Attachments .Data.InText}}
 <section class="section attachments" id="bijlagen">
+  {{with .Data.Attachments}}
   <h2>Bijlagen</h2>
-  <ul class="attachment-grid">
-    {{range .}}
-    <li class="attachment">
-      <a class="attachment-preview" href="{{fileURL .}}">
-        {{if isImage .}}<img src="{{fileURL .}}" alt="" loading="lazy">{{else}}{{template "icon-file"}}{{end}}
-      </a>
-      <span class="attachment-name"><a href="{{fileURL .}}">{{.Filename}}</a></span>
-      <span class="attachment-meta">{{fileSize .Size}}</span>
-      <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
-        <button type="submit" class="link-button">Verwijderen</button>
-      </form>
-    </li>
-    {{end}}
-  </ul>
+  <ul class="attachment-grid">{{range .}}{{template "attachment" .}}{{end}}</ul>
+  {{end}}
+  {{with .Data.InText}}
+  <details class="attachments-in-text">
+    <summary>{{len .}} {{if eq (len .) 1}}afbeelding staat{{else}}afbeeldingen staan{{end}} in de tekst</summary>
+    <ul class="attachment-grid">{{range .}}{{template "attachment" .}}{{end}}</ul>
+  </details>
+  {{end}}
 </section>
 {{end}}
 {{end}}
@@ -98,4 +93,18 @@
     </form>
   </details>
 </footer>
+{{end}}
+
+{{/* One attachment: a preview, its name and size, and a way to delete it. */}}
+{{define "attachment"}}
+<li class="attachment">
+  <a class="attachment-preview" href="{{fileURL .}}">
+    {{if isImage .}}<img src="{{fileURL .}}" alt="" loading="lazy">{{else}}{{template "icon-file"}}{{end}}
+  </a>
+  <span class="attachment-name"><a href="{{fileURL .}}">{{.Filename}}</a></span>
+  <span class="attachment-meta">{{fileSize .Size}}</span>
+  <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
+    <button type="submit" class="link-button">Verwijderen</button>
+  </form>
+</li>
 {{end}}

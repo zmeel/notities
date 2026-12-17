@@ -193,10 +193,9 @@ type crumb struct {
 	URL   string
 }
 
-// trail is the breadcrumb above a page: the mark of the main topic and the
-// steps leading to the page.
+// trail is the breadcrumb above a page: the steps after "Notities" that
+// lead to the level above it.
 type trail struct {
-	Mark  topicMark
 	Steps []crumb
 }
 
@@ -214,7 +213,7 @@ func crumbs(tree *store.Tree, topicID int64, includeSelf bool) trail {
 	for _, node := range path {
 		steps = append(steps, crumb{node.Name, topicURL(node.ID)})
 	}
-	return trail{Mark: newTopicMark(tree, topicID), Steps: steps}
+	return trail{Steps: steps}
 }
 
 // hueCount is the number of colours for main topics, as defined in app.css.

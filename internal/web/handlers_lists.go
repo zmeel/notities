@@ -91,6 +91,7 @@ func (s *Server) renderSearchPage(w http.ResponseWriter, r *http.Request, data s
 		s.fail(w, r, err)
 		return
 	}
-	p.Title, p.Query, p.SearchTopic, p.Data, p.Up = "Zoeken", data.Query, data.TopicID, data, homeUp()
+	p.Title, p.Query, p.SearchTopic, p.Data = "Zoeken", data.Query, data.TopicID, data
+	p.placeIn(data)
 	s.execute(w, r, "search", "layout.html", p, http.StatusOK)
 }

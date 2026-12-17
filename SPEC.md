@@ -178,14 +178,20 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   of Annuleren wist het concept. Op de iPhone werkt de vraag bij het verlaten niet;
   daar beschermt het concept de tekst.
 - Op de telefoon staat rechtsonder een ronde **+**-knop voor een nieuwe notitie, in
-  het onderwerp waar de gebruiker op dat moment is (niet in de editor).
+  het onderwerp waar de gebruiker op dat moment is (niet in de editor). Bij naar
+  beneden scrollen schuift hij weg, zodat hij niets bedekt; bij omhoog scrollen
+  komt hij terug.
 - Notitie vastmaken, archiveren en verwijderen (met bevestiging). Vastmaken en
-  archiveren zijn knoppen met een pictogram rechts naast de tabs (op de telefoon
-  alleen het pictogram), los van de tabs Lezen, Bewerken en Geschiedenis. Na
-  archiveren staat er "Gearchiveerd." met een knop **Ongedaan maken**.
+  archiveren zijn rustige knoppen met pictogram en tekst rechts naast de tabs,
+  even hoog als de tabtekst. De knop noemt alleen de actie ("Losmaken",
+  "Archiveren"); of de notitie vastgemaakt of gearchiveerd is, staat als label
+  onder de titel. Op de telefoon staan ze met Geschiedenis achter een knop **⋯**,
+  met hun naam erbij. Na archiveren staat er "Gearchiveerd." met een knop
+  **Ongedaan maken**.
 - **Meldingen** na een actie ("Opgeslagen.", "3 notities verplaatst naar …") hebben
   een sluitknop en verdwijnen na 4 seconden vanzelf. Foutmeldingen zijn rood en
-  blijven staan, net als een melding met Ongedaan maken.
+  blijven staan, net als een melding met Ongedaan maken. Op de telefoon zweeft
+  de melding onderaan boven de pagina, zodat de pagina niet naar beneden schuift.
 - Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
   (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
 - Afvinklijstjes zijn in de weergave direct aan te vinken.
@@ -428,7 +434,9 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - Plakken of slepen zet op die plek `![naam](bijlage:naam)` in de tekst. Bij het
   opslaan wordt dat de echte link. Bestanden zonder zo'n plek komen onderaan.
   Afbeeldingen verschijnen in de tekst, andere bestanden als link.
-- Onder elke notitie staan alle bijlagen als tegels, met een voorbeeld voor
+- Onder elke notitie staan de bijlagen als tegels. Afbeeldingen die al in de tekst
+  staan, zijn ingeklapt ("1 afbeelding staat in de tekst"), zodat dezelfde foto niet
+  twee keer te zien is. De tegels hebben een voorbeeld voor
   afbeeldingen, de grootte en "Verwijderen". Verwijderen haalt ook de links uit de
   tekst (de oude tekst blijft in de geschiedenis).
 - Maximale grootte per keer opslaan: `NOTITIES_MAX_UPLOAD_MB`. Is het te groot, dan
@@ -481,8 +489,11 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - Bovenaan het voorbeeld staat een blauw label "Voorbeeld · tik op de tekst om verder
   te schrijven". Naast Opslaan staat een knop **Voorbeeld** die het voorbeeld meteen
   toont of weer sluit; die werkt ook als het automatische voorbeeld uit staat.
+  Zolang het voorbeeld er staat, heet de knop **Bewerken**.
 - Is het titelveld leeg, dan staat daarin lichtgrijs de titel die de notitie uit
-  haar eerste regel krijgt ("Verbouwing badkamer · automatisch").
+  haar eerste regel krijgt ("Verbouwing badkamer"), met eronder klein "Leeg laten:
+  de titel komt dan uit de eerste regel."
+- Een nieuwe notitie heeft geen tabbalk: er is nog niets om te lezen.
 - De server maakt het voorbeeld op (`POST /notes/preview`), dus het is precies gelijk
   aan de notitiepagina. Zonder JavaScript werkt de editor zoals voorheen.
 
@@ -519,7 +530,7 @@ De vlakken:
   waar ze bij hoort.
 - **Uitgelicht** (standaard uit): een vastgemaakte notitie, elke dag een andere als er
   meer zijn. Is er niets vastgemaakt, dan een van de langere notities (vanaf 200
-  tekens). Met een stuk tekst, de eerste afbeelding en "(Lees verder)".
+  tekens). Met een stuk tekst en de eerste afbeelding; de titel is de link.
 - "Elke dag een andere" wisselt om middernacht en is de hele dag hetzelfde, ook na
   herladen.
 
@@ -712,10 +723,14 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   lichtblauw) met korte vette koppen en een lijn eronder, zoals de voorpagina van
   een wiki. Datums staan in blokjes: donkerblauw voor recent
   gewijzigd, lichtblauw bij Vastgemaakt, groen voor taken. Zie 4.20.
-- **Kruimelpad en terug-pijltje**: het kruimelpad staat bovenaan, boven de tabs (niet
-  meer onder de titel). Op de telefoon staat daar alleen het terug-pijltje. Pagina's
-  zonder kruimelpad (zoals Taken) tonen ook op de computer het pijltje. Het eerste
-  woord in de tabbalk ("Notitie", "Onderwerp") is een grijs label, geen tab.
+- **Kruimelpad en terug-pijltje**: op de computer staat op elke pagina behalve de
+  hoofdpagina bovenaan het kruimelpad, boven de tabs. Het begint met het logo en
+  "Notities" en eindigt bij het niveau erboven, dus waar het pijltje heen gaat
+  (bij Zoeken en Taken alleen "Notities"). Op de telefoon staat in plaats daarvan
+  het terug-pijltje links in de rij van de tabs, zodat de titel hoger begint.
+  Extra tabs van een onderwerp (Nieuwe notitie, Subonderwerp) staan daar achter
+  **⋯**. Het eerste woord in de tabbalk ("Notitie", "Onderwerp") is een grijs
+  label, geen tab.
 - **Terug-pijltje**: boven elke pagina behalve de hoofdpagina staat klein en grijs
   "← naam" naar het niveau erboven: van een notitie naar haar onderwerp (of
   Ongesorteerd), van een subonderwerp naar het bovenliggende onderwerp, van een
@@ -790,6 +805,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Logo "verbonden N" als SVG, iconen als PNG daarvan afgeleid | Gekozen uit vier opties; blijft herkenbaar op 16 pixels en past bij de wiki-links. Eén SVG-bron voor logo en favicon. |
 | 2026-12-17 | Terug-pijltje boven elke pagina, naast het kruimelpad | Eén vaste plek om een niveau omhoog te gaan, ook op de telefoon; het kruimelpad blijft voor verder springen. |
 | 2026-12-17 | Verbeteringen na een review door een ontwerper: zoeken op elke pagina, onderwerpen in de zoekresultaten, concept in de browser, opslaan-balk en +-knop op de telefoon | Snel terugvinden, snel vastleggen op de telefoon en geen tekst kwijt waren de grootste winst. Het concept staat in `localStorage` omdat iOS de vraag bij het verlaten negeert. |
+| 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |
 
 ## 10. Open vragen

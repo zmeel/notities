@@ -33,7 +33,7 @@ func TestTopicPageShowsNotesAsCards(t *testing.T) {
 	_, body := app.get(fmt.Sprintf("/topics/%d", huis))
 	expectPage(t, http.StatusOK, body, http.StatusOK,
 		"<h2>Notities in Huis</h2>", `class="note-card"`, "Sleutels</a>",
-		"Reservesleutel ligt bij de buren.", "(Lees verder)")
+		"Reservesleutel ligt bij de buren.")
 	expectInOrder(t, body, `class="note-cards"`, `class="move-bar"`)
 }
 

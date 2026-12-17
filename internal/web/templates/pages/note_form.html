@@ -1,18 +1,21 @@
 {{define "content"}}
 {{$n := .Data.Note}}
+{{if $n.ID}}
 <nav class="tabs" aria-label="Notitie">
   <span class="tab">Notitie</span>
   <span class="tabs-spacer"></span>
-  {{if $n.ID}}<a class="tab" href="/notes/{{$n.ID}}">Lezen</a>{{end}}
-  <span class="tab" aria-current="page">{{if $n.ID}}Bewerken{{else}}Nieuw{{end}}</span>
+  <a class="tab" href="/notes/{{$n.ID}}">Lezen</a>
+  <span class="tab" aria-current="page">Bewerken</span>
 </nav>
+{{end}}
 
 <form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="editor"
       enctype="multipart/form-data" data-note-editor data-preview-delay="{{.Data.PreviewDelay}}">
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"
-         placeholder="{{if $n.Content}}{{title $n}} · automatisch{{else}}Titel (optioneel){{end}}"
-         data-title-hint="Titel (optioneel)">
+         placeholder="{{if $n.Content}}{{title $n}}{{else}}Titel (optioneel){{end}}"
+         data-title-hint="Titel (optioneel)" aria-describedby="title-hint">
+  <p class="title-hint" id="title-hint">Leeg laten: de titel komt dan uit de eerste regel.</p>
 
   <div class="editor-row">
     <label for="note-topic">Onderwerp</label>
