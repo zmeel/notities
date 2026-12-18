@@ -29,11 +29,11 @@ func TestTopicPageShowsNotesAsCards(t *testing.T) {
 	app := loggedIn(t)
 	huis := app.topic(0, "Huis")
 	app.topic(huis, "Tuin")
-	app.note(huis, "# Sleutels\nReservesleutel ligt bij de buren.")
+	app.note(huis, "# Sleutels\nReservesleutel ligt bij [de buren](https://example.nl).\n\n|Wie|Waar|\n|-|-|\n|Jan|nr. 12|")
 	_, body := app.get(fmt.Sprintf("/topics/%d", huis))
 	expectPage(t, http.StatusOK, body, http.StatusOK,
 		"<h2>Notities in Huis</h2>", `class="note-card"`, "Sleutels</a>",
-		"Reservesleutel ligt bij de buren.")
+		`<div class="markdown note-preview"><p>Reservesleutel ligt bij <span class="link">de buren</span>.</p>`, "<td>Jan</td>")
 	expectInOrder(t, body, `class="note-cards"`, `class="move-bar"`)
 }
 

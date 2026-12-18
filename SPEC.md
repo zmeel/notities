@@ -157,9 +157,15 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   die direct in dat subonderwerp staan (vastgemaakte eerst, met rechts een rustige
   grijze datum: "vandaag", "gisteren" of "16 dec"), de subonderwerpen daarvan
   als links, en "en nog N · Naar … →". Daarna de notities die direct in het onderwerp
-  staan als blokken: titel, ongeveer 300 tekens tekst, de eerste afbeelding als klein
+  staan als blokken: titel, het begin van de tekst, de eerste afbeelding als klein
   plaatje, datum en tags. Vastgemaakte notities eerst, daarna de nieuwste. De hele
-  kaart is aanklikbaar; het selectievakje en de links erin werken los daarvan.
+  kaart is aanklikbaar; het selectievakje, het plaatje en de tags werken los daarvan.
+- Het begin van de tekst is opgemaakt zoals de notitie zelf (tabellen, lijsten, taken,
+  vet, code), wat kleiner, tot een vaste hoogte waarna de tekst zacht wegloopt. Links
+  staan er als gekleurde tekst in en vinkjes zijn niet af te vinken: een klik opent
+  de notitie. Afbeeldingen in de tekst vallen weg, koppen worden vetgedrukte regels,
+  en een brede tabel wordt rechts afgekapt. Een linknotitie toont hoeveel links ze
+  heeft en de nieuwste titels.
 
 #### 4.2 Notities
 
@@ -548,7 +554,8 @@ De vlakken:
   waar ze bij hoort.
 - **Uitgelicht** (standaard uit): een vastgemaakte notitie, elke dag een andere als er
   meer zijn. Is er niets vastgemaakt, dan een van de langere notities (vanaf 200
-  tekens). Met een stuk tekst en de eerste afbeelding; de titel is de link.
+  tekens). Met het opgemaakte begin van de tekst, zoals in de blokken van een
+  onderwerp, en de eerste afbeelding; de titel is de link.
 - "Elke dag een andere" wisselt om middernacht en is de hele dag hetzelfde, ook na
   herladen.
 
@@ -904,6 +911,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Cookies met `__Host-` en `Secure`; "Ongedaan maken" alleen naar archiveren | Een overgenomen app op hetzelfde domein kon anders een melding met een knop naar bijvoorbeeld verwijderen planten. Ondertekenen is dan niet meer nodig. Zonder HTTPS (testen) blijven de oude namen. |
 | 2026-12-18 | Strenge eisen aan API-tokens, geen limiet op foute tokens in de app; wel een rate-limitregel in Cloudflare | Achter de proxy delen alle verzoeken één adres. Een limiet die geldige tokens doorlaat verraadt nog steeds welk token klopt; een limiet die alles blokkeert legt de iPhone en de logs stil. Met 32+ willekeurige tekens is raden onhaalbaar. |
 | 2026-12-18 | Nieuwe logregels bovenaan een lognotitie | De laatste inlogpoging is meestal waarvoor je de notitie opent. Migratie 0010 draait bestaande lognotities één keer om, zodat ze overal met de nieuwste beginnen. |
+| 2026-12-18 | Blokken tonen het begin van een notitie opgemaakt, niet als platte tekst | Een tabel of takenlijst als platte tekst was onleesbaar. Alleen de eerste 24 regels worden opgemaakt, zodat een onderwerp met veel notities snel blijft. Links worden tekst, want het hele blok is al één link; los klikbare links en vinkjes in een klein blok gaven misklikken. Vastgemaakt en zoekresultaten blijven platte tekst: daar is te weinig ruimte. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

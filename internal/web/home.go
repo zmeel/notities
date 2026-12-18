@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"html/template"
 	"net/http"
 	"time"
 
@@ -15,7 +16,6 @@ const (
 	recentOnHome   = 4   // notes under "Recent gewijzigd"
 	forgottenLimit = 4   // notes under "Wist je nog …"
 	forgottenAfter = 90  // days without a change before a note counts as forgotten
-	excerptLength  = 320 // characters of text under "Uitgelicht"
 	pinnedExcerpt  = 140 // characters of text under each note in "Vastgemaakt"
 )
 
@@ -33,9 +33,11 @@ type homeData struct {
 	TaskCount int        // all open tasks
 }
 
-// noteBlock is a note shown with a piece of its text and its first image.
+// noteBlock is a note shown with the start of its text and its first image.
+// The text is either rendered Markdown (Preview) or plain text (Excerpt).
 type noteBlock struct {
 	Note    store.Note
+	Preview template.HTML
 	Excerpt string
 	Image   *store.Attachment
 }
@@ -117,16 +119,16 @@ func (s *Server) featuredBlock(ctx context.Context, day int64) (*noteBlock, erro
 }
 
 func (s *Server) noteBlock(ctx context.Context, note store.Note) (*noteBlock, error) {
-	block := &noteBlock{Note: note, Excerpt: markdown.Excerpt(note.Title, note.Content, excerptLength)}
+	block := s.cardBlock(note)
 	image, err := s.store.FirstImage(ctx, note.ID)
 	if errors.Is(err, store.ErrNotFound) {
-		return block, nil
+		return &block, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 	block.Image = &image
-	return block, nil
+	return &block, nil
 }
 
 // pinnedAndRecent returns the pinned notes, each with a piece of its text,

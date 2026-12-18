@@ -22,7 +22,7 @@ func TestParseHomeLayoutSkipsUnknownAndRepeated(t *testing.T) {
 
 func TestSettingsChangeHomePage(t *testing.T) {
 	app := loggedIn(t)
-	id := app.note(0, "Iets om uit te lichten, lang genoeg.")
+	id := app.note(0, "# Uitgelicht\nIets om uit te lichten, **lang** genoeg.")
 	_ = app.store.SetPinned(t.Context(), id, true)
 	form := url.Values{"preview": {"5"},
 		"row-featured": {"1"}, "place-featured": {"2"},
@@ -31,7 +31,7 @@ func TestSettingsChangeHomePage(t *testing.T) {
 	status, body := app.post("/settings", form)
 	expectPage(t, status, body, http.StatusOK, "De instellingen zijn opgeslagen.", `value="5"`)
 	_, body = app.get("/")
-	expectInOrder(t, body, "<h2>Over je notities", "<h2>Uitgelicht")
+	expectInOrder(t, body, "<h2>Over je notities", "<h2>Uitgelicht", `class="markdown note-preview"`, "<strong>lang</strong>")
 	if strings.Contains(body, "<h2>Onderwerpen") {
 		t.Error("a hidden panel is shown")
 	}

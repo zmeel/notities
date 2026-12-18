@@ -4,14 +4,10 @@ import (
 	"context"
 	"html/template"
 
-	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
 )
 
-const (
-	notesPerSubtopic = 5   // notes in the panel of each subtopic
-	cardExcerpt      = 300 // characters of text in each note card
-)
+const notesPerSubtopic = 5 // notes in the panel of each subtopic
 
 // topicData is what the page of a topic shows: its own notes as cards and
 // a panel for each subtopic with the notes in it.
@@ -50,21 +46,12 @@ func (s *Server) noteCards(ctx context.Context, topicID int64) ([]noteBlock, err
 	images, err := s.store.FirstImagesInTopic(ctx, topicID)
 	cards := make([]noteBlock, len(notes))
 	for i, note := range notes {
-		cards[i] = noteBlock{Note: note, Excerpt: cardText(note)}
+		cards[i] = s.cardBlock(note)
 		if image, ok := images[note.ID]; ok {
 			cards[i].Image = &image
 		}
 	}
 	return cards, err
-}
-
-// cardText is the start of the text of a note, or for a link note how
-// many links it has and the newest titles.
-func cardText(note store.Note) string {
-	if note.Kind == store.KindLinks {
-		return linkNoteSummary(note.Content)
-	}
-	return markdown.Excerpt(note.Title, note.Content, cardExcerpt)
 }
 
 // subtopicPanel feeds the "subtopic-panel" template.

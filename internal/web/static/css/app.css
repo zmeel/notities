@@ -78,6 +78,7 @@
   --control-height: 2.625rem;
   --tab-row-height: 2.75rem; /* the tabs on a phone, and the arrow up beside them */
   --sidebar-width: 15.5rem;
+  --preview-height: 12rem; /* the most of a note's text a card shows */
   --content-width: 100%;  /* pages use the full width of the window; narrower ones are centred */
   --note-width: 100%;     /* notes and versions too; set e.g. 80ch to narrow them */
   --reading-width: 70ch;  /* help texts and forms */
@@ -818,6 +819,24 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .note-card .note-meta { margin: 0; }
 .note-card .badge { margin-left: 0; }
 .note-card .panel-thumb { width: 5.5rem; }
+
+/* The start of a note in a card: the look of the note itself, smaller and
+   tighter, cut off at a fixed height. The fade starts just above that
+   height, so a short note is not faded. Clicks go through to the card. */
+.note-preview {
+  font-size: 0.94rem; max-width: none; max-height: var(--preview-height); overflow: hidden;
+  margin-bottom: 0.5rem; pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 calc(var(--preview-height) - 3rem), transparent var(--preview-height));
+}
+.note-preview p, .note-preview ul, .note-preview ol, .note-preview blockquote, .note-preview pre, .note-preview table { margin: 0 0 0.5rem; }
+.note-preview p:empty { display: none; }
+.note-preview li { margin: 0.1rem 0; }
+.note-preview .heading { font-weight: 600; margin-bottom: 0.25rem; }
+.note-preview .link { color: var(--color-link); }
+.note-preview table { overflow: hidden; font-size: 0.85rem; }
+.note-preview :is(th, td) { padding: 0.2rem 0.5rem; white-space: nowrap; }
+.note-preview pre { padding: 0.5rem 0.7rem; overflow: hidden; }
+.note-preview hr { margin: 0.75rem 0; }
 
 /* Link notes: the link notes as a row of buttons, each link a card with
    the image and text the page itself offers. */

@@ -76,7 +76,7 @@
         <div class="note-card-body">
           {{with .Image}}<a class="panel-thumb" href="/notes/{{$id}}"><img src="{{fileURL .}}" alt="" loading="lazy"></a>{{end}}
           <h3><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h3>
-          {{with .Excerpt}}<p>{{.}}</p>{{end}}
+          {{template "card-text" .}}
           <p class="note-meta">{{if .Note.Pinned}}<span class="badge">vastgemaakt</span> {{end}}{{ago .Note.UpdatedAt}}
             {{range .Note.Tags}}<span class="tag">#{{.}}</span> {{end}}</p>
         </div>

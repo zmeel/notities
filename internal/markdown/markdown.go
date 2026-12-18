@@ -10,29 +10,46 @@ import (
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/util"
 )
 
 // Renderer converts Markdown to HTML. It is safe for concurrent use.
 type Renderer struct {
-	md goldmark.Markdown
+	md      goldmark.Markdown
+	preview goldmark.Markdown // for the start of a note in a card
 }
 
 // NewRenderer returns a renderer for GitHub-flavoured Markdown (tables,
 // task lists, strikethrough, autolinks). Raw HTML in notes is never passed
 // through, and a single line break stays a line break, as in Memos.
 func NewRenderer() *Renderer {
-	md := goldmark.New(
+	preview := renderer.WithNodeRenderers(util.Prioritized(previewNodes{}, 100))
+	return &Renderer{md: newGoldmark(), preview: newGoldmark(preview)}
+}
+
+func newGoldmark(options ...renderer.Option) goldmark.Markdown {
+	return goldmark.New(
 		goldmark.WithExtensions(extension.GFM),
-		goldmark.WithRendererOptions(html.WithHardWraps()),
+		goldmark.WithRendererOptions(append(options, html.WithHardWraps())...),
 	)
-	return &Renderer{md: md}
 }
 
 // Render converts Markdown to HTML that can be put in a page as is.
 func (r *Renderer) Render(source string) (template.HTML, error) {
+	return convert(r.md, source)
+}
+
+// RenderPreview is Render for the preview of a note in a card, which is
+// one link as a whole: see previewNodes.
+func (r *Renderer) RenderPreview(source string) (template.HTML, error) {
+	return convert(r.preview, source)
+}
+
+func convert(md goldmark.Markdown, source string) (template.HTML, error) {
 	var buf bytes.Buffer
-	if err := r.md.Convert([]byte(source), &buf); err != nil {
+	if err := md.Convert([]byte(source), &buf); err != nil {
 		return "", fmt.Errorf("render markdown: %w", err)
 	}
 	// goldmark escapes all text and drops raw HTML and dangerous link

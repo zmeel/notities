@@ -63,6 +63,9 @@
 {{/* A day and month in a small block, as in a calendar. */}}
 {{/* A quiet date at the end of a line in a list. */}}
 {{define "day-label"}}<time class="day-label" datetime="{{.Format "2006-01-02"}}">{{dayLabel .}}</time>{{end}}
+{{/* The start of a note in a card: rendered Markdown, or plain text for a
+     link note. */}}
+{{define "card-text"}}{{if .Preview}}<div class="markdown note-preview">{{.Preview}}</div>{{else}}{{with .Excerpt}}<p>{{.}}</p>{{end}}{{end}}{{end}}
 {{define "date-badge"}}<time class="date-badge" datetime="{{.Format "2006-01-02"}}"><b>{{day .}}</b> {{month .}}</time>{{end}}
 
 {{/* The tabs above a note; pin and archive only on the reading page. */}}
