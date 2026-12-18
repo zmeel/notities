@@ -258,6 +258,8 @@ gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
 
 - Plak of sleep een foto of bestand in de tekst van een notitie, of kies
   **Bijlagen toevoegen**. Onder elke notitie staan de bijlagen als tegels.
+- **Verplaatsen** bij een bijlage zet haar bij een andere notitie: zoek de notitie en
+  klik op **Hierheen**. Stond ze in de tekst, dan gaat die regel mee.
 - Bijlagen staan in `data/files/`. Ze zitten niet in de dagelijkse back-up van de
   database, dus neem de hele map `data/` mee in de back-up van de NAS.
 - Stop je 3 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt

@@ -443,7 +443,7 @@ button.tab { cursor: pointer; }
 
 .link-button { background: none; border: 0; padding: 0; color: var(--color-link); cursor: pointer; font: inherit; }
 
-input[type="text"], input[type="password"], input[type="number"], input[type="file"], select, textarea {
+input[type="text"], .move-search input, input[type="password"], input[type="number"], input[type="file"], select, textarea {
   font: inherit; font-size: 1rem;
   min-height: var(--control-height);
   padding: 0.45rem 0.65rem;
@@ -1182,6 +1182,28 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .attachment form { margin: 0; }
 .attachment .link-button { font-size: var(--text-small); color: var(--color-muted); }
 .attachment .link-button:hover { color: var(--color-danger); }
+.attachment-actions { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+.attachment-actions a { color: var(--color-muted); }
+.attachment-actions a:hover { color: var(--color-link); }
+
+/* The page that moves an attachment: the file, a search, and the notes
+   with a button each. */
+.move-file { display: flex; gap: 1rem; align-items: center; max-width: var(--reading-width); }
+.move-file .attachment-preview { flex: none; width: 7rem; }
+.move-file p { margin: 0; display: grid; gap: 0.25rem; }
+.move-search { margin-top: 1.5rem; max-width: 34rem; }
+.move-search label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.move-search-row { display: flex; gap: 0.5rem; }
+.move-search-row input { flex: 1; min-width: 0; }
+.move-targets { list-style: none; margin: 0; padding: 0; max-width: var(--reading-width); }
+.move-targets li {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.55rem 0; border-bottom: 1px solid var(--color-hairline);
+}
+.move-targets form { margin: 0; flex: none; }
+.move-target-name { display: grid; min-width: 0; }
+.move-target-name a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.move-target-place { font-size: var(--text-small); color: var(--color-muted); }
 .upload-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.9rem; margin-top: 0.6rem; }
 .js [data-auto-submit] .upload-button { display: none; } /* choosing a file uploads it */
 

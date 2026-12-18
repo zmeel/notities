@@ -476,8 +476,12 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - Onder elke notitie staan de bijlagen als tegels. Afbeeldingen die al in de tekst
   staan, zijn ingeklapt ("1 afbeelding staat in de tekst"), zodat dezelfde foto niet
   twee keer te zien is. De tegels hebben een voorbeeld voor
-  afbeeldingen, de grootte en "Verwijderen". Verwijderen haalt ook de links uit de
-  tekst (de oude tekst blijft in de geschiedenis).
+  afbeeldingen, de grootte, "Verplaatsen" en "Verwijderen". Verwijderen haalt ook de
+  links uit de tekst (de oude tekst blijft in de geschiedenis).
+- **Verplaatsen** opent een pagina met de laatst bewerkte notities en een zoekveld;
+  "Hierheen" geeft de bijlage aan die notitie. Stond de bijlage in de tekst, dan gaat de
+  link uit de oude tekst en komt er een aan het einde van de nieuwe. Het adres van het
+  bestand blijft hetzelfde. Linknotities en de eigen notitie staan niet in de lijst.
 - Maximale grootte per keer opslaan: `NOTITIES_MAX_UPLOAD_MB`. Is het te groot, dan
   wordt er niets opgeslagen, ook de tekst niet, met een duidelijke melding.
 - **Opslag**: bestanden staan in `data/files/`, genoemd naar de SHA-256 van hun
@@ -805,6 +809,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/{id}/attachments` | Bestanden toevoegen aan een notitie |
 | `GET /files/{id}/{naam}` | Bijlage tonen of downloaden |
 | `POST /files/{id}/delete` | Bijlage verwijderen |
+| `GET /attachments/{id}/move?q={tekst}` | Kiezen naar welke notitie een bijlage gaat |
+| `POST /attachments/{id}/move` | Bijlage naar een andere notitie (`note`) verplaatsen |
 | `POST /notes/preview` | Opgemaakt voorbeeld van de editortekst (HTML-fragment) |
 | `GET /notes/titles?q={tekst}` | Titels die op de tekst lijken, als JSON (voorstellen bij `[[`) |
 | `POST /notes` | Notitie aanmaken (met bestanden: `multipart/form-data`) |
@@ -991,6 +997,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Foto's uit Synology Photos via links, alleen lezen | Kopiëren zou elke foto dubbel opslaan. Links naar `/photos/…` werken alleen achter het inloggen, en de grote JPEG van Synology maakt HEIC zichtbaar zonder extra package. Nadeel: een verplaatste of hernoemde foto geeft een kapotte link, en de foto's zitten niet in de back-up van Notities (wel in de export). Alleen de persoonlijke ruimte, want de gedeelde ruimte (`/volume1/photo`) bestaat niet. |
 | 2026-12-18 | Afbeeldingen in een notitie hoogstens 22rem hoog; klikken opent ze groot | Een staande foto over de hele breedte van de tekst was ruim 1100 px hoog en vulde meerdere schermen. Een maximale hoogte houdt de verhouding en laat liggende foto's breder dan staande. De hoogte is één CSS-variabele (`--image-height`). |
 | 2026-12-18 | Afbeeldingen op opeenvolgende regels staan als rij naast elkaar | Wens van de gebruiker. Alleen CSS: de regelafbreking tussen twee afbeeldingen valt weg, zodat het ook voor bestaande notities en bijlagen werkt en de Markdown leesbaar blijft (één foto per regel, ook in de export). Foto's in een rij zijn lager, zodat er meer naast elkaar passen, ook op de telefoon. |
+| 2026-12-18 | Bijlagen verplaatsen via een eigen pagina met zoeken | Wens van de gebruiker: alleen verwijderen kon. Een pagina met zoeken werkt zonder JavaScript en met honderden notities; een keuzelijst met alle notities niet. De link in de tekst gaat mee, zodat een foto zichtbaar blijft. Het adres staat onder `/attachments/`, want onder `/files/{id}/` kan een bestand ook "move" heten. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

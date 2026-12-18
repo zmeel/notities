@@ -59,3 +59,22 @@ func TestAttachmentHashesInBackup(t *testing.T) {
 		t.Errorf("hashes = %v, %v", hashes, err)
 	}
 }
+
+func TestMoveAttachment(t *testing.T) {
+	ctx := context.Background()
+	st := newTestStore(t)
+	from, to := mustNote(t, st, 0, "Van"), mustNote(t, st, 0, "Naar")
+	id, _ := st.AddAttachment(ctx, Attachment{NoteID: from, Filename: "bon.pdf", MimeType: "application/pdf", SHA256: "abc"})
+	if err := st.MoveAttachment(ctx, id, to); err != nil {
+		t.Fatal(err)
+	}
+	if list, _ := st.Attachments(ctx, to); len(list) != 1 || list[0].ID != id {
+		t.Errorf("attachments of the new note = %+v", list)
+	}
+	if list, _ := st.Attachments(ctx, from); len(list) != 0 {
+		t.Errorf("the old note still has %+v", list)
+	}
+	if err := st.MoveAttachment(ctx, id+1, to); err != ErrNotFound {
+		t.Errorf("moving a missing attachment: %v", err)
+	}
+}

@@ -1,0 +1,43 @@
+{{define "content"}}
+{{with .Data}}
+<div class="tabs"><span class="tab" aria-current="page">Bijlage verplaatsen</span></div>
+<h1 class="page-title">Bijlage verplaatsen</h1>
+<div class="move-file">
+  <a class="attachment-preview" href="{{fileURL .File}}">
+    {{if isImage .File}}<img src="{{fileURL .File}}" alt="" loading="lazy">{{else}}{{template "icon-file"}}{{end}}
+  </a>
+  <p>
+    <strong>{{.File.Filename}}</strong>
+    <span class="muted">Nu bij <a href="/notes/{{.From.ID}}">{{title .From}}</a>. Kies de notitie waar de bijlage heen moet. Staat ze in de tekst, dan gaat die regel mee naar het einde van de andere notitie.</span>
+  </p>
+</div>
+
+<form method="get" action="/attachments/{{.File.ID}}/move" class="move-search" role="search">
+  <label for="move-query">Zoek een notitie</label>
+  <div class="move-search-row">
+    <input id="move-query" type="search" name="q" value="{{.Query}}" placeholder="Woorden uit de titel of tekst" autocomplete="off">
+    <button type="submit" class="button">Zoeken</button>
+  </div>
+</form>
+
+<h2 class="list-heading">{{if .Query}}Gevonden{{else}}Laatst bewerkt{{end}}</h2>
+{{if .Notes}}
+  <ul class="move-targets">
+    {{range .Notes}}
+      <li>
+        <span class="move-target-name">
+          <a href="/notes/{{.Note.ID}}">{{title .Note}}</a>
+          <span class="move-target-place">{{.Place}}{{if .Note.Archived}} · gearchiveerd{{end}}</span>
+        </span>
+        <form method="post" action="/attachments/{{$.Data.File.ID}}/move">
+          <input type="hidden" name="note" value="{{.Note.ID}}">
+          <button type="submit" class="button">Hierheen</button>
+        </form>
+      </li>
+    {{end}}
+  </ul>
+{{else}}
+  <p class="empty">Geen andere notities gevonden{{with .Query}} met “{{.}}”{{end}}.</p>
+{{end}}
+{{end}}
+{{end}}

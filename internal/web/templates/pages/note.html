@@ -95,7 +95,7 @@
 </footer>
 {{end}}
 
-{{/* One attachment: a preview, its name and size, and a way to delete it. */}}
+{{/* One attachment: a preview, its name and size, and ways to move or delete it. */}}
 {{define "attachment"}}
 <li class="attachment">
   <a class="attachment-preview" href="{{fileURL .}}">
@@ -103,8 +103,11 @@
   </a>
   <span class="attachment-name"><a href="{{fileURL .}}">{{.Filename}}</a></span>
   <span class="attachment-meta">{{fileSize .Size}}</span>
-  <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
-    <button type="submit" class="link-button">Verwijderen</button>
-  </form>
+  <span class="attachment-actions">
+    <a href="/attachments/{{.ID}}/move">Verplaatsen</a>
+    <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
+      <button type="submit" class="link-button">Verwijderen</button>
+    </form>
+  </span>
 </li>
 {{end}}

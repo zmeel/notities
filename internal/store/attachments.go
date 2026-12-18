@@ -101,6 +101,16 @@ func (s *Store) DeleteAttachment(ctx context.Context, id int64) error {
 	return expectOneRow(result)
 }
 
+// MoveAttachment gives an attachment to another note. The file stays the
+// same, so its address does not change.
+func (s *Store) MoveAttachment(ctx context.Context, id, noteID int64) error {
+	result, err := s.db.ExecContext(ctx, `UPDATE attachments SET note_id = ? WHERE id = ?`, noteID, id)
+	if err != nil {
+		return fmt.Errorf("move attachment %d: %w", id, err)
+	}
+	return expectOneRow(result)
+}
+
 // AttachmentHashes returns the hashes of all files that attachments use.
 func (s *Store) AttachmentHashes(ctx context.Context) (map[string]bool, error) {
 	return attachmentHashes(ctx, s.db)
