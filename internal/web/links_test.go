@@ -130,3 +130,15 @@ func TestLinksOpensAndMakesLinkNotes(t *testing.T) {
 	expectPage(t, http.StatusOK, page, http.StatusOK, "<h1 class=\"page-title\">Reizen", `aria-current="page">Reizen`)
 	expectInOrder(t, page, ">Nieuwe links <span", ">Reizen <span")
 }
+
+func TestLinkPreviewsDoNotReachTheHomeNetwork(t *testing.T) {
+	site := testSite(t)
+	srv, err := New(Config{FilesDir: t.TempDir()}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	preview := srv.fetchPreview(t.Context(), site.URL+"/focaccia")
+	if preview.Title != "" || preview.ImageSHA256 != "" {
+		t.Errorf("a page on %s was read: %+v", site.URL, preview)
+	}
+}

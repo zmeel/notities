@@ -3,6 +3,7 @@ package web
 import (
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 )
 
@@ -50,5 +51,14 @@ func TestCrossOriginPostIsRefused(t *testing.T) {
 	status, _ := app.do(req, nil)
 	if status != http.StatusForbidden {
 		t.Errorf("status = %d, want 403", status)
+	}
+}
+
+func TestLoginReadsNoLargeBody(t *testing.T) {
+	app := newTestApp(t)
+	big := url.Values{"password": {testPassword}, "filler": {strings.Repeat("x", maxLoginBody)}}
+	status, _ := app.post("/login", big)
+	if status != http.StatusUnauthorized {
+		t.Errorf("a large login body gave status %d, want 401", status)
 	}
 }

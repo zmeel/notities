@@ -29,6 +29,7 @@ func (s *Server) requireLogin(next http.Handler) http.Handler {
 				return
 			}
 			if valid {
+				allowSlowUpload(w, r)
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -48,7 +49,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		s.loginError(w, r, "Te veel pogingen. Wacht een minuut en probeer het opnieuw.", http.StatusTooManyRequests)
 		return
 	}
-	if !s.passwordMatches(r.FormValue("password")) {
+	// A login is a few bytes; a larger body is not read at all.
+	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBody)
+	if !s.passwordMatches(r.PostFormValue("password")) {
 		s.limiter.recordFailure(ip)
 		s.loginError(w, r, "Dat wachtwoord klopt niet.", http.StatusUnauthorized)
 		return

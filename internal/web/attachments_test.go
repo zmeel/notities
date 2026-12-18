@@ -98,3 +98,17 @@ func TestCleanFilename(t *testing.T) {
 		}
 	}
 }
+
+func TestPDFAttachmentsGetNoPolicy(t *testing.T) {
+	app := loggedIn(t)
+	id := app.note(0, "Bestanden")
+	app.postNote(fmt.Sprintf("/notes/%d/attachments", id), nil, upload{"brief.pdf", []byte("%PDF-1.4\n%%EOF")})
+	resp, err := app.client.Get(app.url + "/files/1/brief.pdf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.Header.Get("Content-Type") != "application/pdf" || resp.Header.Get("Content-Security-Policy") != "" {
+		t.Errorf("headers %v", resp.Header)
+	}
+}

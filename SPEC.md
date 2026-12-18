@@ -348,6 +348,17 @@ inhoud, dus de importer gebruikt die direct.
 - Eén wachtwoord, ingesteld via `NOTITIES_PASSWORD`.
 - Na inloggen een sessie van 30 dagen.
 - Na 5 foute pogingen per minuut vanaf hetzelfde IP-adres volgt een korte pauze.
+- Het inlogformulier mag hooguit 4 kB zijn; een groter verzoek wordt niet gelezen.
+- Na een wachtwoordwissel eindigen bij de volgende start alle sessies. Notities
+  bewaart daarvoor een vingerafdruk van het wachtwoord in `settings` (PBKDF2-SHA-256,
+  600.000 rondes, met zout), nooit het wachtwoord zelf.
+- Elk verzoek moet binnen een minuut binnen zijn; alleen een ingelogde gebruiker
+  krijgt 30 minuten voor een upload.
+- Elke pagina krijgt een Content-Security-Policy: alleen de eigen scripts (plus het
+  ene inline script, op hash), geen frames door andere sites, formulieren alleen naar
+  Notities zelf, afbeeldingen van Notities of via https. Verder `nosniff` en
+  `Referrer-Policy: same-origin`. Pdf-bijlagen krijgen geen policy, omdat de
+  pdf-viewer van de browser daar niet mee werkt.
 
 #### 4.8 Installatie
 
@@ -559,24 +570,31 @@ De vlakken:
 
 - `POST /api/log` voegt één regel toe aan een notitie. Bedoeld voor andere eigen
   apps (Move, Stap) die bijvoorbeeld elke inlogpoging vastleggen.
-- Toegang met `Authorization: Bearer <NOTITIES_API_TOKEN>`, zonder sessie. Zonder
-  token staat de API uit (404). Het token wordt in constante tijd vergeleken.
+- Toegang met `Authorization: Bearer <token>`, zonder sessie, met een token uit
+  `NOTITIES_LOG_TOKENS` (één per app). Zonder tokens staat `/api/log` uit (404). Tokens
+  worden in constante tijd vergeleken. Een token voor `/api/links` opent `/api/log`
+  niet, en andersom.
 - Invoer (JSON, max. 16 kB): `note` (titel, max. 200 tekens), `text` (wordt één regel,
   max. 1000 tekens) en optioneel `time` (RFC 3339).
-- De notitie wordt op titel gezocht (hoofdletters tellen niet; een actieve gaat voor
-  een gearchiveerde). Bestaat ze niet, dan wordt ze in Ongesorteerd gemaakt.
+- De API schrijft alleen in **lognotities**: notities die ze zelf heeft gemaakt
+  (`source = 'api'`, `source_id` = de titel in kleine letters). Die worden op titel
+  gezocht (hoofdletters tellen niet). Bestaat er geen, dan wordt ze in Ongesorteerd
+  gemaakt, tenzij de gebruiker zelf een notitie met die titel heeft: dan `409`.
+  Migratie 0009 markeert bestaande lognotities aan hun eerste regel.
 - De regel komt onderaan: `- 2026-12-17 09:30:12 · tekst`, in de tijdzone van `TZ`.
+  Alle ASCII-leestekens in de tekst krijgen een backslash, zodat de tekst geen link,
+  afbeelding, wiki-link of opmaak kan worden en een webadres niet klikbaar wordt.
 - Zo'n regel is geen bewerking: geen versie in de geschiedenis en `updated_at` blijft
   gelijk, zodat een lognotitie niet steeds bovenaan "Recent gewijzigd" staat.
 - Antwoord in JSON: `201` of `200` met `{"note": id, "url": "/notes/id"}`, anders
-  `{"error": "…"}` met 400, 401 of 404.
+  `{"error": "…"}` met 400, 401, 404 of 409.
 
 #### 4.23 Links bewaren
 
 Wens van de gebruiker: een kleine vervanger van Linkwarden. Links komen binnen via een
 iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 
-- `POST /api/links` met het API-token en JSON `{"url": "…", "comment": "…"}`. In
+- `POST /api/links` met `NOTITIES_LINKS_TOKEN` en JSON `{"url": "…", "comment": "…"}`. In
   `url` mag ook tekst rond de link staan; het eerste http(s)-adres telt (max. 2000
   tekens). `comment` is optioneel (max. 500 tekens).
 - Notities haalt de pagina op (max. 10 seconden, max. 1 MB) en leest de titel, de
@@ -584,6 +602,11 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   Twitter-tags, of anders uit `<title>`. De afbeelding (JPEG, PNG, GIF of WebP, max.
   4 MB) wordt opgeslagen in de map met bestanden, zodat het lezen niets van de site
   laadt. Lukt het ophalen niet, dan wordt de link toch bewaard, met het adres als titel.
+- Alleen openbare adressen worden opgehaald: geen loopback, privé-netwerken
+  (`10.…`, `172.16–31.…`, `192.168.…`, `fc00::/7`), link-local (`169.254.…`),
+  `100.64.0.0/10` (CGNAT en Tailscale) of multicast. Dat wordt gecontroleerd bij het
+  verbinden, dus ook na een doorverwijzing (hooguit 3) en bij DNS-trucs. Zo kan
+  niemand die een link laat bewaren via Notities het thuisnetwerk aftasten.
 - De link komt in de **linknotitie** "Nieuwe links" in het onderwerp "Links"; beide
   worden zo nodig gemaakt. Een link die al in een linknotitie staat, komt er niet
   nog een keer bij (antwoord `200` in plaats van `201`, met `message`).
@@ -727,7 +750,9 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand, en van de bijlagen per keer opslaan |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
-| `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` en de iPhone-opdracht `/api/links` gebruiken, minstens 20 tekens. Leeg = API uit |
+| `NOTITIES_LINKS_TOKEN` | (leeg) | Token van de iPhone-opdracht voor `/api/links`, minstens 20 tekens. Leeg = uit |
+| `NOTITIES_LOG_TOKENS` | (leeg) | Tokens voor `/api/log`, één per app, gescheiden door komma's, elk minstens 20 tekens. Leeg = uit |
+| `NOTITIES_API_TOKEN` | (leeg) | Oud, gedeeld token. Geldt voor `/api/links` of `/api/log` als die geen eigen token hebben; bij het starten volgt een waarschuwing |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; nodig voor privé-repo's |
@@ -860,6 +885,11 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Move krijgt toch een lockfile (`requirements.lock`, optie a) en Notities leest die | De eerste echte controle gaf 23 meldingen voor Move op de ondergrenzen uit `pyproject.toml`; met de exacte versies 0. Vals alarm maakt de notitie onbruikbaar. `pyproject.toml` lezen blijft voor apps zonder lockfile. |
 | 2026-12-18 | Een bron kan een branch noemen (`…/requirements.lock@main`) | De standaardbranch op GitHub is bij Move en Stap niet `main` (een werkbranch), en daar stond de lockfile niet. Op de NAS draait `main`, dus die moet gecontroleerd worden. |
 | 2026-12-18 | "Wat te doen" toont alleen advies voor soorten pakketten met meldingen | Algemeen advies voor alle soorten maakte de notitie lang en het Python-advies was na de lockfile verouderd. |
+| 2026-12-18 | Linkvoorbeelden alleen van openbare adressen, gecontroleerd bij het verbinden | De security-review liet zien dat iedereen met het token, of een kwaadaardige pagina die doorverwijst, de NAS interne adressen kon laten ophalen (SSRF). Controle in `net.Dialer.Control` dekt ook doorverwijzingen en DNS-rebinding. De titel blijft in het antwoord: interne pagina's worden niet meer gelezen. |
+| 2026-12-18 | Eigen tokens voor `/api/links` en per app voor `/api/log`; `NOTITIES_API_TOKEN` blijft als terugval | Een gelekt token opent zo één functie en is los te vervangen. De terugval zorgt dat een update de iPhone, Move en Stap niet direct breekt. |
+| 2026-12-18 | `/api/log` schrijft alleen in eigen lognotities, met de tekst als platte tekst | Logregels bevatten wat vreemden intypen (gebruikersnamen); als Markdown konden die volgpixels en phishing-links in de notities zetten. Een gelekt log-token kan de eigen notities niet meer veranderen. |
+| 2026-12-18 | Content-Security-Policy, `nosniff` en `Referrer-Policy` op elke pagina; afbeeldingen via https blijven toegestaan | Tweede verdedigingslinie tegen XSS en framing. Externe afbeeldingen blijven, omdat notities uit Memos ernaar verwijzen. |
+| 2026-12-18 | Sessies eindigen na een wachtwoordwissel; inloggen max. 4 kB; verzoeken binnen een minuut, uploads 30 minuten na de inlogcheck | Een gestolen sessiecookie werkt zo niet meer na een nieuw wachtwoord, en vreemden kunnen geen grote of trage verzoeken sturen. De eerste start na deze update logt eenmalig iedereen uit. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

@@ -16,8 +16,10 @@ import (
 )
 
 const (
-	testPassword = "geheim"
-	testAPIToken = "een-lang-genoeg-test-token"
+	testPassword  = "geheim"
+	testAPIToken  = "een-lang-genoeg-test-token" // for /api/links
+	testLogToken  = "een-ander-lang-log-token"   // for /api/log
+	testLogToken2 = "nog-een-lang-log-token-2"   // a second app on /api/log
 )
 
 // testApp is a running server with a browser-like client that keeps cookies.
@@ -37,8 +39,7 @@ func newTestApp(t *testing.T) *testApp {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = st.Close() })
-	cfg := Config{Password: testPassword, UploadDir: filepath.Join(dir, "uploads"),
-		FilesDir: filepath.Join(dir, "files"), MaxUpload: 10 << 20, APIToken: testAPIToken}
+	cfg := testConfig(dir)
 	srv, err := New(cfg, st)
 	if err != nil {
 		t.Fatal(err)
@@ -47,6 +48,14 @@ func newTestApp(t *testing.T) *testApp {
 	t.Cleanup(ts.Close)
 	jar, _ := cookiejar.New(nil)
 	return &testApp{t: t, url: ts.URL, client: &http.Client{Jar: jar}, store: st, uploads: cfg.UploadDir}
+}
+
+// testConfig has both API routes on and reaches the test's own web sites.
+func testConfig(dir string) Config {
+	return Config{Password: testPassword, UploadDir: filepath.Join(dir, "uploads"),
+		FilesDir: filepath.Join(dir, "files"), MaxUpload: 10 << 20, LinksToken: testAPIToken,
+		LogTokens:  []string{testLogToken, testLogToken2},
+		LinkClient: &http.Client{Timeout: linkFetchTimeout}}
 }
 
 // loggedIn returns a test app with an active session.

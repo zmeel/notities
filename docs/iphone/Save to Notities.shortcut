@@ -251,7 +251,7 @@
 			<key>ParameterKey</key>
 			<string>WFTextActionText</string>
 			<key>Text</key>
-			<string>Het API-token van Notities (NOTITIES_API_TOKEN uit .env)</string>
+			<string>Het links-token van Notities (NOTITIES_LINKS_TOKEN uit .env)</string>
 		</dict>
 	</array>
 	<key>WFWorkflowInputContentItemClasses</key>

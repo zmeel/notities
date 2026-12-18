@@ -49,6 +49,9 @@ func setAttachmentHeaders(h http.Header, a store.Attachment) {
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Cache-Control", "private, max-age=31536000, immutable")
 	h.Set("ETag", `"`+a.SHA256+`"`)
+	// The browser's PDF viewer does not work in a sandbox or under the
+	// policy of the pages.
+	h.Del("Content-Security-Policy")
 	if a.MimeType != "application/pdf" {
 		h.Set("Content-Security-Policy", "sandbox; default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'")
 	}

@@ -2,6 +2,7 @@
 package web
 
 import (
+	"cmp"
 	"embed"
 	"fmt"
 	"html/template"
@@ -20,14 +21,20 @@ var embedded embed.FS
 
 // Config holds the settings of the web server.
 type Config struct {
-	Password     string // the one password that gives access
-	SecureCookie bool   // send the session cookie over HTTPS only
-	UploadDir    string // where uploaded Memos files wait for import
-	FilesDir     string // where attachments are kept
-	MemosDir     string // where the user copies files that Memos kept on disk
-	BackupDir    string // where the daily copies of the database are kept
-	MaxUpload    int64  // maximum size of an uploaded file in bytes
-	APIToken     string // lets other apps use /api/; empty turns the API off
+	Password     string   // the one password that gives access
+	SecureCookie bool     // send the session cookie over HTTPS only
+	UploadDir    string   // where uploaded Memos files wait for import
+	FilesDir     string   // where attachments are kept
+	MemosDir     string   // where the user copies files that Memos kept on disk
+	BackupDir    string   // where the daily copies of the database are kept
+	MaxUpload    int64    // maximum size of an uploaded file in bytes
+	LinksToken   string   // lets the iPhone shortcut use /api/links; empty turns it off
+	LogTokens    []string // let other apps use /api/log, one token per app; none turns it off
+
+	// LinkClient fetches the pages behind saved links. Nil means a client
+	// that only reaches public addresses; tests set one that reaches their
+	// own test server.
+	LinkClient *http.Client
 }
 
 // Server handles all HTTP requests of the app.
@@ -55,7 +62,7 @@ func New(cfg Config, st *store.Store) (*Server, error) {
 		files:    files.New(cfg.FilesDir),
 		markdown: markdown.NewRenderer(),
 		limiter:  newLoginLimiter(),
-		fetcher:  linkpreview.Fetcher{Client: &http.Client{Timeout: linkFetchTimeout}},
+		fetcher:  linkpreview.Fetcher{Client: cmp.Or(cfg.LinkClient, linkpreview.NewClient(linkFetchTimeout))},
 	}
 	if err := s.loadStatic(); err != nil {
 		return nil, err
@@ -86,7 +93,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /login", s.login)
 	s.apiRoutes(mux)
 	mux.Handle("/", s.requireLogin(s.appRoutes()))
-	return http.NewCrossOriginProtection().Handler(mux)
+	return securityHeaders(limitReadTime(http.NewCrossOriginProtection().Handler(mux)))
 }
 
 func (s *Server) appRoutes() http.Handler {

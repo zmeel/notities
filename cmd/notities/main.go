@@ -2,6 +2,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -12,9 +13,11 @@ import (
 	"path/filepath"
 	"runtime/debug"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 	_ "time/tzdata" // the container has no time zone files; TZ needs these
+	"unicode"
 
 	"github.com/zmeel/notities/internal/backup"
 	"github.com/zmeel/notities/internal/files"
@@ -54,7 +57,7 @@ func run() error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	st, err := openStore(ctx, cfg.data)
+	st, err := openStore(ctx, cfg.data, cfg.web.Password)
 	if err != nil {
 		return err
 	}
@@ -105,38 +108,52 @@ func loadVulnConfig() (*vulnConfig, error) {
 }
 
 func loadWebConfig(data string) (web.Config, error) {
-	password, token, err := secrets()
+	cfg, err := secrets()
 	if err != nil {
 		return web.Config{}, err
 	}
-	maxUpload, err := maxUploadBytes()
+	cfg.MaxUpload, err = maxUploadBytes()
 	if err != nil {
 		return web.Config{}, err
 	}
-	return web.Config{
-		Password:     password,
-		SecureCookie: envOr("NOTITIES_SECURE_COOKIE", "true") != "false",
-		UploadDir:    filepath.Join(data, "uploads"),
-		FilesDir:     filepath.Join(data, "files"),
-		MemosDir:     filepath.Join(data, "memos"),
-		BackupDir:    filepath.Join(data, "backups"),
-		MaxUpload:    maxUpload,
-		APIToken:     token,
-	}, nil
+	cfg.SecureCookie = envOr("NOTITIES_SECURE_COOKIE", "true") != "false"
+	cfg.UploadDir = filepath.Join(data, "uploads")
+	cfg.FilesDir = filepath.Join(data, "files")
+	cfg.MemosDir = filepath.Join(data, "memos")
+	cfg.BackupDir = filepath.Join(data, "backups")
+	return cfg, nil
 }
 
-// secrets reads the login password and the token other apps use for
-// /api/. An empty token turns the API off; a short one is easy to guess.
-func secrets() (password, token string, err error) {
-	password, token = os.Getenv("NOTITIES_PASSWORD"), os.Getenv("NOTITIES_API_TOKEN")
+// secrets reads the login password and the API tokens.
+func secrets() (web.Config, error) {
+	password := os.Getenv("NOTITIES_PASSWORD")
 	if password == "" {
-		return "", "", errors.New("NOTITIES_PASSWORD is not set")
+		return web.Config{}, errors.New("NOTITIES_PASSWORD is not set")
 	}
-	if token != "" && len(token) < web.MinAPITokenSize {
-		return "", "", fmt.Errorf("NOTITIES_API_TOKEN must be at least %d characters", web.MinAPITokenSize)
-	}
-	return password, token, nil
+	links, logs, err := apiTokens()
+	return web.Config{Password: password, LinksToken: links, LogTokens: logs}, err
 }
+
+// apiTokens reads the token of the iPhone shortcut (/api/links) and those
+// of the other apps (/api/log, one per app). NOTITIES_API_TOKEN, the one
+// shared token of earlier versions, still opens a route that has no token
+// of its own, so an update does not break the shortcut or the apps.
+func apiTokens() (links string, logs []string, err error) {
+	shared := os.Getenv("NOTITIES_API_TOKEN")
+	if shared != "" {
+		slog.Warn("NOTITIES_API_TOKEN is shared by all apps; use NOTITIES_LINKS_TOKEN and NOTITIES_LOG_TOKENS instead")
+	}
+	links = cmp.Or(os.Getenv("NOTITIES_LINKS_TOKEN"), shared)
+	logs = strings.FieldsFunc(cmp.Or(os.Getenv("NOTITIES_LOG_TOKENS"), shared), isListSeparator)
+	for _, token := range append([]string{links}, logs...) {
+		if token != "" && len(token) < web.MinAPITokenSize {
+			return "", nil, fmt.Errorf("API tokens must be at least %d characters", web.MinAPITokenSize)
+		}
+	}
+	return links, logs, nil
+}
+
+func isListSeparator(r rune) bool { return r == ',' || unicode.IsSpace(r) }
 
 // backupCount is how many daily copies to keep; 0 turns backups off.
 func backupCount() (int, error) {
@@ -163,8 +180,9 @@ func envOr(name, fallback string) string {
 }
 
 // openStore opens the database in the data directory and clears expired
-// sessions, which only matter at login.
-func openStore(ctx context.Context, data string) (*store.Store, error) {
+// sessions, which only matter at login. After a password change it ends
+// all sessions.
+func openStore(ctx context.Context, data, password string) (*store.Store, error) {
 	if err := os.MkdirAll(data, 0o700); err != nil {
 		return nil, fmt.Errorf("create data directory: %w", err)
 	}
@@ -174,6 +192,10 @@ func openStore(ctx context.Context, data string) (*store.Store, error) {
 	}
 	if err := st.DeleteExpiredSessions(ctx); err != nil {
 		slog.Warn("delete expired sessions", "error", err)
+	}
+	if err := web.LogOutAfterPasswordChange(ctx, st, password); err != nil {
+		_ = st.Close()
+		return nil, err
 	}
 	return st, nil
 }

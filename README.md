@@ -54,7 +54,7 @@ in het onderwerp **Links**, met de titel, een korte beschrijving en de afbeeldin
 de pagina. Daar vink je links af als je ze gelezen hebt, verplaats je ze naar een
 eigen linknotitie (zoals *Recepten*) of verwijder je ze. `/links` opent de inbox.
 
-Je hebt het API-token nodig (zie hieronder) en je iPhone moet Notities kunnen
+Je hebt het links-token nodig (`NOTITIES_LINKS_TOKEN`, zie hieronder) en je iPhone moet Notities kunnen
 bereiken: thuis via het adres van de NAS, onderweg via de reverse proxy van DSM of
 Tailscale.
 
@@ -68,7 +68,7 @@ shortcuts sign --mode anyone --input "Save to Notities.shortcut" --output ~/Desk
 ```
 
 Open daarna het bestand op je bureaublad. Opdrachten vraagt om het adres van Notities
-(bijvoorbeeld `http://192.168.1.10:5231`, zonder `/` aan het eind) en het API-token.
+(bijvoorbeeld `http://192.168.1.10:5231`, zonder `/` aan het eind) en het links-token.
 Via iCloud staat de opdracht daarna ook op je iPhone; anders stuur je het getekende
 bestand met AirDrop naar je iPhone. "Save to Notities" staat dan in het deelmenu
 (soms onderaan, bij *Wijzig acties*).
@@ -81,17 +81,32 @@ alleen URL's, en voeg **Haal inhoud van URL op** toe met `POST` naar
 
 Werkt het niet, kijk dan in de melding: bij een fout staat daar de reden.
 
+Notities haalt voor het voorbeeld alleen pagina's op het openbare internet op. Adressen
+in je thuisnetwerk (de NAS, je router, `192.168.…`, `localhost`) worden nooit
+opgehaald, ook niet via een doorverwijzing; zo'n link wordt bewaard met alleen het adres.
+
 ## API voor andere apps
 
 Andere apps, zoals Move en Stap, kunnen een regel toevoegen aan een notitie,
-bijvoorbeeld elke inlogpoging. Zet daarvoor een token in `.env` en start opnieuw:
+bijvoorbeeld elke inlogpoging. Elke gebruiker van de API krijgt een eigen token:
+
+- `NOTITIES_LINKS_TOKEN`: alleen voor de iPhone-opdracht (`/api/links`).
+- `NOTITIES_LOG_TOKENS`: voor `/api/log`, één token per app, gescheiden door komma's.
+
+Lekt een token uit, dan opent het alleen die ene functie, en vervang je alleen dat
+token. Maak ze zo aan en start opnieuw:
 
 ```sh
 cd /volume1/docker/notities
-echo "NOTITIES_API_TOKEN=$(openssl rand -hex 24)" | sudo tee -a .env
+echo "NOTITIES_LINKS_TOKEN=$(openssl rand -hex 24)" | sudo tee -a .env
+echo "NOTITIES_LOG_TOKENS=$(openssl rand -hex 24),$(openssl rand -hex 24)" | sudo tee -a .env
 sudo docker compose up -d
-sudo grep NOTITIES_API_TOKEN .env   # dit token geef je aan Move, Stap en de iPhone-opdracht
+sudo grep -E "NOTITIES_(LINKS|LOG)_TOKENS?" .env   # links: iPhone; log: eerste voor Move, tweede voor Stap
 ```
+
+Het oude gedeelde `NOTITIES_API_TOKEN` werkt nog voor een functie zonder eigen token,
+zodat een update niets stukmaakt. Geef de iPhone, Move en Stap hun nieuwe token en
+haal `NOTITIES_API_TOKEN` daarna uit `.env`.
 
 Een app stuurt dan:
 
@@ -102,12 +117,18 @@ curl -X POST http://<adres-van-de-nas>:5231/api/log \
   -d '{"note": "Inlogpogingen", "text": "Move · gelukt · jan · 192.168.1.20"}'
 ```
 
-- `note` is de titel van de notitie. Bestaat die nog niet, dan wordt ze gemaakt
-  (in Ongesorteerd; verplaatsen mag, ze wordt op titel teruggevonden).
+- `note` is de titel van de lognotitie. Bestaat die nog niet, dan wordt ze gemaakt
+  (in Ongesorteerd; verplaatsen mag, ze wordt op titel teruggevonden). De API schrijft
+  alleen in notities die ze zelf heeft gemaakt: heb je zelf een notitie met die
+  titel, dan volgt `409` en blijft je notitie ongemoeid.
 - `text` komt als één regel onderaan: `- 2026-12-17 09:30:12 · Move · gelukt · …`.
+  De tekst staat er letterlijk: Markdown erin wordt geen link, afbeelding of opmaak.
+  Zo kan een vreemde die bij Move een gebruikersnaam intypt geen links in je notities
+  zetten.
 - Optioneel `"time": "2026-12-17T09:30:12+01:00"` voor het moment zelf.
 - Antwoord: `201` (notitie gemaakt) of `200`, met `{"note": 12, "url": "/notes/12"}`.
-  Fout: `400` (verkeerde invoer), `401` (verkeerd token) of `404` (API staat uit),
+  Fout: `400` (verkeerde invoer), `401` (verkeerd token), `404` (API staat uit) of
+  `409` (de titel hoort bij een eigen notitie),
   met `{"error": "…"}`.
 - Zulke regels tellen niet als bewerking: de notitie springt niet bovenaan bij
   "Recent gewijzigd" en er komen geen versies in de geschiedenis. Archiveer je de
@@ -237,7 +258,9 @@ golangci-lint run
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
-| `NOTITIES_API_TOKEN` | leeg | Token voor `/api/log` en `/api/links` (minstens 20 tekens); leeg = API uit |
+| `NOTITIES_LINKS_TOKEN` | leeg | Token van de iPhone-opdracht voor `/api/links` (minstens 20 tekens); leeg = uit |
+| `NOTITIES_LOG_TOKENS` | leeg | Tokens voor `/api/log`, één per app, gescheiden door komma's (elk minstens 20 tekens); leeg = uit |
+| `NOTITIES_API_TOKEN` | leeg | Oud, gedeeld token: geldt voor een functie zonder eigen token. Vervang het door de twee hierboven |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
 | `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |
 | `NOTITIES_GITHUB_TOKEN` | leeg | Alleen-lezen GitHub-token voor die repo's |

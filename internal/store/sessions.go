@@ -41,3 +41,11 @@ func (s *Store) DeleteExpiredSessions(ctx context.Context) error {
 	}
 	return nil
 }
+
+// DeleteAllSessions logs out every device.
+func (s *Store) DeleteAllSessions(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM sessions`); err != nil {
+		return fmt.Errorf("delete all sessions: %w", err)
+	}
+	return nil
+}
