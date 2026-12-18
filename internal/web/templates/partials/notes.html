@@ -1,10 +1,11 @@
-{{/* A list of notes. With .Back set, notes can be selected and moved. */}}
+{{/* A list of notes. With .Back set, notes can be selected and moved, or
+     with .Restore taken out of the archive. */}}
 {{define "note-list"}}
 {{if .Notes}}
   {{if .Back}}
-  <form method="post" action="/notes/move" class="move-form" data-move-form>
+  <form method="post" action="{{if .Restore}}/notes/restore{{else}}/notes/move{{end}}" class="move-form" data-move-form>
     <input type="hidden" name="back" value="{{.Back}}">
-    {{template "move-bar" .}}
+    {{if .Restore}}{{template "restore-bar"}}{{else}}{{template "move-bar" .}}{{end}}
   {{end}}
   <ul class="note-list">
     {{range .Notes}}
@@ -34,10 +35,7 @@
 {{define "move-bar"}}
 <fieldset class="move-bar">
   <legend class="visually-hidden">Geselecteerde notities verplaatsen</legend>
-  <label class="select-all" hidden>
-    <input type="checkbox" data-select-all> Alles
-    <span class="selected-count">(<span data-selected-count>0</span>)</span>
-  </label>
+  {{template "select-all"}}
   <label for="move-target" class="move-label">Verplaats naar</label>
   <select id="move-target" name="target" data-move-target>
     <option value="" selected>Kies een onderwerp…</option>
@@ -49,6 +47,22 @@
   <input id="move-new" type="text" name="new_topic" placeholder="of nieuw: Huis/Tuin">
   <button type="submit" class="button" data-move-submit>Verplaatsen</button>
 </fieldset>
+{{end}}
+
+{{define "restore-bar"}}
+<fieldset class="move-bar">
+  <legend class="visually-hidden">Geselecteerde notities terugzetten</legend>
+  {{template "select-all"}}
+  <button type="submit" class="button" data-move-submit>Uit archief halen</button>
+</fieldset>
+{{end}}
+
+{{/* Shown by JavaScript, which makes it work. */}}
+{{define "select-all"}}
+<label class="select-all" hidden>
+  <input type="checkbox" data-select-all> Alles
+  <span class="selected-count">(<span data-selected-count>0</span>)</span>
+</label>
 {{end}}
 
 {{/* The line above a page title: where this page lives. */}}

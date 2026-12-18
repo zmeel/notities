@@ -24,6 +24,7 @@
 <a class="add-topic" href="/topics/new">{{template "icon-plus"}}Nieuw onderwerp</a>
 
 <div class="sidebar-foot">
+  <a href="/archive"{{if eq .Path "/archive"}} aria-current="page"{{end}}>Archief{{with .Archived}} <span class="count">{{.}}</span>{{end}}</a>
   <a href="/settings"{{if eq .Path "/settings"}} aria-current="page"{{end}}>Instellingen</a>
   <a href="/import"{{if eq .Path "/import"}} aria-current="page"{{end}}>Importeren uit Memos</a>
   <a href="/export" download>Exporteren als Markdown</a>

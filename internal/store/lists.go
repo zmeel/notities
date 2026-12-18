@@ -83,6 +83,16 @@ func (s *Store) CountUnsorted(ctx context.Context) (int, error) {
 	return count, nil
 }
 
+// CountArchived returns how many notes are archived.
+func (s *Store) CountArchived(ctx context.Context) (int, error) {
+	var count int
+	const query = `SELECT COUNT(*) FROM notes WHERE archived = 1`
+	if err := s.db.QueryRowContext(ctx, query).Scan(&count); err != nil {
+		return 0, fmt.Errorf("count archived notes: %w", err)
+	}
+	return count, nil
+}
+
 // TagCount is a tag with the number of notes that carry it.
 type TagCount struct {
 	Tag   string

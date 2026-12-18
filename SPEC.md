@@ -700,6 +700,17 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   kan `govulncheck`), en de Debian-pakketten in de Docker-images controleren (die
   worden bijgewerkt door opnieuw te bouwen met `--pull`).
 
+#### 4.25 Archief
+
+- **Archief** staat in de zijbalk in het onderste rijtje, boven Instellingen, met het
+  aantal gearchiveerde notities erachter (geen getal als het archief leeg is).
+- De pagina toont alle gearchiveerde notities zoals Ongesorteerd: titel, begin van de
+  tekst, onderwerp en datum, de laatst bewerkte bovenaan. Leeg: "Het archief is leeg."
+- Notities selecteren werkt als elders, met **Alles**. De knop **Uit archief halen**
+  zet de geselecteerde notities terug; hij staat pas aan als er iets geselecteerd is.
+  Een notitie komt terug in haar eigen onderwerp, want archiveren verandert dat niet.
+- Gearchiveerde notities blijven ook vindbaar met zoeken.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -752,6 +763,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/{id}/archive` | Notitie archiveren of terugzetten |
 | `POST /notes/{id}/task` | Afvinkvakje omzetten (volgnummer van het vakje in het formulier) |
 | `POST /notes/move` | Eén of meer notities verplaatsen |
+| `POST /notes/restore` | Eén of meer notities uit het archief halen |
+| `GET /archive` | Archief: alle gearchiveerde notities |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
 | `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken; met `quick=1` de korte lijst onder het zoekveld) |
 | `GET /import` | Importpagina |
@@ -917,6 +930,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Nieuwe logregels bovenaan een lognotitie | De laatste inlogpoging is meestal waarvoor je de notitie opent. Migratie 0010 draait bestaande lognotities één keer om, zodat ze overal met de nieuwste beginnen. |
 | 2026-12-18 | Blokken tonen het begin van een notitie opgemaakt, niet als platte tekst | Een tabel of takenlijst als platte tekst was onleesbaar. Alleen de eerste 24 regels worden opgemaakt, zodat een onderwerp met veel notities snel blijft. Links worden tekst, want het hele blok is al één link; los klikbare links en vinkjes in een klein blok gaven misklikken. Vastgemaakt en zoekresultaten blijven platte tekst: daar is te weinig ruimte. |
 | 2026-12-18 | Links naar andere websites openen in een nieuw tabblad, met ↗ | Notities blijft open op de plek waar je was, ook met een half bewerkte notitie in de voorvertoning. Het pijltje zegt vooraf dat er een tabblad opengaat, net als op de linkpagina; schermlezers horen "opent in nieuw tabblad". `rel="noopener noreferrer"`, zodat de andere site Notities niet kan aansturen en het adres niet ziet. |
+| 2026-12-18 | Archiefpagina in het onderste rijtje van de zijbalk | Gearchiveerde notities waren alleen met zoeken te vinden. Het archief gebruik je zelden, dus het staat bij Instellingen en niet tussen de dagelijkse links. Terugzetten kan per selectie, zoals verplaatsen. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

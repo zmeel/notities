@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Archief</span></div>
+<h1 class="page-title">Archief</h1>
+<p class="lead">
+  Gearchiveerde notities staan niet in de lijsten, maar zijn wel te vinden met zoeken.
+  Vink notities aan en haal ze uit het archief: ze komen terug in hun eigen onderwerp.
+</p>
+
+{{if .Data}}
+  {{template "note-list" (archiveList .Data .Tree)}}
+{{else}}
+  <p class="empty">Het archief is leeg.</p>
+{{end}}
+{{end}}

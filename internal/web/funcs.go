@@ -28,6 +28,7 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"treeData":     newTreeData,
 		"treeLink":     newTreeLink,
 		"noteList":     newNoteList,
+		"archiveList":  newArchiveList,
 		"topicOptions": topicOptions,
 		"byNoteCount":  byNoteCount,
 	}
@@ -324,10 +325,17 @@ type noteList struct {
 	Tree     *store.Tree
 	Back     string // where to return after moving notes; "" hides the move controls
 	ShowPath bool   // show the topic of each note
+	Restore  bool   // the selected notes are taken out of the archive instead
 }
 
 func newNoteList(notes []store.Note, tree *store.Tree, back string, showPath bool) noteList {
 	return noteList{Notes: notes, Tree: tree, Back: back, ShowPath: showPath}
+}
+
+// newArchiveList is the list of the archive page: with the topic of each
+// note, and a button to bring the selected notes back.
+func newArchiveList(notes []store.Note, tree *store.Tree) noteList {
+	return noteList{Notes: notes, Tree: tree, Back: archiveURL, ShowPath: true, Restore: true}
 }
 
 // option is one entry in a <select>.

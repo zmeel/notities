@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"html/template"
 	"io/fs"
@@ -19,6 +20,7 @@ type page struct {
 	LoggedIn     bool
 	Tree         *store.Tree
 	Unsorted     int     // number of unsorted notes, shown in the sidebar
+	Archived     int     // number of archived notes, shown in the sidebar
 	CurrentTopic int64   // highlighted in the sidebar; offered as search scope
 	Query        string  // shown in the search field
 	SearchTopic  int64   // search only within this topic (search page only)
@@ -80,7 +82,7 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 	if err != nil {
 		return nil, err
 	}
-	unsorted, err := s.store.CountUnsorted(r.Context())
+	unsorted, archived, err := s.sidebarCounts(r.Context())
 	if err != nil {
 		return nil, err
 	}
@@ -88,8 +90,17 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 	if err != nil {
 		return nil, err
 	}
-	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: s.popFlash(w, r), Path: r.URL.Path,
-		Look: settings.Look}, nil
+	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Archived: archived, Flash: s.popFlash(w, r),
+		Path: r.URL.Path, Look: settings.Look}, nil
+}
+
+// sidebarCounts returns the numbers behind "Ongesorteerd" and "Archief".
+func (s *Server) sidebarCounts(ctx context.Context) (unsorted, archived int, err error) {
+	unsorted, err = s.store.CountUnsorted(ctx)
+	if err == nil {
+		archived, err = s.store.CountArchived(ctx)
+	}
+	return unsorted, archived, err
 }
 
 // execute renders into a buffer first, so a template error never leaves

@@ -100,6 +100,8 @@ func (s *Server) appRoutes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("GET /unsorted", s.unsorted)
+	mux.HandleFunc("GET /archive", s.archive)
+	mux.HandleFunc("POST /notes/restore", s.restoreNotes)
 	mux.HandleFunc("GET /search", s.search)
 	mux.HandleFunc("GET /tasks", s.tasks)
 	mux.HandleFunc("GET /export", s.exportNotes)

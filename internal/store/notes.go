@@ -219,6 +219,21 @@ func (s *Store) MoveNotes(ctx context.Context, ids []int64, topicID int64) (int,
 	return int(moved), err
 }
 
+// RestoreNotes takes notes out of the archive. It returns how many were
+// archived; ids of notes that were not, or no longer exist, are skipped.
+func (s *Store) RestoreNotes(ctx context.Context, ids []int64) (int, error) {
+	if len(ids) == 0 {
+		return 0, nil
+	}
+	update := `UPDATE notes SET archived = 0 WHERE archived = 1 AND id IN (` + placeholders(len(ids)) + `)`
+	result, err := s.db.ExecContext(ctx, update, int64sToAny(ids)...)
+	if err != nil {
+		return 0, fmt.Errorf("restore notes: %w", err)
+	}
+	restored, err := result.RowsAffected()
+	return int(restored), err
+}
+
 // checkTopicExists accepts 0 (unsorted) or the id of an existing topic.
 func checkTopicExists(ctx context.Context, q querier, topicID int64) error {
 	if topicID == 0 {
