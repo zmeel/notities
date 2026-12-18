@@ -46,3 +46,12 @@ func TestTopicPageWithoutNotes(t *testing.T) {
 		t.Error("an empty topic shows subtopics or move controls")
 	}
 }
+
+func TestTopicFormSuggestsLinks(t *testing.T) {
+	app := loggedIn(t)
+	huis := app.topic(0, "Huis")
+	for _, path := range []string{"/topics/new", fmt.Sprintf("/topics/%d/edit", huis)} {
+		_, body := app.get(path)
+		expectPage(t, http.StatusOK, body, http.StatusOK, "data-link-suggestions", "data-link-editor")
+	}
+}

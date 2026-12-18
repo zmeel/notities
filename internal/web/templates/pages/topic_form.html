@@ -27,7 +27,8 @@
   </div>
 
   <label for="topic-description">Beschrijving <span class="muted">(optioneel, Markdown)</span></label>
-  <textarea id="topic-description" name="description" rows="5" data-autogrow>{{$t.Description}}</textarea>
+  <div class="link-suggestions" data-link-suggestions hidden aria-live="polite"></div>
+  <textarea id="topic-description" name="description" rows="5" data-autogrow data-link-editor>{{$t.Description}}</textarea>
 </form>
 
 {{if $t.ID}}

@@ -396,7 +396,8 @@ inhoud, dus de importer gebruikt die direct.
 - Hebben meerdere notities dezelfde titel, dan wint een niet-gearchiveerde, daarna
   de laatst gewijzigde.
 - Links in code (blokken of `inline`) blijven gewone tekst.
-- Tijdens het typen van `[[` stelt de editor bestaande titels voor.
+- Tijdens het typen van `[[` stelt de editor bestaande titels voor, ook in de beschrijving
+  van een onderwerp.
 
 #### 4.10 Links naar deze notitie
 
