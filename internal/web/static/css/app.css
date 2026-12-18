@@ -728,6 +728,13 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 
 .description { margin-bottom: 1rem; }
 
+/* A link to another website opens in a new tab; the arrow says so, and
+   screen readers hear it in words. */
+.markdown a[target="_blank"]::after {
+  content: "\2197"; content: "\2197" / ", opent in nieuw tabblad";
+  display: inline-block; font-size: 0.8em; margin-left: 0.1em; /* inline-block: not underlined */
+}
+
 /* A wiki link to a note that does not exist yet: red, as in a wiki. */
 .markdown a[href^="/notes/new"] { color: var(--color-missing-link); }
 

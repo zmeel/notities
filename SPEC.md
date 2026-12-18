@@ -396,6 +396,9 @@ inhoud, dus de importer gebruikt die direct.
 - Hebben meerdere notities dezelfde titel, dan wint een niet-gearchiveerde, daarna
   de laatst gewijzigde.
 - Links in code (blokken of `inline`) blijven gewone tekst.
+- Een link naar een andere website (`http://`, `https://`, `www.`) opent in een nieuw
+  tabblad en heeft een klein ↗ erachter. Links binnen Notities, zoals wiki-links,
+  openen in hetzelfde tabblad.
 - Tijdens het typen van `[[` stelt de editor bestaande titels voor, ook in de beschrijving
   van een onderwerp.
 
@@ -913,6 +916,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Strenge eisen aan API-tokens, geen limiet op foute tokens in de app; wel een rate-limitregel in Cloudflare | Achter de proxy delen alle verzoeken één adres. Een limiet die geldige tokens doorlaat verraadt nog steeds welk token klopt; een limiet die alles blokkeert legt de iPhone en de logs stil. Met 32+ willekeurige tekens is raden onhaalbaar. |
 | 2026-12-18 | Nieuwe logregels bovenaan een lognotitie | De laatste inlogpoging is meestal waarvoor je de notitie opent. Migratie 0010 draait bestaande lognotities één keer om, zodat ze overal met de nieuwste beginnen. |
 | 2026-12-18 | Blokken tonen het begin van een notitie opgemaakt, niet als platte tekst | Een tabel of takenlijst als platte tekst was onleesbaar. Alleen de eerste 24 regels worden opgemaakt, zodat een onderwerp met veel notities snel blijft. Links worden tekst, want het hele blok is al één link; los klikbare links en vinkjes in een klein blok gaven misklikken. Vastgemaakt en zoekresultaten blijven platte tekst: daar is te weinig ruimte. |
+| 2026-12-18 | Links naar andere websites openen in een nieuw tabblad, met ↗ | Notities blijft open op de plek waar je was, ook met een half bewerkte notitie in de voorvertoning. Het pijltje zegt vooraf dat er een tabblad opengaat, net als op de linkpagina; schermlezers horen "opent in nieuw tabblad". `rel="noopener noreferrer"`, zodat de andere site Notities niet kan aansturen en het adres niet ziet. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |
