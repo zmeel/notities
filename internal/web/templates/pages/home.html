@@ -73,13 +73,15 @@
       </section>
     {{end}}
   {{else if eq .Block.ID "image"}}
-    {{with $d.Image}}
-      <section class="panel panel-sky">
-        <h2>Afbeelding</h2>
-        <figure class="panel-figure">
-          <a href="/notes/{{.Note.ID}}"><img src="{{fileURL .File}}" alt="{{.File.Filename}}" loading="lazy"></a>
-          <figcaption>Uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a> · {{fullDate .File.CreatedAt}}</figcaption>
-        </figure>
+    {{with $d.Images}}
+      <section class="panel panel-sky panel-images{{if $wide}} panel-wide{{end}}">
+        <h2>Afbeeldingen</h2>
+        <ul class="image-tiles">
+          {{range .}}
+            <li><a href="/notes/{{.Note.ID}}"><img src="{{fileURL .File}}" alt="Uit {{title .Note}}" loading="lazy"></a></li>
+          {{end}}
+        </ul>
+        <p class="panel-more"><a href="/images">Alle afbeeldingen →</a></p>
       </section>
     {{end}}
   {{else if eq .Block.ID "featured"}}

@@ -539,7 +539,7 @@ Standaard:
 
 1. Onderwerpen · Recent gewijzigd · Over je notities
 2. Vastgemaakt · Openstaande taken
-3. Wist je nog … · Afbeelding
+3. Wist je nog … · Afbeeldingen
 
 De vlakken:
 
@@ -559,8 +559,10 @@ De vlakken:
   waarop de notitie is gewijzigd; taken hebben geen deadline.
 - **Wist je nog …**: vier notities die al 90 dagen niet zijn gewijzigd, elke dag
   andere.
-- **Afbeelding**: elke dag een andere afbeelding uit de bijlagen, met de notitie
-  waar ze bij hoort.
+- **Afbeeldingen**: elke dag andere afbeeldingen uit de bijlagen van niet-gearchiveerde
+  notities, als vierkante tegels: vier (2 × 2) in een gewoon vlak, zes op een rij als
+  het vlak minstens ca. 34 rem breed is. Een tegel opent de notitie; onderaan staat
+  **Alle afbeeldingen →**.
 - **Uitgelicht** (standaard uit): een vastgemaakte notitie, elke dag een andere als er
   meer zijn. Is er niets vastgemaakt, dan een van de langere notities (vanaf 200
   tekens). Met het opgemaakte begin van de tekst, zoals in de blokken van een
@@ -716,6 +718,17 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   Een notitie komt terug in haar eigen onderwerp, want archiveren verandert dat niet.
 - Gearchiveerde notities blijven ook vindbaar met zoeken.
 
+#### 4.26 Afbeeldingen
+
+- **Afbeeldingen** staat in de zijbalk in het onderste rijtje, boven Archief.
+- De pagina toont alle afbeeldingen uit de bijlagen van niet-gearchiveerde notities,
+  de nieuwste eerst, als vierkante tegels met daaronder klein de titel van de notitie.
+- Een klik op de afbeelding opent haar groot in een nieuw tabblad (in de app op de
+  iPhone: een venster met Gereed, zodat je niet vastzit); de titel opent de notitie.
+- Per keer 60 afbeeldingen. **Meer afbeeldingen** laadt de pagina met 60 meer en
+  springt naar de eerste nieuwe, ook zonder JavaScript. Er worden geen verkleinde
+  versies gemaakt; afbeeldingen laden pas als ze in beeld komen.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -770,6 +783,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/move` | Eén of meer notities verplaatsen |
 | `POST /notes/restore` | Eén of meer notities uit het archief halen |
 | `GET /archive` | Archief: alle gearchiveerde notities |
+| `GET /images?count={n}` | Alle afbeeldingen, de nieuwste eerst; `count` is hoeveel (60, 120, …) |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
 | `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken; met `quick=1` de korte lijst onder het zoekveld) |
 | `GET /import` | Importpagina |
@@ -937,6 +951,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Links naar andere websites openen in een nieuw tabblad, met ↗ | Notities blijft open op de plek waar je was, ook met een half bewerkte notitie in de voorvertoning. Het pijltje zegt vooraf dat er een tabblad opengaat, net als op de linkpagina; schermlezers horen "opent in nieuw tabblad". `rel="noopener noreferrer"`, zodat de andere site Notities niet kan aansturen en het adres niet ziet. |
 | 2026-12-18 | Archiefpagina in het onderste rijtje van de zijbalk | Gearchiveerde notities waren alleen met zoeken te vinden. Het archief gebruik je zelden, dus het staat bij Instellingen en niet tussen de dagelijkse links. Terugzetten kan per selectie, zoals verplaatsen. |
 | 2026-12-18 | Tabellen in de korte tekst als cellen met " · " | Een tabel stond in lijsten als `|Naam|Platform|·|---|---|`. Alleen rijen die met `|` beginnen of eindigen tellen als tabelrij, zodat een losse streep in een zin blijft staan. |
+| 2026-12-18 | Meer afbeeldingen op de hoofdpagina en een pagina met alle afbeeldingen | Eén afbeelding per dag liet weinig zien. Vierkante tegels houden het rustig, hoe de foto's ook zijn. "Meer afbeeldingen" laadt een langere pagina in plaats van een volgende, zodat terugscrollen kan en het zonder JavaScript werkt. Geen verkleinde versies: dat vraagt een extra package voor HEIC en extra opslag; lui laden en 60 per keer houden het licht genoeg. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

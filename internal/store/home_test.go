@@ -63,14 +63,7 @@ func TestImagesForHomePage(t *testing.T) {
 	noteID := mustNote(t, st, 0, "Foto's")
 	_, _ = st.AddAttachment(ctx, Attachment{NoteID: noteID, Filename: "a.pdf", MimeType: "application/pdf", SHA256: "a"})
 	photo, _ := st.AddAttachment(ctx, Attachment{NoteID: noteID, Filename: "b.jpg", MimeType: "image/jpeg", SHA256: "b"})
-	if a, err := st.ImageOfTheDay(ctx, 7); err != nil || a.ID != photo {
-		t.Errorf("image of the day = %+v, %v; want %d", a, err, photo)
-	}
 	if a, err := st.FirstImage(ctx, noteID); err != nil || a.ID != photo {
 		t.Errorf("first image = %+v, %v; want %d", a, err, photo)
-	}
-	_ = st.SetArchived(ctx, noteID, true)
-	if _, err := st.ImageOfTheDay(ctx, 7); err != ErrNotFound {
-		t.Errorf("image of an archived note: %v", err)
 	}
 }

@@ -1,0 +1,23 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Afbeeldingen</span></div>
+<h1 class="page-title">Afbeeldingen</h1>
+{{with .Data}}
+  {{if .Images}}
+    <p class="lead">
+      {{.Total}} {{if eq .Total 1}}afbeelding{{else}}afbeeldingen{{end}} uit je notities, de nieuwste eerst.
+      Klik op een afbeelding om haar groot te zien, of op de titel om naar de notitie te gaan.
+    </p>
+    <ul class="image-gallery">
+      {{range $i, $image := .Images}}
+        <li id="afbeelding-{{$i}}">
+          <a href="{{fileURL .File}}" target="_blank" rel="noopener"><img src="{{fileURL .File}}" alt="Afbeelding uit {{title .Note}}, groot openen" loading="lazy"></a>
+          <a class="image-note" href="/notes/{{.Note.ID}}">{{title .Note}}</a>
+        </li>
+      {{end}}
+    </ul>
+    {{with .More}}<p class="more"><a class="button" href="/images?count={{.}}#afbeelding-{{len $.Data.Images}}">Meer afbeeldingen</a></p>{{end}}
+  {{else}}
+    <p class="empty">Er zijn nog geen afbeeldingen. Voeg ze toe aan een notitie met <strong>Bijlage toevoegen</strong>, of plak of sleep ze in de tekst.</p>
+  {{end}}
+{{end}}
+{{end}}

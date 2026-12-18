@@ -17,6 +17,7 @@ const (
 	forgottenLimit = 4   // notes under "Wist je nog …"
 	forgottenAfter = 90  // days without a change before a note counts as forgotten
 	pinnedExcerpt  = 140 // characters of text under each note in "Vastgemaakt"
+	imagesOnHome   = 6   // images under "Afbeeldingen"; CSS shows 4 when the panel is narrow
 )
 
 // homeData holds the blocks of the home page. A block without content is
@@ -26,8 +27,8 @@ type homeData struct {
 	Featured  *noteBlock
 	About     aboutData
 	Forgotten []store.Note
-	Image     *imageBlock
-	Pinned    []noteBlock // every pinned note, with a short piece of text
+	Images    []imageBlock // a different selection each day
+	Pinned    []noteBlock  // every pinned note, with a short piece of text
 	Recent    []store.Note
 	Tasks     []taskItem // the first open tasks
 	TaskCount int        // all open tasks
@@ -40,12 +41,6 @@ type noteBlock struct {
 	Preview template.HTML
 	Excerpt string
 	Image   *store.Attachment
-}
-
-// imageBlock is an image together with the note it belongs to.
-type imageBlock struct {
-	File store.Attachment
-	Note store.Note
 }
 
 // homePanel is what the template of one home page panel needs: the page,
@@ -94,7 +89,7 @@ func (s *Server) homeData(ctx context.Context, p *page, layout homeLayout, now t
 	d.Featured, errs[0] = s.featuredBlock(ctx, day)
 	d.Pinned, d.Recent, errs[1] = s.pinnedAndRecent(ctx)
 	d.Forgotten, errs[2] = s.store.ForgottenNotes(ctx, before, day, forgottenLimit)
-	d.Image, errs[3] = s.imageBlock(ctx, day)
+	d.Images, errs[3] = s.imagesOfTheDay(ctx, day)
 	d.Tasks, d.TaskCount, errs[4] = s.homeTasks(ctx)
 	d.About = s.about(p.Tree, p.Unsorted, d.TaskCount)
 	return d, errors.Join(errs[:]...)
@@ -146,19 +141,12 @@ func (s *Server) pinnedAndRecent(ctx context.Context) ([]noteBlock, []store.Note
 	return blocks, recent, err
 }
 
-func (s *Server) imageBlock(ctx context.Context, day int64) (*imageBlock, error) {
-	file, err := s.store.ImageOfTheDay(ctx, day)
-	if errors.Is(err, store.ErrNotFound) {
-		return nil, nil
-	}
+func (s *Server) imagesOfTheDay(ctx context.Context, day int64) ([]imageBlock, error) {
+	files, err := s.store.ImagesOfTheDay(ctx, day, imagesOnHome)
 	if err != nil {
 		return nil, err
 	}
-	note, err := s.store.Note(ctx, file.NoteID)
-	if err != nil {
-		return nil, err
-	}
-	return &imageBlock{File: file, Note: note}, nil
+	return s.withNotes(ctx, files)
 }
 
 func (s *Server) homeTasks(ctx context.Context) ([]taskItem, int, error) {

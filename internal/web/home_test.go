@@ -68,8 +68,8 @@ func TestHomeLeavesOutEmptyPanels(t *testing.T) {
 	app := loggedIn(t)
 	app.note(0, "Kort")
 	_, body := app.get("/")
-	for _, panel := range []string{"Uitgelicht", "Wist je nog", "Afbeelding", "Openstaande taken"} {
-		if strings.Contains(body, panel) {
+	for _, panel := range []string{"Uitgelicht", "Wist je nog", "Afbeeldingen", "Openstaande taken"} {
+		if strings.Contains(body, "<h2>"+panel) {
 			t.Errorf("home page shows the empty panel %q", panel)
 		}
 	}

@@ -46,7 +46,7 @@ func homeBlocks() []homeBlock {
 		{"pinned", "Vastgemaakt", "de notities die je hebt vastgemaakt", true},
 		{"tasks", "Openstaande taken", "de eerste drie open taken", true},
 		{"forgotten", "Wist je nog …", "notities die al 90 dagen niet zijn gewijzigd", false},
-		{"image", "Afbeelding", "elke dag een andere afbeelding uit de bijlagen", false},
+		{"image", "Afbeeldingen", "elke dag andere afbeeldingen uit de bijlagen", false},
 		{"featured", "Uitgelicht", "elke dag een vastgemaakte of langere notitie", true},
 	}
 }

@@ -9,6 +9,11 @@ import (
 
 const archiveURL = "/archive"
 
+func (s *Server) archiveRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET "+archiveURL, s.archive)
+	mux.HandleFunc("POST /notes/restore", s.restoreNotes)
+}
+
 // archive lists the archived notes, most recently changed first, so they
 // can be found again and brought back.
 func (s *Server) archive(w http.ResponseWriter, r *http.Request) {

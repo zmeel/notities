@@ -43,22 +43,6 @@ func (s *Store) ForgottenNotes(ctx context.Context, before time.Time, day int64,
 	return queryNotes(ctx, s.db, query, before.Unix(), day, limit)
 }
 
-// ImageOfTheDay returns an image attached to an active note, a different
-// one each day, or ErrNotFound when there are no images.
-func (s *Store) ImageOfTheDay(ctx context.Context, day int64) (Attachment, error) {
-	query := `SELECT ` + attachmentColumns + ` FROM attachments
-		WHERE mime_type LIKE 'image/%'
-		AND note_id IN (SELECT id FROM notes WHERE archived = 0)` + dailyOrder + ` LIMIT 1`
-	a, err := scanAttachment(s.db.QueryRowContext(ctx, query, day))
-	if errors.Is(err, sql.ErrNoRows) {
-		return Attachment{}, ErrNotFound
-	}
-	if err != nil {
-		return Attachment{}, fmt.Errorf("load image of the day: %w", err)
-	}
-	return a, nil
-}
-
 // FirstImage returns the oldest image attached to a note, or ErrNotFound.
 func (s *Store) FirstImage(ctx context.Context, noteID int64) (Attachment, error) {
 	query := `SELECT ` + attachmentColumns + ` FROM attachments
