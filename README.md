@@ -260,6 +260,9 @@ gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
   **Bijlagen toevoegen**. Onder elke notitie staan de bijlagen als tegels.
 - **Verplaatsen** bij een bijlage zet haar bij een andere notitie: zoek de notitie en
   klik op **Hierheen**. Stond ze in de tekst, dan gaat die regel mee.
+- **Bijlagen** (onderin de zijbalk) toont alle bestanden die geen afbeelding zijn, de
+  nieuwste eerst, met de notitie waar ze bij horen. Afbeeldingen staan bij
+  **Afbeeldingen**.
 - Bijlagen staan in `data/files/`. Ze zitten niet in de dagelijkse back-up van de
   database, dus neem de hele map `data/` mee in de back-up van de NAS.
 - Stop je 3 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt

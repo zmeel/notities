@@ -20,6 +20,7 @@ import (
 func (s *Server) attachmentRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /files/{id}/{name}", s.serveAttachment)
 	mux.HandleFunc("POST /files/{id}/delete", s.deleteAttachment)
+	mux.HandleFunc("GET /attachments", s.attachmentsPage)
 	// Not under /files/{id}/: a file may be called "move".
 	mux.HandleFunc("GET /attachments/{id}/move", s.attachmentMovePage)
 	mux.HandleFunc("POST /attachments/{id}/move", s.moveAttachment)

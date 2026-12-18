@@ -820,6 +820,22 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 }
 .more { margin: 1.5rem 0 0; text-align: center; }
 .page-links { margin: -0.5rem 0 1.25rem; }
+
+/* The attachments page: one file per line, with its note below the name. */
+.file-list { list-style: none; margin: 0; padding: 0; max-width: var(--reading-width); }
+.file-list li {
+  display: flex; align-items: center; gap: 0.85rem; padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-hairline); scroll-margin-top: calc(var(--topbar-height) + 1rem);
+}
+.file-list-icon {
+  flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  border-radius: var(--radius-small); background: var(--color-soft); color: var(--color-muted);
+}
+.file-list-main { display: grid; min-width: 0; flex: 1; }
+.file-list-name { color: var(--color-text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-list-meta { font-size: var(--text-small); color: var(--color-muted); }
+.file-list-action { flex: none; font-size: var(--text-small); color: var(--color-muted); }
+.file-list-action:hover { color: var(--color-link); }
 .page-links a { display: inline-flex; align-items: center; gap: 0.4rem; }
 
 /* Synology Photos: folders as a list of buttons, photos as small tiles. */

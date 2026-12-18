@@ -776,6 +776,15 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   notitie en zet de link daarheen. Een foto die weg is houdt haar link.
 - Zonder `NOTITIES_PHOTOS` is er geen knop en geeft `/photos/` 404.
 
+#### 4.28 Bijlagen
+
+- **Bijlagen** staat in de zijbalk in het onderste rijtje, onder Afbeeldingen.
+- De pagina toont alle bijlagen van niet-gearchiveerde notities die geen afbeelding
+  zijn (pdf's, documenten, tekst), de nieuwste eerst, één per regel: de naam (opent
+  of downloadt het bestand), het soort bestand naar de extensie (PDF, DOCX, …), de
+  grootte, de datum, de notitie waar het bij hoort, en **Verplaatsen** (zie 4.16).
+- Per keer 100 bijlagen. **Meer bijlagen** werkt zoals **Meer afbeeldingen**.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -832,6 +841,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/move` | Eén of meer notities verplaatsen |
 | `POST /notes/restore` | Eén of meer notities uit het archief halen |
 | `GET /archive` | Archief: alle gearchiveerde notities |
+| `GET /attachments?count={n}` | Alle bijlagen die geen afbeelding zijn, de nieuwste eerst; `count` is hoeveel (100, 200, …) |
 | `GET /images?count={n}` | Alle afbeeldingen, de nieuwste eerst; `count` is hoeveel (60, 120, …) |
 | `GET /photos/{pad}` | Map in Synology Photos (met `picker=1` alleen de inhoud, voor het venster in de editor; `count` voor meer foto's), of een foto: `size=small`, `medium` of `original`, standaard groot |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
@@ -1008,6 +1018,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Afbeeldingen op opeenvolgende regels staan als rij naast elkaar | Wens van de gebruiker. Alleen CSS: de regelafbreking tussen twee afbeeldingen valt weg, zodat het ook voor bestaande notities en bijlagen werkt en de Markdown leesbaar blijft (één foto per regel, ook in de export). Foto's in een rij zijn lager, zodat er meer naast elkaar passen, ook op de telefoon. |
 | 2026-12-18 | Bijlagen verplaatsen via een eigen pagina met zoeken | Wens van de gebruiker: alleen verwijderen kon. Een pagina met zoeken werkt zonder JavaScript en met honderden notities; een keuzelijst met alle notities niet. De link in de tekst gaat mee, zodat een foto zichtbaar blijft. Het adres staat onder `/attachments/`, want onder `/files/{id}/` kan een bestand ook "move" heten. |
 | 2026-12-18 | Grootte van foto's als weergave-instelling, ook per notitie | Wens van de gebruiker. Het is een gewone weergave-instelling (class `images-…` op `<html>` die `--image-height` en `--image-row-height` zet), zodat het net als regelafstand en breedte bij Instellingen staat en per notitie te overschrijven is, zonder nieuwe opslag. |
+| 2026-12-18 | Pagina Bijlagen met alleen de bestanden die geen afbeelding zijn, als lijst | Wens van de gebruiker. Afbeeldingen hebben al een eigen pagina met tegels; voor pdf's en documenten zegt een tegel weinig, de naam, het soort en de notitie wel. 100 per keer, omdat een regel veel kleiner is dan een tegel. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

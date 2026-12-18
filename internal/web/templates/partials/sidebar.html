@@ -25,6 +25,7 @@
 
 <div class="sidebar-foot">
   <a href="/images"{{if eq .Path "/images"}} aria-current="page"{{end}}>Afbeeldingen</a>
+  <a href="/attachments"{{if eq .Path "/attachments"}} aria-current="page"{{end}}>Bijlagen</a>
   <a href="/archive"{{if eq .Path "/archive"}} aria-current="page"{{end}}>Archief{{with .Archived}} <span class="count">{{.}}</span>{{end}}</a>
   <a href="/settings"{{if eq .Path "/settings"}} aria-current="page"{{end}}>Instellingen</a>
   <a href="/import"{{if eq .Path "/import"}} aria-current="page"{{end}}>Importeren uit Memos</a>

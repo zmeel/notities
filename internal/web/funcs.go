@@ -63,6 +63,7 @@ func panelFuncs() template.FuncMap {
 func noteFuncs() template.FuncMap {
 	return template.FuncMap{
 		"fileURL":      attachmentURL,
+		"fileKind":     fileKind,
 		"isImage":      isImage,
 		"noteTabs":     newNoteTabs,
 		"versionTitle": func(v store.Version) string { return markdown.DisplayTitle(v.Title, v.Content) },

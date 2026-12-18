@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Bijlagen</span></div>
+<h1 class="page-title">Bijlagen</h1>
+{{with .Data}}
+  {{if .Files}}
+    <p class="lead">
+      {{count .Total "bijlage" "bijlagen"}} uit je notities, de nieuwste eerst. Afbeeldingen staan bij
+      <a href="/images">Afbeeldingen</a>.
+    </p>
+    <ul class="file-list">
+      {{range $i, $row := .Files}}
+        <li id="bijlage-{{$i}}">
+          <a class="file-list-icon" href="{{fileURL .File}}" tabindex="-1" aria-hidden="true">{{template "icon-file"}}</a>
+          <span class="file-list-main">
+            <a class="file-list-name" href="{{fileURL .File}}">{{.File.Filename}}</a>
+            <span class="file-list-meta">{{fileKind .File}} · {{fileSize .File.Size}} · {{date .File.CreatedAt}} · bij <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></span>
+          </span>
+          <a class="file-list-action" href="/attachments/{{.File.ID}}/move">Verplaatsen</a>
+        </li>
+      {{end}}
+    </ul>
+    {{with .More}}<p class="more"><a class="button" href="/attachments?count={{.}}#bijlage-{{len $.Data.Files}}">Meer bijlagen</a></p>{{end}}
+  {{else}}
+    <p class="empty">Er zijn nog geen bijlagen, behalve <a href="/images">afbeeldingen</a>. Voeg een bestand toe aan een notitie met <strong>Bijlage toevoegen</strong>, of plak of sleep het in de tekst.</p>
+  {{end}}
+{{end}}
+{{end}}
