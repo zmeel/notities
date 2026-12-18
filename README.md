@@ -294,6 +294,8 @@ Daarna:
 
 - In de editor staat **Foto uit Photos**: blader door de mappen en klik op een foto.
   In de tekst komt een link, zoals `![IMG_6601](/photos/Vakantie%202023/IMG_6601.HEIC)`.
+  Kies je meer foto's achter elkaar, dan staan ze in de notitie als rij naast elkaar;
+  een lege regel ertussen begint een nieuwe rij. Klik op een foto om haar groot te zien.
 - **Afbeeldingen** → **Bladeren in Photos** toont alle mappen en foto's. Gekoppelde
   foto's staan ook tussen de afbeeldingen en op de hoofdpagina.
 - HEIC-foto's van de iPhone werken in elke browser: Notities toont de JPEG die
