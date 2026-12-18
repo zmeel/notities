@@ -75,6 +75,7 @@
   --radius-small: 7px;
   --radius: 9px;
   --radius-large: 14px;
+  --image-height: min(22rem, 60vh); /* the highest an image in a note gets; a click shows it large */
   --control-height: 2.625rem;
   --tab-row-height: 2.75rem; /* the tabs on a phone, and the arrow up beside them */
   --sidebar-width: 15.5rem;
@@ -715,7 +716,6 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .markdown table { border-collapse: collapse; display: block; overflow-x: auto; margin: 0 0 1rem; font-size: 0.95rem; }
 .markdown th, .markdown td { border: 1px solid var(--color-hairline); padding: 0.35rem 0.7rem; text-align: left; }
 .markdown th { background: var(--color-soft); }
-.markdown img { max-width: 100%; border-radius: var(--radius); }
 .markdown hr { border: 0; border-top: 1px solid var(--color-hairline); margin: 1.5rem 0; }
 
 /* A note in newspaper columns. The browser drops a column when the
@@ -815,6 +815,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .more { margin: 1.5rem 0 0; text-align: center; }
+.page-links { margin: -0.5rem 0 1.25rem; }
+.page-links a { display: inline-flex; align-items: center; gap: 0.4rem; }
 
 /* Synology Photos: folders as a list of buttons, photos as small tiles. */
 .photo-folders {
@@ -1137,7 +1139,14 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .preview-label b { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--color-blue); color: var(--color-bg); font-weight: 600; }
 .editor textarea.is-dropping { border-color: var(--color-link); box-shadow: 0 0 0 3px var(--color-link-bg); }
 
-.markdown img { max-width: 100%; height: auto; border-radius: var(--radius); }
+/* Images in a note stay small enough to read around: a portrait photo at
+   the full width of the text would fill several screens. Images on one
+   line of the text stand side by side when they fit. */
+.markdown img {
+  max-width: 100%; max-height: var(--image-height); width: auto; height: auto;
+  margin: 0 0.35rem 0.35rem 0; vertical-align: top; border-radius: var(--radius);
+}
+.markdown img[data-zoom] { cursor: zoom-in; }
 .markdown video, .markdown audio { max-width: 100%; }
 
 .attachments-in-text { color: var(--color-muted); font-size: 0.9rem; }

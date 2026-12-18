@@ -467,6 +467,10 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - Plakken of slepen zet op die plek `![naam](bijlage:naam)` in de tekst. Bij het
   opslaan wordt dat de echte link. Bestanden zonder zo'n plek komen onderaan.
   Afbeeldingen verschijnen in de tekst, andere bestanden als link.
+- Afbeeldingen in de tekst zijn hoogstens 22rem hoog (60% van het scherm op een laag
+  scherm), en nooit breder dan de tekst. Een klik opent de afbeelding groot in een
+  nieuw tabblad. Afbeeldingen op één regel (met een spatie ertussen) staan naast
+  elkaar als ze passen.
 - Onder elke notitie staan de bijlagen als tegels. Afbeeldingen die al in de tekst
   staan, zijn ingeklapt ("1 afbeelding staat in de tekst"), zodat dezelfde foto niet
   twee keer te zien is. De tegels hebben een voorbeeld voor
@@ -983,6 +987,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Tabellen in de korte tekst als cellen met " · " | Een tabel stond in lijsten als `|Naam|Platform|·|---|---|`. Alleen rijen die met `|` beginnen of eindigen tellen als tabelrij, zodat een losse streep in een zin blijft staan. |
 | 2026-12-18 | Meer afbeeldingen op de hoofdpagina en een pagina met alle afbeeldingen | Eén afbeelding per dag liet weinig zien. Vierkante tegels houden het rustig, hoe de foto's ook zijn. "Meer afbeeldingen" laadt een langere pagina in plaats van een volgende, zodat terugscrollen kan en het zonder JavaScript werkt. Geen verkleinde versies: dat vraagt een extra package voor HEIC en extra opslag; lui laden en 60 per keer houden het licht genoeg. |
 | 2026-12-18 | Foto's uit Synology Photos via links, alleen lezen | Kopiëren zou elke foto dubbel opslaan. Links naar `/photos/…` werken alleen achter het inloggen, en de grote JPEG van Synology maakt HEIC zichtbaar zonder extra package. Nadeel: een verplaatste of hernoemde foto geeft een kapotte link, en de foto's zitten niet in de back-up van Notities (wel in de export). Alleen de persoonlijke ruimte, want de gedeelde ruimte (`/volume1/photo`) bestaat niet. |
+| 2026-12-18 | Afbeeldingen in een notitie hoogstens 22rem hoog; klikken opent ze groot | Een staande foto over de hele breedte van de tekst was ruim 1100 px hoog en vulde meerdere schermen. Een maximale hoogte houdt de verhouding en laat liggende foto's breder dan staande. De hoogte is één CSS-variabele (`--image-height`). |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

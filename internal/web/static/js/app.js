@@ -780,6 +780,18 @@ function pickPhoto(event, dialog, body, editor) {
   }
 }
 
+// setupImageZoom opens an image in a note large in a new tab, because the
+// note shows it smaller. Images that are a link themselves keep their link.
+function setupImageZoom() {
+  for (const img of document.querySelectorAll(".markdown img:not(a img)")) {
+    img.dataset.zoom = "";
+  }
+  document.addEventListener("click", (event) => {
+    const img = event.target.closest?.(".markdown img[data-zoom]");
+    if (img) window.open(img.currentSrc || img.src, "_blank", "noopener");
+  });
+}
+
 // loadPhotoFolder shows a folder in the dialog and remembers it for the
 // next time. A folder that is gone falls back to the top of the library.
 async function loadPhotoFolder(body, url, keepScroll = false) {
@@ -819,4 +831,5 @@ setupTopicToggle();
 setupFabScroll();
 setupMenuDismiss();
 setupPhotoPicker();
+setupImageZoom();
 registerServiceWorker();
