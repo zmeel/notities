@@ -117,6 +117,6 @@ func (s *Server) restoreVersion(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "De versie van "+longDate(version.SavedAt)+" is teruggezet. De tekst van daarvoor staat in de geschiedenis.")
+	s.setFlash(w, "De versie van "+longDate(version.SavedAt)+" is teruggezet. De tekst van daarvoor staat in de geschiedenis.")
 	redirect(w, r, noteURL(note.ID))
 }

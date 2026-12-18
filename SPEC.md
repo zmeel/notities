@@ -359,6 +359,13 @@ inhoud, dus de importer gebruikt die direct.
   Notities zelf, afbeeldingen van Notities of via https. Verder `nosniff` en
   `Referrer-Policy: same-origin`. Pdf-bijlagen krijgen geen policy, omdat de
   pdf-viewer van de browser daar niet mee werkt.
+- Cookies (sessie en melding) zijn `HttpOnly`, `SameSite=Lax` en met HTTPS ook
+  `Secure`, met het voorvoegsel `__Host-`: een andere app op hetzelfde domein kan ze
+  dan niet zetten of vervangen. De knop "Ongedaan maken" in een melding mag alleen
+  naar `/notes/{id}/archive` posten, omdat het meldingscookie niet ondertekend is.
+- Poort 5231 staat alleen open op de NAS zelf (`127.0.0.1`), voor de reverse proxy.
+  Move en Stap bereiken de API via het Docker-netwerk `notities-api`
+  (`http://notities:8080`), dus niet onversleuteld over het thuisnetwerk.
 
 #### 4.8 Installatie
 
@@ -572,7 +579,10 @@ De vlakken:
   apps (Move, Stap) die bijvoorbeeld elke inlogpoging vastleggen.
 - Toegang met `Authorization: Bearer <token>`, zonder sessie, met een token uit
   `NOTITIES_LOG_TOKENS` (één per app). Zonder tokens staat `/api/log` uit (404). Tokens
-  worden in constante tijd vergeleken. Een token voor `/api/links` opent `/api/log`
+  worden in constante tijd vergeleken. Een token moet minstens 32 tekens hebben, met
+  minstens 10 verschillende; anders start de app niet. Geweigerde tokens komen in de
+  log. Foute pogingen worden in de app niet beperkt (zie Beslissingen); daarvoor is
+  een rate-limitregel in Cloudflare. Een token voor `/api/links` opent `/api/log`
   niet, en andersom.
 - Invoer (JSON, max. 16 kB): `note` (titel, max. 200 tekens), `text` (wordt één regel,
   max. 1000 tekens) en optioneel `time` (RFC 3339).
@@ -750,8 +760,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_SECURE_COOKIE` | `true` | Zet op `false` als je zonder HTTPS test |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand, en van de bijlagen per keer opslaan |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
-| `NOTITIES_LINKS_TOKEN` | (leeg) | Token van de iPhone-opdracht voor `/api/links`, minstens 20 tekens. Leeg = uit |
-| `NOTITIES_LOG_TOKENS` | (leeg) | Tokens voor `/api/log`, één per app, gescheiden door komma's, elk minstens 20 tekens. Leeg = uit |
+| `NOTITIES_LINKS_TOKEN` | (leeg) | Token van de iPhone-opdracht voor `/api/links`, minstens 32 tekens met 10 verschillende. Leeg = uit |
+| `NOTITIES_LOG_TOKENS` | (leeg) | Tokens voor `/api/log`, één per app, gescheiden door komma's, elk minstens 32 tekens met 10 verschillende. Leeg = uit |
 | `NOTITIES_API_TOKEN` | (leeg) | Oud, gedeeld token. Geldt voor `/api/links` of `/api/log` als die geen eigen token hebben; bij het starten volgt een waarschuwing |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
@@ -890,6 +900,9 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | `/api/log` schrijft alleen in eigen lognotities, met de tekst als platte tekst | Logregels bevatten wat vreemden intypen (gebruikersnamen); als Markdown konden die volgpixels en phishing-links in de notities zetten. Een gelekt log-token kan de eigen notities niet meer veranderen. |
 | 2026-12-18 | Content-Security-Policy, `nosniff` en `Referrer-Policy` op elke pagina; afbeeldingen via https blijven toegestaan | Tweede verdedigingslinie tegen XSS en framing. Externe afbeeldingen blijven, omdat notities uit Memos ernaar verwijzen. |
 | 2026-12-18 | Sessies eindigen na een wachtwoordwissel; inloggen max. 4 kB; verzoeken binnen een minuut, uploads 30 minuten na de inlogcheck | Een gestolen sessiecookie werkt zo niet meer na een nieuw wachtwoord, en vreemden kunnen geen grote of trage verzoeken sturen. De eerste start na deze update logt eenmalig iedereen uit. |
+| 2026-12-18 | Poort 5231 alleen op `127.0.0.1`; Move en Stap via het Docker-netwerk `notities-api` | Via het thuisnetwerk gingen wachtwoord en tokens zonder HTTPS over (wifi-)LAN. Een extern netwerk dat eenmalig met de hand wordt gemaakt, zodat de drie apps in elke volgorde kunnen starten. `NOTITIES_BIND` zet de poort zo nodig weer open. |
+| 2026-12-18 | Cookies met `__Host-` en `Secure`; "Ongedaan maken" alleen naar archiveren | Een overgenomen app op hetzelfde domein kon anders een melding met een knop naar bijvoorbeeld verwijderen planten. Ondertekenen is dan niet meer nodig. Zonder HTTPS (testen) blijven de oude namen. |
+| 2026-12-18 | Strenge eisen aan API-tokens, geen limiet op foute tokens in de app; wel een rate-limitregel in Cloudflare | Achter de proxy delen alle verzoeken één adres. Een limiet die geldige tokens doorlaat verraadt nog steeds welk token klopt; een limiet die alles blokkeert legt de iPhone en de logs stil. Met 32+ willekeurige tekens is raden onhaalbaar. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

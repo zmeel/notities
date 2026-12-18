@@ -102,7 +102,7 @@ func (s *Server) storeSettings(w http.ResponseWriter, r *http.Request, settings 
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, message)
+	s.setFlash(w, message)
 	redirect(w, r, "/settings")
 }
 

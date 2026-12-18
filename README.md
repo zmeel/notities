@@ -18,6 +18,7 @@ sudo git clone -b claude/spec-en-richtlijnen https://github.com/zmeel/notities.g
 cd /volume1/docker/notities
 echo 'NOTITIES_PASSWORD=kies-een-lang-wachtwoord' | sudo tee .env
 sudo chmod 600 .env
+sudo docker network create notities-api   # eenmalig, zie "API voor andere apps"
 sudo docker compose up -d --build
 ```
 
@@ -29,7 +30,11 @@ sudo git pull
 sudo docker compose up -d --build
 ```
 
-Open daarna `http://<adres-van-de-nas>:5231` en log in.
+Notities luistert op poort 5231, maar alleen op de NAS zelf (`127.0.0.1`): zonder
+HTTPS zouden wachtwoord en tokens leesbaar over je thuisnetwerk gaan. Laat de reverse
+proxy van de NAS je adres doorsturen naar `http://localhost:5231` en open Notities via
+dat https-adres. Draait de proxy op een andere machine, zet dan `NOTITIES_BIND=0.0.0.0`
+in `.env`. Testen op de NAS zelf: `curl -I http://localhost:5231/login`.
 
 De database staat in `/volume1/docker/notities/data/notities.db`. Git negeert
 `data/` en `.env`, dus `git pull` raakt ze niet aan.
@@ -54,9 +59,10 @@ in het onderwerp **Links**, met de titel, een korte beschrijving en de afbeeldin
 de pagina. Daar vink je links af als je ze gelezen hebt, verplaats je ze naar een
 eigen linknotitie (zoals *Recepten*) of verwijder je ze. `/links` opent de inbox.
 
-Je hebt het links-token nodig (`NOTITIES_LINKS_TOKEN`, zie hieronder) en je iPhone moet Notities kunnen
-bereiken: thuis via het adres van de NAS, onderweg via de reverse proxy van DSM of
-Tailscale.
+Je hebt het links-token nodig (`NOTITIES_LINKS_TOKEN`, zie hieronder) en het
+https-adres van Notities, thuis en onderweg hetzelfde. Zet je Cloudflare Access ervoor,
+maak dan een uitzondering voor het pad `/api/links`: de opdracht kan niet inloggen
+bij Cloudflare, het token beschermt dat pad.
 
 De opdracht staat klaar in [`docs/iphone/Save to Notities.shortcut`](docs/iphone/Save%20to%20Notities.shortcut).
 Apple neemt alleen ondertekende opdrachten aan, dus onderteken hem eenmalig op een Mac
@@ -68,7 +74,7 @@ shortcuts sign --mode anyone --input "Save to Notities.shortcut" --output ~/Desk
 ```
 
 Open daarna het bestand op je bureaublad. Opdrachten vraagt om het adres van Notities
-(bijvoorbeeld `http://192.168.1.10:5231`, zonder `/` aan het eind) en het links-token.
+(bijvoorbeeld `https://notities.example.nl`, zonder `/` aan het eind) en het links-token.
 Via iCloud staat de opdracht daarna ook op je iPhone; anders stuur je het getekende
 bestand met AirDrop naar je iPhone. "Save to Notities" staat dan in het deelmenu
 (soms onderaan, bij *Wijzig acties*).
@@ -108,10 +114,30 @@ Het oude gedeelde `NOTITIES_API_TOKEN` werkt nog voor een functie zonder eigen t
 zodat een update niets stukmaakt. Geef de iPhone, Move en Stap hun nieuwe token en
 haal `NOTITIES_API_TOKEN` daarna uit `.env`.
 
-Een app stuurt dan:
+Tokens moeten minstens 32 tekens lang zijn en minstens 10 verschillende tekens
+bevatten; anders start Notities niet. `openssl rand -hex 24` voldoet altijd.
+
+Notities beperkt het aantal foute tokens zelf niet: achter de proxy lijken alle
+verzoeken van hetzelfde adres te komen, dus een limiet zou ook je iPhone blokkeren.
+Een geraden token is met deze lengte onhaalbaar; wil je het toch afremmen, maak dan in
+Cloudflare een regel onder **Security → WAF → Rate limiting rules**:
+
+- *If incoming requests match*: Hostname gelijk aan je Notities-adres **en** URI Path
+  begint met `/api/`.
+- *With the same characteristics*: IP.
+- *When rate exceeds*: 20 verzoeken per 10 seconden (bij het gratis abonnement is 10
+  seconden de enige periode).
+- *Then take action*: Block, 10 seconden (of langer bij een betaald abonnement).
+
+Geweigerde tokens staan in de log: `sudo docker compose logs notities | grep "api token refused"`.
+
+Andere apps op de NAS praten via het Docker-netwerk `notities-api` met Notities,
+niet via het thuisnetwerk. Maak het eenmalig aan met
+`sudo docker network create notities-api`. Move en Stap doen mee met dat netwerk en
+gebruiken als adres `http://notities:8080`. Een app stuurt dan:
 
 ```sh
-curl -X POST http://<adres-van-de-nas>:5231/api/log \
+curl -X POST http://notities:8080/api/log \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"note": "Inlogpogingen", "text": "Move · gelukt · jan · 192.168.1.20"}'
@@ -161,7 +187,7 @@ en importeer opnieuw. Daarna mag `data/memos/` weer weg.
 
 Open Notities in de browser van je telefoon en kies **Zet op beginscherm**
 (Safari: deelknop; Chrome: menu ⋮ → *App installeren*). Dit werkt alleen via
-HTTPS, dus achter de reverse proxy, niet via `http://<adres>:5231`.
+HTTPS, dus via het adres van de reverse proxy.
 
 ## Beveiligingsmeldingen
 
@@ -258,8 +284,9 @@ golangci-lint run
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
-| `NOTITIES_LINKS_TOKEN` | leeg | Token van de iPhone-opdracht voor `/api/links` (minstens 20 tekens); leeg = uit |
-| `NOTITIES_LOG_TOKENS` | leeg | Tokens voor `/api/log`, één per app, gescheiden door komma's (elk minstens 20 tekens); leeg = uit |
+| `NOTITIES_LINKS_TOKEN` | leeg | Token van de iPhone-opdracht voor `/api/links` (min. 32 tekens, 10 verschillende); leeg = uit |
+| `NOTITIES_LOG_TOKENS` | leeg | Tokens voor `/api/log`, één per app, gescheiden door komma's (elk min. 32 tekens, 10 verschillende); leeg = uit |
+| `NOTITIES_BIND` | `127.0.0.1` | Alleen in `compose.yaml`: waar poort 5231 open staat. `0.0.0.0` = voor het hele netwerk |
 | `NOTITIES_API_TOKEN` | leeg | Oud, gedeeld token: geldt voor een functie zonder eigen token. Vervang het door de twee hierboven |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
 | `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |

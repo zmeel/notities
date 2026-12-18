@@ -152,7 +152,7 @@ func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "Notitie opgeslagen.")
+	s.setFlash(w, "Notitie opgeslagen.")
 	redirect(w, r, noteURL(id))
 }
 
@@ -262,7 +262,7 @@ func (s *Server) updateNote(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "Opgeslagen.")
+	s.setFlash(w, "Opgeslagen.")
 	redirect(w, r, noteURL(note.ID))
 }
 
@@ -293,7 +293,7 @@ func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "Notitie “"+noteTitle(note)+"” is verwijderd.")
+	s.setFlash(w, "Notitie “"+noteTitle(note)+"” is verwijderd.")
 	redirect(w, r, topicURL(note.TopicID))
 }
 
@@ -317,7 +317,7 @@ func (s *Server) setFlag(w http.ResponseWriter, r *http.Request,
 		s.fail(w, r, err)
 		return
 	}
-	writeFlash(w, describe(id, on))
+	s.writeFlash(w, describe(id, on))
 	redirect(w, r, noteURL(id))
 }
 

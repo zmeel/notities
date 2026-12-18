@@ -88,7 +88,7 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 	if err != nil {
 		return nil, err
 	}
-	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: popFlash(w, r), Path: r.URL.Path,
+	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Flash: s.popFlash(w, r), Path: r.URL.Path,
 		Look: settings.Look}, nil
 }
 

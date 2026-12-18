@@ -14,7 +14,7 @@
 				<key>UUID</key>
 				<string>6F0C1E1A-1B6B-4C61-9C0B-0A1D2E3F4A01</string>
 				<key>WFTextActionText</key>
-				<string>http://192.168.1.10:5231</string>
+				<string>https://notities.example.nl</string>
 			</dict>
 		</dict>
 		<dict>
@@ -235,11 +235,11 @@
 			<key>Category</key>
 			<string>Parameter</string>
 			<key>DefaultValue</key>
-			<string>http://192.168.1.10:5231</string>
+			<string>https://notities.example.nl</string>
 			<key>ParameterKey</key>
 			<string>WFTextActionText</string>
 			<key>Text</key>
-			<string>Adres van Notities, met poort en zonder / aan het eind (bijvoorbeeld http://192.168.1.10:5231)</string>
+			<string>Https-adres van Notities, zonder / aan het eind (bijvoorbeeld https://notities.example.nl)</string>
 		</dict>
 		<dict>
 			<key>ActionIndex</key>

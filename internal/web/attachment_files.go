@@ -89,7 +89,7 @@ func (s *Server) deleteAttachment(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "Bijlage “"+a.Filename+"” is verwijderd.")
+	s.setFlash(w, "Bijlage “"+a.Filename+"” is verwijderd.")
 	redirect(w, r, noteURL(note.ID))
 }
 

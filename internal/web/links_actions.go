@@ -36,7 +36,7 @@ func (s *Server) openLinkInbox(w http.ResponseWriter, r *http.Request) {
 func (s *Server) newLinkNote(w http.ResponseWriter, r *http.Request) {
 	name := strings.Join(strings.Fields(r.FormValue("name")), " ")
 	if name == "" {
-		setError(w, "Geef de nieuwe linknotitie een naam.")
+		s.setError(w, "Geef de nieuwe linknotitie een naam.")
 		redirect(w, r, localPath(r.FormValue("back"), "/links"))
 		return
 	}
@@ -94,7 +94,7 @@ func (s *Server) afterLinkChange(w http.ResponseWriter, r *http.Request, id int6
 		return
 	}
 	if message != "" {
-		setFlash(w, message)
+		s.setFlash(w, message)
 	}
 	redirect(w, r, noteURL(id))
 }

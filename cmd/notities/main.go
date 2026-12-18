@@ -145,12 +145,24 @@ func apiTokens() (links string, logs []string, err error) {
 	}
 	links = cmp.Or(os.Getenv("NOTITIES_LINKS_TOKEN"), shared)
 	logs = strings.FieldsFunc(cmp.Or(os.Getenv("NOTITIES_LOG_TOKENS"), shared), isListSeparator)
-	for _, token := range append([]string{links}, logs...) {
-		if token != "" && len(token) < web.MinAPITokenSize {
-			return "", nil, fmt.Errorf("API tokens must be at least %d characters", web.MinAPITokenSize)
+	if err := checkTokens("the token for /api/links", []string{links}); err != nil {
+		return "", nil, err
+	}
+	return links, logs, checkTokens("a token for /api/log", logs)
+}
+
+// checkTokens refuses tokens that are easy to guess. It names the token by
+// its use and number, never by its value.
+func checkTokens(use string, tokens []string) error {
+	for i, token := range tokens {
+		if token == "" {
+			continue
+		}
+		if err := web.CheckAPIToken(token); err != nil {
+			return fmt.Errorf("%s (number %d) %w; make one with: openssl rand -hex 24", use, i+1, err)
 		}
 	}
-	return links, logs, nil
+	return nil
 }
 
 func isListSeparator(r rune) bool { return r == ',' || unicode.IsSpace(r) }

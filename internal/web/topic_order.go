@@ -76,7 +76,7 @@ func (s *Server) sortTopicsByName(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "De onderwerpen staan weer op alfabet.")
+	s.setFlash(w, "De onderwerpen staan weer op alfabet.")
 	redirect(w, r, orderURL(parentID))
 }
 

@@ -75,7 +75,7 @@ func (s *Server) createTopic(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "Onderwerp “"+topic.Name+"” is aangemaakt.")
+	s.setFlash(w, "Onderwerp “"+topic.Name+"” is aangemaakt.")
 	redirect(w, r, topicURL(id))
 }
 
@@ -160,7 +160,7 @@ func (s *Server) deleteTopic(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	setFlash(w, "Onderwerp “"+topic.Name+"” is verwijderd. De inhoud is één niveau omhoog verplaatst.")
+	s.setFlash(w, "Onderwerp “"+topic.Name+"” is verwijderd. De inhoud is één niveau omhoog verplaatst.")
 	redirect(w, r, parentURL(topic))
 }
 

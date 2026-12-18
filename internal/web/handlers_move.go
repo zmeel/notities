@@ -14,7 +14,7 @@ func (s *Server) moveNotes(w http.ResponseWriter, r *http.Request) {
 	ids := formIDs(r, "id")
 	back := localPath(r.FormValue("back"), "/")
 	if len(ids) == 0 {
-		setError(w, "Selecteer eerst een of meer notities.")
+		s.setError(w, "Selecteer eerst een of meer notities.")
 		redirect(w, r, back)
 		return
 	}
@@ -23,7 +23,7 @@ func (s *Server) moveNotes(w http.ResponseWriter, r *http.Request) {
 		problem = s.moveNotesTo(r.Context(), w, ids, topicID)
 	}
 	if problem != "" {
-		setError(w, problem)
+		s.setError(w, problem)
 	}
 	redirect(w, r, back)
 }
@@ -59,6 +59,6 @@ func (s *Server) moveNotesTo(ctx context.Context, w http.ResponseWriter, ids []i
 	if moved == 1 {
 		noun = "notitie"
 	}
-	setFlash(w, fmt.Sprintf("%d %s verplaatst naar %s.", moved, noun, destination))
+	s.setFlash(w, fmt.Sprintf("%d %s verplaatst naar %s.", moved, noun, destination))
 	return ""
 }

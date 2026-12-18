@@ -17,9 +17,9 @@ import (
 
 const (
 	testPassword  = "geheim"
-	testAPIToken  = "een-lang-genoeg-test-token" // for /api/links
-	testLogToken  = "een-ander-lang-log-token"   // for /api/log
-	testLogToken2 = "nog-een-lang-log-token-2"   // a second app on /api/log
+	testAPIToken  = "links-token-voor-de-tests-0123456789" // for /api/links
+	testLogToken  = "log-token-voor-de-tests-abcdefghijk"  // for /api/log
+	testLogToken2 = "tweede-log-token-voor-tests-9876543"  // a second app on /api/log
 )
 
 // testApp is a running server with a browser-like client that keeps cookies.

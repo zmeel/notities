@@ -18,11 +18,10 @@ import (
 
 // Limits of what another app may send to the API.
 const (
-	maxAPIBody      = 16 << 10
-	maxLogTitle     = 200
-	maxLogText      = 1000
-	logTimeFormat   = "2006-01-02 15:04:05"
-	MinAPITokenSize = 20 // shorter tokens are refused at start-up
+	maxAPIBody    = 16 << 10
+	maxLogTitle   = 200
+	maxLogText    = 1000
+	logTimeFormat = "2006-01-02 15:04:05"
 )
 
 // logEntry is the JSON another app sends to POST /api/log.
@@ -55,6 +54,7 @@ func requireToken(tokens []string, setting string, next http.Handler) http.Handl
 		}
 		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !ok || !knownToken(tokens, token) {
+			slog.Warn("api token refused", "path", r.URL.Path, "from", clientIP(r))
 			w.Header().Set("WWW-Authenticate", "Bearer")
 			apiError(w, http.StatusUnauthorized, "Geen geldig token.")
 			return

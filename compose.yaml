@@ -8,8 +8,16 @@ services:
     # and remove this line.
     user: "0:0"
     ports:
-      # The NAS serves Notities on port 5231; inside the container it is 8080.
-      - "5231:8080"
+      # Port 5231 of the NAS, for the reverse proxy on the NAS itself only: without
+      # HTTPS the password and tokens would cross the home network readable. Other
+      # apps use the network below. NOTITIES_BIND=0.0.0.0 in .env opens it to the
+      # whole network again, for example when the proxy runs on another machine.
+      - "${NOTITIES_BIND:-127.0.0.1}:5231:8080"
+    networks:
+      - default
+      # Move and Stap reach the API here as http://notities:8080. Create it once:
+      #   sudo docker network create notities-api
+      - notities-api
     environment:
       # Set the password in a .env file next to this file: NOTITIES_PASSWORD=...
       NOTITIES_PASSWORD: ${NOTITIES_PASSWORD:?zet NOTITIES_PASSWORD in .env}
@@ -34,3 +42,7 @@ services:
     volumes:
       # The database lives next to the code, in ./data (ignored by git).
       - ./data:/data
+
+networks:
+  notities-api:
+    external: true

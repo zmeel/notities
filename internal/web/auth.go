@@ -21,7 +21,7 @@ const (
 // everyone else to the login page.
 func (s *Server) requireLogin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie(sessionCookie)
+		cookie, err := r.Cookie(s.cookieName(sessionCookie))
 		if err == nil {
 			valid, err := s.store.SessionValid(r.Context(), hashToken(cookie.Value))
 			if err != nil {
@@ -83,30 +83,18 @@ func (s *Server) startSession(w http.ResponseWriter, r *http.Request) error {
 	if err := s.store.CreateSession(r.Context(), hashToken(token), expires); err != nil {
 		return err
 	}
-	http.SetCookie(w, s.sessionCookie(token, expires))
+	http.SetCookie(w, s.cookie(sessionCookie, token, expires))
 	return s.store.DeleteExpiredSessions(r.Context())
 }
 
-func (s *Server) sessionCookie(value string, expires time.Time) *http.Cookie {
-	return &http.Cookie{
-		Name:     sessionCookie,
-		Value:    value,
-		Path:     "/",
-		Expires:  expires,
-		HttpOnly: true,
-		Secure:   s.cfg.SecureCookie,
-		SameSite: http.SameSiteLaxMode,
-	}
-}
-
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
-	if cookie, err := r.Cookie(sessionCookie); err == nil {
+	if cookie, err := r.Cookie(s.cookieName(sessionCookie)); err == nil {
 		if err := s.store.DeleteSession(r.Context(), hashToken(cookie.Value)); err != nil {
 			s.fail(w, r, err)
 			return
 		}
 	}
-	http.SetCookie(w, s.sessionCookie("", time.Unix(0, 0)))
+	http.SetCookie(w, s.cookie(sessionCookie, "", time.Unix(0, 0)))
 	redirect(w, r, "/login")
 }
 
