@@ -16,7 +16,7 @@ services:
     networks:
       - default
       # Move and Stap reach the API here as http://notities:8080. Create it once:
-      #   sudo docker network create notities-api
+      #   sudo docker network create --subnet 172.16.90.0/24 notities-api
       - notities-api
     environment:
       # Set the password in a .env file next to this file: NOTITIES_PASSWORD=...

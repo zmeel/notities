@@ -18,7 +18,7 @@ sudo git clone -b claude/spec-en-richtlijnen https://github.com/zmeel/notities.g
 cd /volume1/docker/notities
 echo 'NOTITIES_PASSWORD=kies-een-lang-wachtwoord' | sudo tee .env
 sudo chmod 600 .env
-sudo docker network create notities-api   # eenmalig, zie "API voor andere apps"
+sudo docker network create --subnet 172.16.90.0/24 notities-api   # eenmalig, zie "API voor andere apps"
 sudo docker compose up -d --build
 ```
 
@@ -133,8 +133,9 @@ Geweigerde tokens staan in de log: `sudo docker compose logs notities | grep "ap
 
 Andere apps op de NAS praten via het Docker-netwerk `notities-api` met Notities,
 niet via het thuisnetwerk. Maak het eenmalig aan met
-`sudo docker network create notities-api`. Move en Stap doen mee met dat netwerk en
-gebruiken als adres `http://notities:8080`. Een app stuurt dan:
+`sudo docker network create --subnet 172.16.90.0/24 notities-api`. Move en Stap doen mee met dat netwerk en
+gebruiken als adres `http://notities:8080`. Staat de DSM-firewall aan, sta dan het
+subnet `172.16.90.0/24` toe. Een app stuurt dan:
 
 ```sh
 curl -X POST http://notities:8080/api/log \
