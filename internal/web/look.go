@@ -10,7 +10,7 @@ import (
 // note that sets its own text width also gets the full page width, so
 // the note alone decides how wide it is.
 func noteLookClasses() []string {
-	return []string{"leading", "size", "note"}
+	return []string{"leading", "size", "note", "images"}
 }
 
 // lookSetting is a choice about how every page looks, such as the line
@@ -45,6 +45,9 @@ func lookSettings() []lookSetting {
 		}},
 		{"note_width", "note", "Breedte van de tekst", "hoe breed de tekst van een notitie wordt", "full", []lookOption{
 			{"full", "Volle breedte"}, {"wide", "Breed"}, {"reading", "Leesbreedte"},
+		}},
+		{"image_size", "images", "Grootte van foto's", "hoe groot foto's en afbeeldingen in een notitie worden", "normal", []lookOption{
+			{"small", "Klein"}, {"normal", "Normaal"}, {"large", "Groot"}, {"full", "Volle breedte"},
 		}},
 	}
 }

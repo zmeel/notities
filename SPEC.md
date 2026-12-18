@@ -212,7 +212,7 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   kolommen loopt de tekst door zoals in een krant. Een kolom wordt nooit smaller dan
   ca. 17 rem; is daar geen plaats voor, dan komen er minder kolommen (op de telefoon één).
 - Per notitie in te stellen onder **Weergave van deze notitie** (uitklapblok in de
-  editor): regelafstand, tekstgrootte en breedte van de tekst. Elk staat op
+  editor): regelafstand, tekstgrootte, breedte van de tekst en grootte van foto's. Elk staat op
   "Standaard (…)" en volgt dan Instellingen. Kiest een notitie een eigen breedte, dan
   geldt voor die notitie ook de volle paginabreedte, zodat alleen de notitie bepaalt
   hoe breed ze is.
@@ -467,12 +467,20 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - Plakken of slepen zet op die plek `![naam](bijlage:naam)` in de tekst. Bij het
   opslaan wordt dat de echte link. Bestanden zonder zo'n plek komen onderaan.
   Afbeeldingen verschijnen in de tekst, andere bestanden als link.
-- Afbeeldingen in de tekst zijn hoogstens 22rem hoog (60% van het scherm op een laag
-  scherm), en nooit breder dan de tekst. Een klik opent de afbeelding groot in een
-  nieuw tabblad.
+- Afbeeldingen in de tekst zijn nooit breder dan de tekst. Een klik opent de afbeelding
+  groot in een nieuw tabblad.
 - Afbeeldingen op opeenvolgende regels (zoals **Foto uit Photos** ze neerzet) of op één
-  regel vormen een rij: 13rem hoog, op de telefoon 7,5rem, en zo veel naast elkaar als
-  er passen. Een lege regel ertussen begint een nieuwe rij.
+  regel vormen een rij, met zo veel naast elkaar als er passen. Een lege regel ertussen
+  begint een nieuwe rij.
+- Hoe groot ze worden kies je met **Grootte van foto's** bij Instellingen, en per
+  notitie onder **Weergave van deze notitie**:
+
+  | Keuze | Losse afbeelding (max. hoogte) | Rij (hoogte) | Rij op de telefoon |
+  |---|---|---|---|
+  | Klein | 14rem (45% van het scherm) | 9rem | 5,5rem |
+  | Normaal (standaard) | 22rem (60% van het scherm) | 13rem | 7,5rem |
+  | Groot | 34rem (75% van het scherm) | 18rem | 10rem |
+  | Volle breedte | geen: zo breed als de tekst | 22rem | 12rem |
 - Onder elke notitie staan de bijlagen als tegels. Afbeeldingen die al in de tekst
   staan, zijn ingeklapt ("1 afbeelding staat in de tekst"), zodat dezelfde foto niet
   twee keer te zien is. De tegels hebben een voorbeeld voor
@@ -589,7 +597,8 @@ De vlakken:
   - **Weergave**: regelafstand (Compact 1,4 · Normaal 1,5 · Ruim 1,65 · Extra ruim 1,8),
     tekstgrootte van notities (Klein 92% · Normaal · Groot 112% · Extra groot 125%),
     breedte van de pagina (Volle breedte · Breed 90 rem · Smal 68 rem) en breedte van
-    de tekst van een notitie (Volle breedte · Breed 100 tekens · Leesbreedte 72 tekens).
+    de tekst van een notitie (Volle breedte · Breed 100 tekens · Leesbreedte 72 tekens)
+    en grootte van foto's (Klein · Normaal · Groot · Volle breedte, zie 4.16).
     De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
     doet, zodat er geen opmaak in de templates staat.
   - **Thema**: Zoals het apparaat (standaard) · Licht · Donker. Dezelfde keuze als de
@@ -998,6 +1007,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Afbeeldingen in een notitie hoogstens 22rem hoog; klikken opent ze groot | Een staande foto over de hele breedte van de tekst was ruim 1100 px hoog en vulde meerdere schermen. Een maximale hoogte houdt de verhouding en laat liggende foto's breder dan staande. De hoogte is één CSS-variabele (`--image-height`). |
 | 2026-12-18 | Afbeeldingen op opeenvolgende regels staan als rij naast elkaar | Wens van de gebruiker. Alleen CSS: de regelafbreking tussen twee afbeeldingen valt weg, zodat het ook voor bestaande notities en bijlagen werkt en de Markdown leesbaar blijft (één foto per regel, ook in de export). Foto's in een rij zijn lager, zodat er meer naast elkaar passen, ook op de telefoon. |
 | 2026-12-18 | Bijlagen verplaatsen via een eigen pagina met zoeken | Wens van de gebruiker: alleen verwijderen kon. Een pagina met zoeken werkt zonder JavaScript en met honderden notities; een keuzelijst met alle notities niet. De link in de tekst gaat mee, zodat een foto zichtbaar blijft. Het adres staat onder `/attachments/`, want onder `/files/{id}/` kan een bestand ook "move" heten. |
+| 2026-12-18 | Grootte van foto's als weergave-instelling, ook per notitie | Wens van de gebruiker. Het is een gewone weergave-instelling (class `images-…` op `<html>` die `--image-height` en `--image-row-height` zet), zodat het net als regelafstand en breedte bij Instellingen staat en per notitie te overschrijven is, zonder nieuwe opslag. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

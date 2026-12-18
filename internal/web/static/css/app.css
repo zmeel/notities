@@ -106,6 +106,9 @@ html.page-wide       { --content-width: 90rem; }
 html.page-narrow     { --content-width: 68rem; }
 html.note-wide       { --note-width: 100ch; }
 html.note-reading    { --note-width: 72ch; }
+html.images-small    { --image-height: min(14rem, 45vh); --image-row-height: 9rem; }
+html.images-large    { --image-height: min(34rem, 75vh); --image-row-height: 18rem; }
+html.images-full     { --image-height: none; --image-row-height: 22rem; }
 
 /* Base */
 
@@ -1153,7 +1156,11 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .markdown img + br:has(+ img) { display: none; }
 .markdown :is(img:has(+ br + img), img + br + img) { max-height: var(--image-row-height); }
 @media (max-width: 780px) {
-  :root { --image-row-height: 7.5rem; } /* two landscape photos in a row on a phone */
+  /* Lower rows on a phone: two landscape photos side by side at "Normaal". */
+  :root { --image-row-height: 7.5rem; }
+  html.images-small { --image-row-height: 5.5rem; }
+  html.images-large { --image-row-height: 10rem; }
+  html.images-full  { --image-row-height: 12rem; }
 }
 .markdown video, .markdown audio { max-width: 100%; }
 
