@@ -29,7 +29,7 @@ func TestLinkNotes(t *testing.T) {
 func TestLinkNotesStayOutOfTasks(t *testing.T) {
 	s, ctx := newTestStore(t), context.Background()
 	inbox, _ := s.CreateLinkNote(ctx, 0, "Nieuwe links")
-	_ = s.AppendLine(ctx, inbox, "- [ ] 2026-12-17 · [Focaccia](https://example.com)")
+	_ = s.PrependLine(ctx, inbox, "- [ ] 2026-12-17 · [Focaccia](https://example.com)")
 	mustNote(t, s, 0, "- [ ] echte taak")
 	notes, err := s.NotesWithOpenTasks(ctx)
 	if err != nil || len(notes) != 1 || notes[0].Kind != "" {

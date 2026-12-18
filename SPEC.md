@@ -591,7 +591,7 @@ De vlakken:
   gezocht (hoofdletters tellen niet). Bestaat er geen, dan wordt ze in Ongesorteerd
   gemaakt, tenzij de gebruiker zelf een notitie met die titel heeft: dan `409`.
   Migratie 0009 markeert bestaande lognotities aan hun eerste regel.
-- De regel komt onderaan: `- 2026-12-17 09:30:12 · tekst`, in de tijdzone van `TZ`.
+- De regel komt bovenaan, zodat de nieuwste melding eerst staat: `- 2026-12-17 09:30:12 · tekst`, in de tijdzone van `TZ`.
   Alle ASCII-leestekens in de tekst krijgen een backslash, zodat de tekst geen link,
   afbeelding, wiki-link of opmaak kan worden en een webadres niet klikbaar wordt.
 - Zo'n regel is geen bewerking: geen versie in de geschiedenis en `updated_at` blijft
@@ -903,6 +903,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Poort 5231 alleen op `127.0.0.1`; Move en Stap via het Docker-netwerk `notities-api` | Via het thuisnetwerk gingen wachtwoord en tokens zonder HTTPS over (wifi-)LAN. Een extern netwerk dat eenmalig met de hand wordt gemaakt, zodat de drie apps in elke volgorde kunnen starten. `NOTITIES_BIND` zet de poort zo nodig weer open. |
 | 2026-12-18 | Cookies met `__Host-` en `Secure`; "Ongedaan maken" alleen naar archiveren | Een overgenomen app op hetzelfde domein kon anders een melding met een knop naar bijvoorbeeld verwijderen planten. Ondertekenen is dan niet meer nodig. Zonder HTTPS (testen) blijven de oude namen. |
 | 2026-12-18 | Strenge eisen aan API-tokens, geen limiet op foute tokens in de app; wel een rate-limitregel in Cloudflare | Achter de proxy delen alle verzoeken één adres. Een limiet die geldige tokens doorlaat verraadt nog steeds welk token klopt; een limiet die alles blokkeert legt de iPhone en de logs stil. Met 32+ willekeurige tekens is raden onhaalbaar. |
+| 2026-12-18 | Nieuwe logregels bovenaan een lognotitie | De laatste inlogpoging is meestal waarvoor je de notitie opent. Migratie 0010 draait bestaande lognotities één keer om, zodat ze overal met de nieuwste beginnen. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

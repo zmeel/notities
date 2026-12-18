@@ -139,7 +139,7 @@ func (s *Server) appendLog(ctx context.Context, entry logEntry) (id int64, creat
 	if err != nil {
 		return 0, false, err
 	}
-	return id, created, s.store.AppendLine(ctx, id, logLine(entry))
+	return id, created, s.store.PrependLine(ctx, id, logLine(entry))
 }
 
 // createLogNote makes a log note, unless the user has a note with that title.

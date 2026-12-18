@@ -73,7 +73,7 @@ func linkNoteWith(t *testing.T, app *testApp, line string) int64 {
 	topic, _ := app.store.EnsureTopicPath(t.Context(), []string{linkTopicName})
 	id, err := app.store.CreateLinkNote(t.Context(), topic, linkInboxTitle)
 	if err == nil {
-		err = app.store.AppendLine(t.Context(), id, line)
+		err = app.store.PrependLine(t.Context(), id, line)
 	}
 	if err != nil {
 		t.Fatal(err)

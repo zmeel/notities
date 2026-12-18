@@ -51,7 +51,7 @@ func (s *Store) CreateLinkNote(ctx context.Context, topicID int64, title string)
 
 // EditContents changes the text of one or more notes in one transaction:
 // edit gets their texts in the order of ids and returns the new ones. Like
-// AppendLine it keeps no version and leaves the time of the last change
+// PrependLine it keeps no version and leaves the time of the last change
 // alone, because ticking or moving a link is not writing.
 func (s *Store) EditContents(ctx context.Context, ids []int64, edit func([]string) ([]string, error)) error {
 	return s.inTx(ctx, func(tx *sql.Tx) error {

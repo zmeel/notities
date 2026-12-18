@@ -22,7 +22,7 @@ func (a *testApp) apiPost(path, token, body string) (int, string) {
 	return a.do(req, err)
 }
 
-func TestAPILogMakesNoteAndAppends(t *testing.T) {
+func TestAPILogMakesNoteWithNewestOnTop(t *testing.T) {
 	app := newTestApp(t)
 	status, body := app.apiPost("/api/log", testLogToken, `{"note": "Inlogpogingen", "text": "Move: gelukt\nvoor jan"}`)
 	expectPage(t, status, body, http.StatusCreated, `"note":1`)
@@ -31,8 +31,8 @@ func TestAPILogMakesNoteAndAppends(t *testing.T) {
 	expectPage(t, status, body, http.StatusOK, `"url":"/notes/1"`)
 	note, _ := app.store.Note(t.Context(), 1)
 	lines := strings.Split(strings.TrimSpace(note.Content), "\n")
-	if len(lines) != 2 || !strings.HasSuffix(lines[0], ` · Move\: gelukt voor jan`) ||
-		lines[1] != `- 2026-12-17 09:30:12 · Stap\: mislukt` {
+	if len(lines) != 2 || lines[0] != `- 2026-12-17 09:30:12 · Stap\: mislukt` ||
+		!strings.HasSuffix(lines[1], ` · Move\: gelukt voor jan`) {
 		t.Errorf("content = %q", note.Content)
 	}
 }

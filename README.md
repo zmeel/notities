@@ -182,7 +182,7 @@ curl -X POST http://notities:8080/api/log \
   (in Ongesorteerd; verplaatsen mag, ze wordt op titel teruggevonden). De API schrijft
   alleen in notities die ze zelf heeft gemaakt: heb je zelf een notitie met die
   titel, dan volgt `409` en blijft je notitie ongemoeid.
-- `text` komt als één regel onderaan: `- 2026-12-17 09:30:12 · Move · gelukt · …`.
+- `text` komt als één regel bovenaan, de nieuwste staat dus altijd eerst: `- 2026-12-17 09:30:12 · Move · gelukt · …`.
   De tekst staat er letterlijk: Markdown erin wordt geen link, afbeelding of opmaak.
   Zo kan een vreemde die bij Move een gebruikersnaam intypt geen links in je notities
   zetten.
