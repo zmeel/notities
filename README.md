@@ -31,10 +31,9 @@ sudo docker compose up -d --build
 ```
 
 Notities luistert op poort 5231, maar alleen op de NAS zelf (`127.0.0.1`): zonder
-HTTPS zouden wachtwoord en tokens leesbaar over je thuisnetwerk gaan. Laat de reverse
-proxy van de NAS je adres doorsturen naar `http://localhost:5231` en open Notities via
-dat https-adres. Draait de proxy op een andere machine, zet dan `NOTITIES_BIND=0.0.0.0`
-in `.env`. Testen op de NAS zelf: `curl -I http://localhost:5231/login`.
+HTTPS zouden wachtwoord en tokens leesbaar over je thuisnetwerk gaan. Je opent het via
+een https-adres, zie [Bereikbaar via HTTPS](#bereikbaar-via-https). Testen op de NAS
+zelf: `curl -I http://localhost:5231/login` (geeft `200`).
 
 De database staat in `/volume1/docker/notities/data/notities.db`. Git negeert
 `data/` en `.env`, dus `git pull` raakt ze niet aan.
@@ -46,10 +45,45 @@ Terugzetten: `sudo docker compose stop`, kopieer een bestand uit `data/backups/`
 over `data/notities.db`, verwijder `data/notities.db-wal` en `data/notities.db-shm`
 als die er nog staan, en `sudo docker compose start`.
 
-**HTTPS.** Het sessiecookie wordt standaard alleen over HTTPS verstuurd. Zet de
-app dus achter een reverse proxy met HTTPS (bijvoorbeeld die van de NAS). Wil je
-eerst zonder HTTPS testen op je eigen netwerk, zet dan in `compose.yaml`
-`NOTITIES_SECURE_COOKIE: "false"` aan.
+## Bereikbaar via HTTPS
+
+Het sessiecookie gaat standaard alleen over HTTPS, dus Notities staat altijd achter
+iets dat HTTPS verzorgt en doorstuurt naar `http://localhost:5231`. Twee manieren:
+
+**Cloudflare Tunnel (zo draait het nu).** `cloudflared` draait op de NAS zelf en
+Cloudflare verzorgt HTTPS en de toegang:
+
+1. In Cloudflare Zero Trust, bij **Networks → Tunnels → je tunnel → Public Hostname**:
+   een hostnaam (bijvoorbeeld `notities.example.nl`) met als Service
+   `http://localhost:5231`.
+2. Bij **Access → Applications** een applicatie voor die hostnaam, met je eigen
+   inlogregel. Maak daarnaast een applicatie voor het pad `/api/links` op dezelfde
+   hostnaam met de policy **Bypass** (iedereen): de iPhone-opdracht kan niet inloggen
+   bij Cloudflare, het links-token beschermt dat pad. `/api/log` hoeft er niet bij:
+   Move en Stap gebruiken het Docker-netwerk (zie [API voor andere apps](#api-voor-andere-apps)).
+3. Optioneel een rate-limitregel voor `/api/` (zie de API-sectie).
+
+Draait `cloudflared` niet op de NAS zelf maar in een gewone container, dan bereikt
+die `localhost:5231` niet. Laat de container dan meedoen met het netwerk
+`notities-api` (in zijn compose-bestand, of eenmalig met
+`sudo docker network connect notities-api <container>`) en zet de Service op
+`http://notities:8080`.
+
+**Reverse proxy van de NAS.** In DSM bij *Configuratiescentrum → Aanmeldingsportaal →
+Geavanceerd → Reverse proxy*: van `https://<je adres>` naar `http://localhost:5231`,
+met een certificaat voor dat adres.
+
+Draait de proxy op een andere machine, zet dan `NOTITIES_BIND=0.0.0.0` in `.env`:
+poort 5231 staat dan weer open op je thuisnetwerk.
+
+**Ander adres?** Verander je de hostnaam (bijvoorbeeld van een oud adres naar
+`notities.example.nl`), pas dan drie dingen aan: de doorverwijzing naar
+`http://localhost:5231`, de Bypass-uitzondering voor `/api/links` en het adres in de
+iPhone-opdracht. Na het wisselen log je opnieuw in: cookies horen bij één adres.
+
+**Zonder HTTPS testen** op je eigen netwerk kan met `NOTITIES_SECURE_COOKIE: "false"`
+in `compose.yaml` en `NOTITIES_BIND=0.0.0.0` in `.env`. Zet beide terug als je klaar
+bent.
 
 ## Links bewaren vanaf je iPhone
 
@@ -61,8 +95,8 @@ eigen linknotitie (zoals *Recepten*) of verwijder je ze. `/links` opent de inbox
 
 Je hebt het links-token nodig (`NOTITIES_LINKS_TOKEN`, zie hieronder) en het
 https-adres van Notities, thuis en onderweg hetzelfde. Zet je Cloudflare Access ervoor,
-maak dan een uitzondering voor het pad `/api/links`: de opdracht kan niet inloggen
-bij Cloudflare, het token beschermt dat pad.
+maak dan een uitzondering voor het pad `/api/links` (zie [Bereikbaar via HTTPS](#bereikbaar-via-https)):
+de opdracht kan niet inloggen bij Cloudflare, het token beschermt dat pad.
 
 De opdracht staat klaar in [`docs/iphone/Save to Notities.shortcut`](docs/iphone/Save%20to%20Notities.shortcut).
 Apple neemt alleen ondertekende opdrachten aan, dus onderteken hem eenmalig op een Mac
@@ -188,7 +222,7 @@ en importeer opnieuw. Daarna mag `data/memos/` weer weg.
 
 Open Notities in de browser van je telefoon en kies **Zet op beginscherm**
 (Safari: deelknop; Chrome: menu ⋮ → *App installeren*). Dit werkt alleen via
-HTTPS, dus via het adres van de reverse proxy.
+HTTPS, dus via het https-adres (Cloudflare of de reverse proxy).
 
 ## Beveiligingsmeldingen
 

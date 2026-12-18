@@ -909,4 +909,4 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 
 ## 10. Open vragen
 
-- Geen open vragen op dit moment. De app draait op de NAS; HTTPS via de reverse proxy daarvan.
+- Geen open vragen op dit moment. De app draait op de NAS; HTTPS en toegang via een Cloudflare Tunnel (`cloudflared` op de NAS, naar `http://localhost:5231`) met Cloudflare Access.
