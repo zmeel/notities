@@ -167,6 +167,8 @@ Voor de privé-repo's van Move en Stap is een GitHub-token nodig:
 3. Volg de controle met `sudo docker compose logs notities | grep vulnerability`.
 
 Welke repo's worden gecontroleerd, staat in `NOTITIES_VULN_REPOS` in `compose.yaml`.
+Zonder `@branch` leest Notities de standaardbranch van de repo op GitHub; met
+`@main` (zoals bij Move) die branch. Kies de branch die op de NAS draait.
 Na een jaar verloopt het token; de notitie zegt dat dan onder "Kon niet worden
 gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
 
@@ -237,6 +239,6 @@ golangci-lint run
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
 | `NOTITIES_API_TOKEN` | leeg | Token voor `/api/log` en `/api/links` (minstens 20 tekens); leeg = API uit |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
-| `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad`, gescheiden door komma's |
+| `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |
 | `NOTITIES_GITHUB_TOKEN` | leeg | Alleen-lezen GitHub-token voor die repo's |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

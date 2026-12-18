@@ -56,7 +56,7 @@ func TestRequirementsPackages(t *testing.T) {
 	if !slices.Equal(app.Unchecked, []string{"loose>=1"}) || app.Note != "Exacte versies uit requirements.lock." {
 		t.Errorf("unchecked = %v, note = %q", app.Unchecked, app.Note)
 	}
-	source := Source{"zmeel/move", "requirements.lock"}
+	source := Source{Repo: "zmeel/move", Path: "requirements.lock"}
 	if got, err := ReadPackages(source, []byte(lock)); err != nil || len(got.Packages) != 3 {
 		t.Errorf("ReadPackages(requirements.lock) = %v, %v", got, err)
 	}
@@ -107,15 +107,18 @@ func packageNames(packages []Package) []string {
 }
 
 func TestParseSources(t *testing.T) {
-	sources, err := ParseSources(" zmeel/move/pyproject.toml, zmeel/stap/app/package-lock.json ,")
+	sources, err := ParseSources(" zmeel/move/requirements.lock@main, zmeel/stap/app/package-lock.json ,x/y/go.mod@claude/abc")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []Source{{"zmeel/move", "pyproject.toml"}, {"zmeel/stap", "app/package-lock.json"}}
+	want := []Source{{Repo: "zmeel/move", Path: "requirements.lock", Ref: "main"},
+		{Repo: "zmeel/stap", Path: "app/package-lock.json"}, {Repo: "x/y", Path: "go.mod", Ref: "claude/abc"}}
 	if !slices.Equal(sources, want) || sources[1].App() != "stap" {
 		t.Errorf("sources = %v, want %v", sources, want)
 	}
-	if _, err := ParseSources("zmeel/move"); err == nil {
-		t.Error("a source without a path should be an error")
+	for _, bad := range []string{"zmeel/move", "zmeel/move/go.mod@"} {
+		if _, err := ParseSources(bad); err == nil {
+			t.Errorf("%q should be an error", bad)
+		}
 	}
 }

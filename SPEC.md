@@ -619,9 +619,11 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   en meer.
 - **Notities zelf**: de Go-versie en de pakketten waarmee de binary gebouwd is
   (`runtime/debug.ReadBuildInfo`): precies wat er draait.
-- **Andere apps** (nu `zmeel/move/requirements.lock` en
+- **Andere apps** (nu `zmeel/move/requirements.lock@main` en
   `zmeel/stappenchallenge/package-lock.json`): het bestand met hun pakketten wordt
-  via de GitHub-API gelezen van de standaardbranch, met een alleen-lezen token (`NOTITIES_GITHUB_TOKEN`). Ondersteund:
+  via de GitHub-API gelezen, met een alleen-lezen token (`NOTITIES_GITHUB_TOKEN`).
+  Met `@branch` van die branch, anders van de standaardbranch van de repo op GitHub.
+  Ondersteund:
   - `requirements.lock` of `requirements*.txt` (pip): regels `naam==versie`, de
     exacte versies die draaien. Move installeert zijn image uit `requirements.lock`.
   - `pyproject.toml`: de lijsten `dependencies` en `optional-dependencies`, op de
@@ -727,7 +729,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups dat bewaard blijft; `0` zet back-ups uit |
 | `NOTITIES_API_TOKEN` | (leeg) | Token waarmee andere apps `/api/log` en de iPhone-opdracht `/api/links` gebruiken, minstens 20 tekens. Leeg = API uit |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
-| `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad`, bijvoorbeeld `zmeel/move/requirements.lock` |
+| `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; nodig voor privé-repo's |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
@@ -856,6 +858,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Dagelijkse controle op kwetsbaarheden via OSV.dev, met de uitkomst in een notitie | Eén plek voor Go, PyPI en npm, met een gratis API zonder account. Een notitie past bij de app: ze staat vast op de hoofdpagina zodra er iets nieuws is en de geschiedenis laat zien wanneer iets veranderde. |
 | 2026-12-17 | Move wordt gecontroleerd op de laagste toegestane versie uit `pyproject.toml` (vervangen, zie de volgende regel) | Keuze van de gebruiker (optie b): Move heeft geen lockfile. Dit kan vals alarm geven voor meldingen die in de draaiende versie al zijn opgelost. |
 | 2026-12-17 | Move krijgt toch een lockfile (`requirements.lock`, optie a) en Notities leest die | De eerste echte controle gaf 23 meldingen voor Move op de ondergrenzen uit `pyproject.toml`; met de exacte versies 0. Vals alarm maakt de notitie onbruikbaar. `pyproject.toml` lezen blijft voor apps zonder lockfile. |
+| 2026-12-18 | Een bron kan een branch noemen (`…/requirements.lock@main`) | De standaardbranch op GitHub is bij Move en Stap niet `main` (een werkbranch), en daar stond de lockfile niet. Op de NAS draait `main`, dus die moet gecontroleerd worden. |
+| 2026-12-18 | "Wat te doen" toont alleen advies voor soorten pakketten met meldingen | Algemeen advies voor alle soorten maakte de notitie lang en het Python-advies was na de lockfile verouderd. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

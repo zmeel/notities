@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"path"
 	"strings"
 )
@@ -21,10 +22,12 @@ type GitHub struct {
 }
 
 // Source is a file with the dependencies of an app, such as
-// "zmeel/move/pyproject.toml": a repository and a path in it.
+// "zmeel/move/requirements.lock@main": a repository, a path in it and
+// optionally the branch the app runs from.
 type Source struct {
 	Repo string // "owner/name"
 	Path string
+	Ref  string // a branch, tag or commit; empty: the default branch on GitHub
 }
 
 // App is the name of the app in the report: the name of the repository.
@@ -33,31 +36,56 @@ func (s Source) App() string {
 }
 
 func (s Source) String() string {
+	if s.Ref != "" {
+		return s.Repo + "/" + s.Path + "@" + s.Ref
+	}
 	return s.Repo + "/" + s.Path
 }
 
 // ParseSources reads a comma-separated list such as
-// "zmeel/move/pyproject.toml,zmeel/stap/package-lock.json".
+// "zmeel/move/requirements.lock@main,zmeel/stap/package-lock.json".
 func ParseSources(list string) ([]Source, error) {
 	var sources []Source
 	for _, item := range strings.Split(list, ",") {
-		item = strings.TrimSpace(item)
-		if item == "" {
+		if item = strings.TrimSpace(item); item == "" {
 			continue
 		}
-		parts := strings.SplitN(item, "/", 3)
-		if len(parts) < 3 || parts[0] == "" || parts[1] == "" || parts[2] == "" {
-			return nil, fmt.Errorf("%q is not owner/repository/path", item)
+		source, err := parseSource(item)
+		if err != nil {
+			return nil, err
 		}
-		sources = append(sources, Source{Repo: parts[0] + "/" + parts[1], Path: parts[2]})
+		sources = append(sources, source)
 	}
 	return sources, nil
 }
 
-// Fetch returns the contents of a file on the default branch.
-func (g GitHub) Fetch(ctx context.Context, s Source) ([]byte, error) {
+// parseSource reads "owner/repository/path", with "@branch" at the end when
+// the app does not run from the default branch.
+func parseSource(item string) (Source, error) {
+	location, ref := item, ""
+	if at := strings.LastIndex(item, "@"); at > 0 {
+		location, ref = item[:at], item[at+1:]
+	}
+	parts := strings.SplitN(location, "/", 3)
+	if len(parts) < 3 || parts[0] == "" || parts[1] == "" || parts[2] == "" || strings.HasSuffix(item, "@") {
+		return Source{}, fmt.Errorf("%q is not owner/repository/path or owner/repository/path@branch", item)
+	}
+	return Source{Repo: parts[0] + "/" + parts[1], Path: parts[2], Ref: ref}, nil
+}
+
+// contentsURL is the GitHub address of the file; without a ref GitHub
+// reads the repository's default branch.
+func (g GitHub) contentsURL(s Source) string {
 	address := g.BaseURL + "/repos/" + s.Repo + "/contents/" + s.Path
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if s.Ref != "" {
+		address += "?ref=" + url.QueryEscape(s.Ref)
+	}
+	return address
+}
+
+// Fetch returns the contents of a file on its branch.
+func (g GitHub) Fetch(ctx context.Context, s Source) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.contentsURL(s), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +112,8 @@ func githubError(status int) error {
 	case http.StatusUnauthorized:
 		return errors.New("het GitHub-token is ongeldig of verlopen (NOTITIES_GITHUB_TOKEN)")
 	case http.StatusNotFound:
-		return errors.New("niet gevonden: bestaat het bestand, en mag het GitHub-token deze repository lezen?")
+		return errors.New("niet gevonden: staat het bestand op die branch (zonder @branch: de standaardbranch op GitHub), " +
+			"en mag het GitHub-token deze repository lezen?")
 	case http.StatusForbidden, http.StatusTooManyRequests:
 		return errors.New("GitHub weigert het verzoek (geen rechten of te veel verzoeken)")
 	}

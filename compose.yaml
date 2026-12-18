@@ -19,8 +19,9 @@ services:
       # Check daily for known vulnerabilities (OSV.dev) in Notities and these apps;
       # the result is the note "Beveiligingsmeldingen". The token (in .env) reads the
       # private repositories: fine-grained, Contents read-only.
+      # "@main" reads that branch instead of the repository's default branch on GitHub.
       NOTITIES_VULN_CHECK: ${NOTITIES_VULN_CHECK:-on}
-      NOTITIES_VULN_REPOS: ${NOTITIES_VULN_REPOS:-zmeel/move/requirements.lock,zmeel/stappenchallenge/package-lock.json}
+      NOTITIES_VULN_REPOS: ${NOTITIES_VULN_REPOS:-zmeel/move/requirements.lock@main,zmeel/stappenchallenge/package-lock.json}
       NOTITIES_GITHUB_TOKEN: ${NOTITIES_GITHUB_TOKEN:-}
       # Dates and times in the app and in log lines are in this time zone.
       TZ: ${TZ:-Europe/Amsterdam}

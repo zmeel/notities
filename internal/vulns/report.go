@@ -33,7 +33,7 @@ func (r Report) Markdown() string {
 			b.WriteString("- " + problem + "\n")
 		}
 	}
-	b.WriteString(adviceText)
+	b.WriteString(r.adviceText())
 	return b.String()
 }
 
@@ -133,14 +133,26 @@ func cveOf(f Finding) string {
 	return ""
 }
 
-// adviceText says what to do about a finding, per kind of app.
-const adviceText = `
-## Wat te doen
+// advice says what to do about a finding, per ecosystem.
+var advice = []struct{ Ecosystem, Text string }{
+	{EcosystemGo, "- **Go**: bouw opnieuw met de nieuwste Go-versie: `sudo docker compose build --pull && sudo docker compose up -d`. Gaat het om een pakket, werk dan ook go.mod bij.\n"},
+	{EcosystemPyPI, "- **Python**: werk de lockfile bij (bij Move: `sudo scripts/lock_requirements.sh`), bouw de app opnieuw en commit `requirements.lock`. Zonder lockfile: verhoog de minimumversie in pyproject.toml.\n"},
+	{EcosystemNPM, "- **npm**: `npm update <pakket>` of `npm audit fix` (een nieuwe hoofdversie, zoals 2 → 3, vraagt `npm install <pakket>@latest` en vaak aanpassingen in de code), de nieuwe package-lock.json committen en de app opnieuw bouwen.\n"},
+}
 
-- **Go (Notities)**: bouw opnieuw met de nieuwste Go-versie: ` + "`sudo docker compose build --pull && sudo docker compose up -d`" + `. Gaat het om een pakket, werk dan ook go.mod bij.
-- **Python (pyproject.toml)**: verhoog de minimumversie van het pakket naar de versie waarin het is opgelost, en bouw de app opnieuw. Draait er al een nieuwere versie, dan verdwijnt de melding zodra de minimumversie is verhoogd.
-- **npm (package-lock.json)**: ` + "`npm update <pakket>`" + ` of ` + "`npm audit fix`" + `, de nieuwe package-lock.json committen en de app opnieuw bouwen.
-`
+// adviceText is the advice for the kinds of packages with findings.
+func (r Report) adviceText() string {
+	text := ""
+	for _, a := range advice {
+		if slices.ContainsFunc(r.Findings, func(f Finding) bool { return f.Package.Ecosystem == a.Ecosystem }) {
+			text += a.Text
+		}
+	}
+	if text == "" {
+		return ""
+	}
+	return "\n## Wat te doen\n\n" + text
+}
 
 // dutchMonths are the month names for the time of the check.
 var dutchMonths = [...]string{"januari", "februari", "maart", "april", "mei", "juni", "juli",

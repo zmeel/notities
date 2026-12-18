@@ -35,7 +35,7 @@ func newTestChecker(t *testing.T) *testChecker {
 		Store:   db,
 		GitHub:  GitHub{HTTP: http.DefaultClient, BaseURL: server.URL, Token: "token"},
 		OSV:     OSV{HTTP: http.DefaultClient, BaseURL: server.URL},
-		Sources: []Source{{"zmeel/move", "pyproject.toml"}, {"zmeel/gone", "go.mod"}},
+		Sources: []Source{{Repo: "zmeel/move", Path: "pyproject.toml"}, {Repo: "zmeel/gone", Path: "go.mod"}},
 		Self:    AppPackages{App: SelfName, Packages: []Package{{App: SelfName, Ecosystem: EcosystemGo, Name: "stdlib", Version: "1.26.0"}}},
 		Now:     func() time.Time { return tc.now },
 	}

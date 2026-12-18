@@ -12,7 +12,7 @@ import (
 // fakeServices plays GitHub and OSV.dev in one test server.
 type fakeServices struct {
 	mu      sync.Mutex
-	files   map[string]string // "/repos/owner/name/contents/path" -> contents
+	files   map[string]string // "/repos/owner/name/contents/path" (+ "@ref") -> contents
 	token   string            // the token GitHub accepts
 	vulns   map[string][]string
 	records map[string]string // id -> OSV record as JSON
@@ -35,7 +35,11 @@ func (f *fakeServices) github(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad credentials", http.StatusUnauthorized)
 		return
 	}
-	content, ok := f.files[r.URL.Path]
+	key := r.URL.Path
+	if ref := r.URL.Query().Get("ref"); ref != "" {
+		key += "@" + ref
+	}
+	content, ok := f.files[key]
 	if !ok || r.Header.Get("Accept") != "application/vnd.github.raw+json" {
 		http.NotFound(w, r)
 		return
