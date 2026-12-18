@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Photos</span></div>
+<h1 class="page-title">{{.Data.Name}}</h1>
+{{if not .Data.Path}}
+  <p class="lead">
+    De foto's uit Synology Photos. Notities kan ze alleen lezen. Zet een foto in een notitie met
+    <strong>Foto uit Photos</strong> in de editor, of typ zelf <code>![omschrijving](/photos/map/foto.jpg)</code>.
+  </p>
+{{end}}
+{{template "photo-folder" .Data}}
+{{end}}

@@ -81,8 +81,28 @@ func topicFormUp(tree *store.Tree, topic store.Topic) *upLink {
 // placeIn sets where the page lives: the arrow up for a phone and the
 // breadcrumb for wider screens. Both lead to the same level above.
 func (p *page) placeIn(data any) {
+	if d, ok := data.(ownPlace); ok {
+		path := d.crumbs()
+		p.Up, p.Crumbs = path.last(), &path
+		return
+	}
 	p.Up = pageUp(p.Tree, data)
 	p.Crumbs = pageCrumbs(p.Tree, data)
+}
+
+// ownPlace is page data that knows the levels above it, for pages outside
+// the topic tree such as the folders of the photo library.
+type ownPlace interface {
+	crumbs() trail
+}
+
+// last is the level directly above: the last step, or the home page.
+func (t trail) last() *upLink {
+	if len(t.Steps) == 0 {
+		return homeUp()
+	}
+	step := t.Steps[len(t.Steps)-1]
+	return &upLink{step.URL, step.Label}
 }
 
 // pageCrumbs returns the path from the home page to the level above the

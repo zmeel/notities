@@ -1,0 +1,31 @@
+{{/* A folder of the photo library: its folders, then its photos as tiles.
+     On the page a photo opens large; in the editor's dialog (.Picker) a
+     click puts it in the text, which data-photo-insert holds. */}}
+{{define "photo-folder"}}
+<div class="photo-folder">
+  {{if .Picker}}
+    <nav class="photo-path" aria-label="Map in Photos">
+      {{range .Parents}}<a href="{{photoURL .Path}}" data-photo-nav>{{.Name}}</a> › {{end}}<span aria-current="page">{{.Name}}</span>
+    </nav>
+  {{end}}
+  {{with .Folders}}
+    <ul class="photo-folders">
+      {{range .}}<li><a href="{{photoURL .Path}}" data-photo-nav>{{template "icon-folder"}}<span>{{.Name}}</span></a></li>{{end}}
+    </ul>
+  {{end}}
+  {{with .Shown}}
+    <ul class="image-gallery photo-tiles">
+      {{range .}}
+        <li>
+          <a href="{{photoURL .Path}}" target="_blank" rel="noopener" data-photo-insert="{{photoLine .Path}}">
+            <img src="{{photoURL .Path}}?size=small" alt="{{.Name}}" loading="lazy">
+          </a>
+          <span class="image-note">{{.Name}}</span>
+        </li>
+      {{end}}
+    </ul>
+  {{end}}
+  {{with .More}}<p class="more"><a class="button" href="{{photoURL $.Path}}?count={{.}}" data-photo-nav data-photo-more>Meer foto's</a></p>{{end}}
+  {{if and (not .Folders) (not .Photos)}}<p class="empty">Deze map is leeg.</p>{{end}}
+</div>
+{{end}}

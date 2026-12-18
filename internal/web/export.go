@@ -3,12 +3,15 @@ package web
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/zmeel/notities/internal/export"
+	"github.com/zmeel/notities/internal/photos"
 )
 
 // exportNotes sends all notes as a zip of Markdown files.
@@ -33,5 +36,25 @@ func (s *Server) exportArchive(ctx context.Context) (export.Archive, error) {
 	attachments, attachmentsErr := s.store.AllAttachments(ctx)
 	open := func(hash string) (io.ReadCloser, error) { return s.files.Open(hash) }
 	archive := export.Archive{Tree: tree, Notes: notes, Attachments: attachments, Open: open}
+	if s.photos != nil {
+		archive.OpenPhoto = s.openOriginal
+	}
 	return archive, errors.Join(err, notesErr, attachmentsErr)
+}
+
+// openOriginal opens a photo as it was taken, for the export.
+func (s *Server) openOriginal(p string) (io.ReadCloser, time.Time, error) {
+	file, _, err := s.photos.Photo(p, photos.Original)
+	if errors.Is(err, photos.ErrNotFound) {
+		return nil, time.Time{}, fs.ErrNotExist
+	}
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	info, err := file.Stat()
+	if err != nil {
+		_ = file.Close()
+		return nil, time.Time{}, fmt.Errorf("photo %s: %w", p, err)
+	}
+	return file, info.ModTime(), nil
 }

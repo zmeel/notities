@@ -9,6 +9,8 @@ const DRAFT_PREFIX = "notities.draft.";
 const FLASH_SECONDS = 4;
 const TITLE_HINT_LENGTH = 80;
 const FAB_SCROLL_STEP = 8; // pixels of scrolling before the + button reacts
+const PHOTO_FOLDER_KEY = "notities.photoFolder";
+const PHOTO_TOP = "/photos/";
 
 // "/" or Ctrl+K puts the cursor in the search field, unless you are typing.
 function setupSearchShortcut() {
@@ -744,6 +746,56 @@ function registerServiceWorker() {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
+// setupPhotoPicker opens Synology Photos in a dialog in the editor. A click
+// on a folder opens it in the dialog; a click on a photo puts it in the text
+// as an image. Without JavaScript the button opens the folders in a new tab.
+function setupPhotoPicker() {
+  const button = document.querySelector("[data-photo-picker]");
+  const dialog = document.querySelector("[data-photo-dialog]");
+  const editor = document.querySelector("[data-note-editor] textarea");
+  if (!button || !dialog || !editor || !dialog.showModal) return;
+  const body = dialog.querySelector("[data-photo-body]");
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    dialog.showModal();
+    if (!body.hasChildNodes()) loadPhotoFolder(body, readStorage(PHOTO_FOLDER_KEY) || PHOTO_TOP);
+  });
+  dialog.querySelector("[data-photo-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  body.addEventListener("click", (event) => pickPhoto(event, dialog, body, editor));
+}
+
+function pickPhoto(event, dialog, body, editor) {
+  const link = event.target.closest("a");
+  if (!link) return;
+  if (link.dataset.photoInsert) {
+    event.preventDefault();
+    dialog.close();
+    insertAtCursor(editor, link.dataset.photoInsert);
+  } else if (link.hasAttribute("data-photo-nav")) {
+    event.preventDefault();
+    loadPhotoFolder(body, link.getAttribute("href"), link.hasAttribute("data-photo-more"));
+  }
+}
+
+// loadPhotoFolder shows a folder in the dialog and remembers it for the
+// next time. A folder that is gone falls back to the top of the library.
+async function loadPhotoFolder(body, url, keepScroll = false) {
+  body.setAttribute("aria-busy", "true");
+  const response = await fetch(url + (url.includes("?") ? "&" : "?") + "picker=1").catch(() => null);
+  body.removeAttribute("aria-busy");
+  if (!response?.ok) {
+    if (url !== PHOTO_TOP && response) return loadPhotoFolder(body, PHOTO_TOP);
+    body.textContent = "De foto's konden niet worden geladen. Probeer het opnieuw.";
+    return;
+  }
+  body.innerHTML = await response.text();
+  if (!keepScroll) body.scrollTop = 0;
+  writeStorage(PHOTO_FOLDER_KEY, url.split("?")[0]);
+}
+
 setupSearchShortcut();
 setupMenu();
 setupFlash();
@@ -766,4 +818,5 @@ setupEditorBar();
 setupTopicToggle();
 setupFabScroll();
 setupMenuDismiss();
+setupPhotoPicker();
 registerServiceWorker();

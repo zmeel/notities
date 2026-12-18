@@ -21,6 +21,7 @@ type page struct {
 	Tree         *store.Tree
 	Unsorted     int     // number of unsorted notes, shown in the sidebar
 	Archived     int     // number of archived notes, shown in the sidebar
+	PhotosOn     bool    // a photo library is connected: offer to pick photos from it
 	CurrentTopic int64   // highlighted in the sidebar; offered as search scope
 	Query        string  // shown in the search field
 	SearchTopic  int64   // search only within this topic (search page only)
@@ -91,7 +92,7 @@ func (s *Server) basePage(w http.ResponseWriter, r *http.Request) (*page, error)
 		return nil, err
 	}
 	return &page{LoggedIn: true, Tree: tree, Unsorted: unsorted, Archived: archived, Flash: s.popFlash(w, r),
-		Path: r.URL.Path, Look: settings.Look}, nil
+		Path: r.URL.Path, Look: settings.Look, PhotosOn: s.photos != nil}, nil
 }
 
 // sidebarCounts returns the numbers behind "Ongesorteerd" and "Archief".

@@ -728,6 +728,34 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Per keer 60 afbeeldingen. **Meer afbeeldingen** laadt de pagina met 60 meer en
   springt naar de eerste nieuwe, ook zonder JavaScript. Er worden geen verkleinde
   versies gemaakt; afbeeldingen laden pas als ze in beeld komen.
+- Foto's uit Synology Photos waar een notitie naar linkt (4.27) staan er ook tussen,
+  met als tijd de laatste wijziging van de notitie, en tellen mee in het aantal.
+  Ze doen ook mee voor de hoofdpagina.
+
+#### 4.27 Foto's uit Synology Photos
+
+- Staat `NOTITIES_PHOTOS` ingesteld, dan kan Notities de fotomap van Synology Photos
+  lezen, **alleen lezen**: de map is in Docker read-only gekoppeld en de app opent
+  alles via `os.Root`, zodat niets buiten de map (ook niet via `..` of een symlink)
+  bereikbaar is. Alleen foto's worden getoond (jpg, jpeg, png, gif, webp, avif, heic,
+  heif), geen svg of andere bestanden. Mappen en bestanden die met `.`, `@` of `#`
+  beginnen (zoals `@eaDir` en `#recycle`) blijven verborgen.
+- Een notitie linkt naar een foto, ze wordt niet gekopieerd:
+  `![IMG_6601](/photos/Vakantie%202023/IMG_6601.HEIC)`. Wordt een foto in Photos
+  verplaatst of hernoemd, dan is de link stuk.
+- `/photos/…` geeft standaard de grote JPEG die Synology zelf maakt
+  (`@eaDir/<bestand>/SYNOPHOTO_THUMB_XL.jpg`), zodat ook HEIC in elke browser werkt;
+  zonder die versie het origineel. `?size=small` en `?size=medium` geven de kleine
+  versies (voor tegels), `?size=original` het origineel.
+- **Photos** (via **Afbeeldingen** → "Bladeren in Photos") toont de mappen en de foto's
+  van een map als tegels, 240 per keer met **Meer foto's**.
+- In de editor staat de knop **Foto uit Photos**. Die opent een venster waarin je door
+  de mappen bladert; een klik op een foto zet de regel op de plek van de cursor. Het
+  venster onthoudt de laatste map. Zonder JavaScript opent de knop Photos in een nieuw
+  tabblad.
+- De export kopieert gekoppelde foto's (het origineel) naar `bijlagen/` naast de
+  notitie en zet de link daarheen. Een foto die weg is houdt haar link.
+- Zonder `NOTITIES_PHOTOS` is er geen knop en geeft `/photos/` 404.
 
 ### Later
 
@@ -784,6 +812,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/restore` | Eén of meer notities uit het archief halen |
 | `GET /archive` | Archief: alle gearchiveerde notities |
 | `GET /images?count={n}` | Alle afbeeldingen, de nieuwste eerst; `count` is hoeveel (60, 120, …) |
+| `GET /photos/{pad}` | Map in Synology Photos (met `picker=1` alleen de inhoud, voor het venster in de editor; `count` voor meer foto's), of een foto: `size=small`, `medium` of `original`, standaard groot |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
 | `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken; met `quick=1` de korte lijst onder het zoekveld) |
 | `GET /import` | Importpagina |
@@ -809,6 +838,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; nodig voor privé-repo's |
+| `NOTITIES_PHOTOS` | (leeg) | Map met de foto's van Synology Photos (in `compose.yaml` `/photos`, gekoppeld vanuit `NOTITIES_PHOTOS_DIR`). Leeg = uit |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
 ## 7. Kwaliteitseisen
@@ -952,6 +982,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Archiefpagina in het onderste rijtje van de zijbalk | Gearchiveerde notities waren alleen met zoeken te vinden. Het archief gebruik je zelden, dus het staat bij Instellingen en niet tussen de dagelijkse links. Terugzetten kan per selectie, zoals verplaatsen. |
 | 2026-12-18 | Tabellen in de korte tekst als cellen met " · " | Een tabel stond in lijsten als `|Naam|Platform|·|---|---|`. Alleen rijen die met `|` beginnen of eindigen tellen als tabelrij, zodat een losse streep in een zin blijft staan. |
 | 2026-12-18 | Meer afbeeldingen op de hoofdpagina en een pagina met alle afbeeldingen | Eén afbeelding per dag liet weinig zien. Vierkante tegels houden het rustig, hoe de foto's ook zijn. "Meer afbeeldingen" laadt een langere pagina in plaats van een volgende, zodat terugscrollen kan en het zonder JavaScript werkt. Geen verkleinde versies: dat vraagt een extra package voor HEIC en extra opslag; lui laden en 60 per keer houden het licht genoeg. |
+| 2026-12-18 | Foto's uit Synology Photos via links, alleen lezen | Kopiëren zou elke foto dubbel opslaan. Links naar `/photos/…` werken alleen achter het inloggen, en de grote JPEG van Synology maakt HEIC zichtbaar zonder extra package. Nadeel: een verplaatste of hernoemde foto geeft een kapotte link, en de foto's zitten niet in de back-up van Notities (wel in de export). Alleen de persoonlijke ruimte, want de gedeelde ruimte (`/volume1/photo`) bestaat niet. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"html/template"
+	"math/rand/v2"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/zmeel/notities/internal/backup"
@@ -141,12 +143,26 @@ func (s *Server) pinnedAndRecent(ctx context.Context) ([]noteBlock, []store.Note
 	return blocks, recent, err
 }
 
+// imagesOfTheDay picks a few images for the home page, a different choice
+// each day, from the attachments and the photos that notes link to.
 func (s *Server) imagesOfTheDay(ctx context.Context, day int64) ([]imageBlock, error) {
 	files, err := s.store.ImagesOfTheDay(ctx, day, imagesOnHome)
 	if err != nil {
 		return nil, err
 	}
-	return s.withNotes(ctx, files)
+	images, err := s.withNotes(ctx, files)
+	if err != nil {
+		return nil, err
+	}
+	linked, err := s.linkedPhotos(ctx)
+	return pickOfTheDay(slices.Concat(images, linked), day, imagesOnHome), err
+}
+
+// pickOfTheDay shuffles the images the same way all day and keeps count.
+func pickOfTheDay(images []imageBlock, day int64, count int) []imageBlock {
+	shuffle := rand.New(rand.NewPCG(uint64(day), 0))
+	shuffle.Shuffle(len(images), func(i, j int) { images[i], images[j] = images[j], images[i] })
+	return images[:min(count, len(images))]
 }
 
 func (s *Server) homeTasks(ctx context.Context) ([]taskItem, int, error) {

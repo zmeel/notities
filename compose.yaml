@@ -37,11 +37,17 @@ services:
       NOTITIES_GITHUB_TOKEN: ${NOTITIES_GITHUB_TOKEN:-}
       # Dates and times in the app and in log lines are in this time zone.
       TZ: ${TZ:-Europe/Amsterdam}
+      # Synology Photos, read-only: on when NOTITIES_PHOTOS_DIR is set in .env.
+      NOTITIES_PHOTOS: ${NOTITIES_PHOTOS_DIR:+/photos}
       # Without HTTPS in front (only for testing on your own network):
       # NOTITIES_SECURE_COOKIE: "false"
     volumes:
       # The database lives next to the code, in ./data (ignored by git).
       - ./data:/data
+      # The photo folder of Synology Photos, such as /volume1/homes/<gebruiker>/Photos,
+      # set as NOTITIES_PHOTOS_DIR in .env. Read-only: the app never changes a photo.
+      # Without it an empty folder is mounted and the link stays off.
+      - ${NOTITIES_PHOTOS_DIR:-./data/geen-photos}:/photos:ro
 
 networks:
   notities-api:

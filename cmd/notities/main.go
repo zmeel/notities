@@ -121,6 +121,7 @@ func loadWebConfig(data string) (web.Config, error) {
 	cfg.FilesDir = filepath.Join(data, "files")
 	cfg.MemosDir = filepath.Join(data, "memos")
 	cfg.BackupDir = filepath.Join(data, "backups")
+	cfg.PhotosDir = os.Getenv("NOTITIES_PHOTOS") // empty: no link with Synology Photos
 	return cfg, nil
 }
 

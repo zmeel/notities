@@ -7,6 +7,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -29,17 +30,17 @@ type testApp struct {
 	client  *http.Client
 	store   *store.Store
 	uploads string
+	photos  string // the photo library of the test
 }
 
 func newTestApp(t *testing.T) *testApp {
 	t.Helper()
 	dir := t.TempDir()
-	st, err := store.Open(context.Background(), filepath.Join(dir, "notities.db"))
-	if err != nil {
+	st := testStore(t, dir)
+	cfg := testConfig(dir)
+	if err := os.MkdirAll(cfg.PhotosDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = st.Close() })
-	cfg := testConfig(dir)
 	srv, err := New(cfg, st)
 	if err != nil {
 		t.Fatal(err)
@@ -47,14 +48,25 @@ func newTestApp(t *testing.T) *testApp {
 	ts := httptest.NewServer(srv)
 	t.Cleanup(ts.Close)
 	jar, _ := cookiejar.New(nil)
-	return &testApp{t: t, url: ts.URL, client: &http.Client{Jar: jar}, store: st, uploads: cfg.UploadDir}
+	return &testApp{t: t, url: ts.URL, client: &http.Client{Jar: jar}, store: st, uploads: cfg.UploadDir,
+		photos: cfg.PhotosDir}
+}
+
+func testStore(t *testing.T, dir string) *store.Store {
+	t.Helper()
+	st, err := store.Open(context.Background(), filepath.Join(dir, "notities.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	return st
 }
 
 // testConfig has both API routes on and reaches the test's own web sites.
 func testConfig(dir string) Config {
 	return Config{Password: testPassword, UploadDir: filepath.Join(dir, "uploads"),
 		FilesDir: filepath.Join(dir, "files"), MaxUpload: 10 << 20, LinksToken: testAPIToken,
-		LogTokens:  []string{testLogToken, testLogToken2},
+		LogTokens: []string{testLogToken, testLogToken2}, PhotosDir: filepath.Join(dir, "photos"),
 		LinkClient: &http.Client{Timeout: linkFetchTimeout}}
 }
 

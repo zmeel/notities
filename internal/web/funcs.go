@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/zmeel/notities/internal/markdown"
+	"github.com/zmeel/notities/internal/photos"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -27,15 +28,24 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"minus":        func(a, b int) int { return a - b },
 		"treeData":     newTreeData,
 		"treeLink":     newTreeLink,
-		"noteList":     newNoteList,
-		"archiveList":  newArchiveList,
 		"topicOptions": topicOptions,
 		"byNoteCount":  byNoteCount,
 	}
 	maps.Copy(funcs, panelFuncs())
 	maps.Copy(funcs, textFuncs())
 	maps.Copy(funcs, noteFuncs())
+	maps.Copy(funcs, listFuncs())
 	return funcs
+}
+
+// listFuncs feed the lists of notes and the folders of the photo library.
+func listFuncs() template.FuncMap {
+	return template.FuncMap{
+		"noteList":    newNoteList,
+		"archiveList": newArchiveList,
+		"photoURL":    photos.URL,
+		"photoLine":   photos.Markdown,
+	}
 }
 
 // panelFuncs feed the panels and cards of the home page and topic pages.

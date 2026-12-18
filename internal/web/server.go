@@ -13,6 +13,7 @@ import (
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/linkpreview"
 	"github.com/zmeel/notities/internal/markdown"
+	"github.com/zmeel/notities/internal/photos"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -30,6 +31,7 @@ type Config struct {
 	MaxUpload    int64    // maximum size of an uploaded file in bytes
 	LinksToken   string   // lets the iPhone shortcut use /api/links; empty turns it off
 	LogTokens    []string // let other apps use /api/log, one token per app; none turns it off
+	PhotosDir    string   // a photo library such as Synology Photos, read-only; empty turns it off
 
 	// LinkClient fetches the pages behind saved links. Nil means a client
 	// that only reaches public addresses; tests set one that reaches their
@@ -49,6 +51,7 @@ type Server struct {
 	logLock  sync.Mutex // see appendLog
 	linkLock sync.Mutex // see linkNoteNamed
 	fetcher  linkpreview.Fetcher
+	photos   *photos.Library // nil when there is no photo library
 
 	static       fs.FS  // the embedded static directory
 	assetVersion string // fingerprint of the static files, see assetVersion
@@ -64,16 +67,28 @@ func New(cfg Config, st *store.Store) (*Server, error) {
 		limiter:  newLoginLimiter(),
 		fetcher:  linkpreview.Fetcher{Client: cmp.Or(cfg.LinkClient, linkpreview.NewClient(linkFetchTimeout))},
 	}
-	if err := s.loadStatic(); err != nil {
+	if err := s.prepare(); err != nil {
 		return nil, err
+	}
+	s.handler = s.routes()
+	return s, nil
+}
+
+// prepare loads the static files and the templates, and opens the photo
+// library when there is one.
+func (s *Server) prepare() error {
+	if err := s.loadStatic(); err != nil {
+		return err
 	}
 	pages, err := loadPages(s.templateFuncs())
 	if err != nil {
-		return nil, fmt.Errorf("load templates: %w", err)
+		return fmt.Errorf("load templates: %w", err)
 	}
 	s.pages = pages
-	s.handler = s.routes()
-	return s, nil
+	if s.cfg.PhotosDir != "" {
+		s.photos, err = photos.Open(s.cfg.PhotosDir)
+	}
+	return err
 }
 
 // ServeHTTP makes Server an http.Handler.
@@ -100,7 +115,6 @@ func (s *Server) appRoutes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("GET /unsorted", s.unsorted)
-	mux.HandleFunc("GET /images", s.images)
 	mux.HandleFunc("GET /search", s.search)
 	mux.HandleFunc("GET /tasks", s.tasks)
 	mux.HandleFunc("GET /export", s.exportNotes)
@@ -109,6 +123,7 @@ func (s *Server) appRoutes() http.Handler {
 	s.topicRoutes(mux)
 	s.noteRoutes(mux)
 	s.archiveRoutes(mux)
+	s.photoRoutes(mux)
 	s.attachmentRoutes(mux)
 	s.historyRoutes(mux)
 	s.settingsRoutes(mux)

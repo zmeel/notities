@@ -46,3 +46,11 @@ func (s *Store) NotesByID(ctx context.Context, ids []int64) (map[int64]Note, err
 	}
 	return notes, err
 }
+
+// NotesContaining returns the active notes whose text contains text, newest
+// change first. The web package finds the photos that notes link to this way.
+func (s *Store) NotesContaining(ctx context.Context, text string) ([]Note, error) {
+	query := `SELECT ` + noteColumns + ` FROM notes WHERE archived = 0 AND instr(content, ?) > 0
+		ORDER BY updated_at DESC, id DESC`
+	return queryNotes(ctx, s.db, query, text)
+}

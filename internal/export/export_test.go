@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/zmeel/notities/internal/store"
 )
@@ -125,4 +126,26 @@ func openTestFile(hash string) (io.ReadCloser, error) {
 		return nil, fs.ErrNotExist
 	}
 	return io.NopCloser(strings.NewReader("inhoud " + hash)), nil
+}
+
+func TestLinkedPhotosAreCopied(t *testing.T) {
+	note := store.Note{ID: 1, Content: "# Reis\n![IMG 1](/photos/Reis%202023/IMG%201.HEIC)\n" +
+		"![nog eens](/photos/Reis%202023/IMG%201.HEIC)\n![kwijt](/photos/weg.jpg)"}
+	files := writeArchive(t, Archive{Tree: &store.Tree{}, Notes: []store.Note{note}, Open: openTestFile,
+		OpenPhoto: openTestPhoto})
+	text := files["Ongesorteerd/Reis.md"]
+	if strings.Count(text, "](bijlagen/IMG%201.HEIC)") != 2 || !strings.Contains(text, "![kwijt](/photos/weg.jpg)") {
+		t.Errorf("note text: %q", text)
+	}
+	if files["Ongesorteerd/bijlagen/IMG 1.HEIC"] != "foto Reis 2023/IMG 1.HEIC" || len(files) != 2 {
+		t.Errorf("files: %v", files)
+	}
+}
+
+// openTestPhoto pretends the photo "weg.jpg" was moved.
+func openTestPhoto(p string) (io.ReadCloser, time.Time, error) {
+	if p == "weg.jpg" {
+		return nil, time.Time{}, fs.ErrNotExist
+	}
+	return io.NopCloser(strings.NewReader("foto " + p)), time.Unix(1_700_000_000, 0), nil
 }

@@ -276,6 +276,31 @@ gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
   eerdere versies bekijken, vergelijken en terugzetten. Een versie wordt bewaard als
   je een notitie wijzigt die minstens tien minuten rust heeft gehad.
 
+## Foto's uit Synology Photos
+
+Notities kan de foto's van Synology Photos tonen, zonder ze te kopiëren en zonder
+iets aan de foto's te veranderen.
+
+1. Zet in `.env` naast `compose.yaml` de map met je foto's, meestal
+   `/volume1/homes/<gebruiker>/Photos`:
+
+   ```sh
+   NOTITIES_PHOTOS_DIR=/volume1/homes/<gebruiker>/Photos
+   ```
+
+2. Start de app opnieuw met `sudo docker compose up -d --build`.
+
+Daarna:
+
+- In de editor staat **Foto uit Photos**: blader door de mappen en klik op een foto.
+  In de tekst komt een link, zoals `![IMG_6601](/photos/Vakantie%202023/IMG_6601.HEIC)`.
+- **Afbeeldingen** → **Bladeren in Photos** toont alle mappen en foto's. Gekoppelde
+  foto's staan ook tussen de afbeeldingen en op de hoofdpagina.
+- HEIC-foto's van de iPhone werken in elke browser: Notities toont de JPEG die
+  Synology zelf al maakt.
+- Verplaats of hernoem je een foto in Photos, dan is de link in de notitie stuk.
+- De foto's zitten niet in de back-up van Notities, wel in de export (in `bijlagen/`).
+
 ## Wiki-links, taken en export
 
 - Typ `[[` in een notitie en kies een titel om naar een andere notitie te linken.

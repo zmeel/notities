@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 )
@@ -47,5 +48,17 @@ func TestNotesByID(t *testing.T) {
 	notes, err := s.NotesByID(ctx, []int64{id, 999})
 	if err != nil || len(notes) != 1 || notes[id].ID != id {
 		t.Errorf("NotesByID = %+v, %v; want only note %d", notes, err, id)
+	}
+}
+
+func TestNotesContaining(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	mustNote(t, s, 0, "Reis\n![IMG](/photos/Reis/IMG.jpg)")
+	archived := mustNote(t, s, 0, "Oud\n![IMG](/photos/Oud/IMG.jpg)")
+	mustNote(t, s, 0, "Zonder foto")
+	_ = s.SetArchived(ctx, archived, true)
+	notes, err := s.NotesContaining(ctx, "](/photos/")
+	if err != nil || len(notes) != 1 || !strings.HasPrefix(notes[0].Content, "Reis") {
+		t.Errorf("NotesContaining = %+v, %v; want only the active note with a photo", notes, err)
 	}
 }

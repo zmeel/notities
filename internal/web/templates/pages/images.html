@@ -1,6 +1,7 @@
 {{define "content"}}
 <div class="tabs"><span class="tab" aria-current="page">Afbeeldingen</span></div>
 <h1 class="page-title">Afbeeldingen</h1>
+{{if .PhotosOn}}<p class="page-links"><a href="/photos/">{{template "icon-folder"}}Bladeren in Photos →</a></p>{{end}}
 {{with .Data}}
   {{if .Images}}
     <p class="lead">
@@ -10,7 +11,7 @@
     <ul class="image-gallery">
       {{range $i, $image := .Images}}
         <li id="afbeelding-{{$i}}">
-          <a href="{{fileURL .File}}" target="_blank" rel="noopener"><img src="{{fileURL .File}}" alt="Afbeelding uit {{title .Note}}, groot openen" loading="lazy"></a>
+          <a href="{{.URL}}" target="_blank" rel="noopener"><img src="{{.Thumb}}" alt="Afbeelding uit {{title .Note}}, groot openen" loading="lazy"></a>
           <a class="image-note" href="/notes/{{.Note.ID}}">{{title .Note}}</a>
         </li>
       {{end}}
