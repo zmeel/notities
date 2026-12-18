@@ -59,7 +59,9 @@ function setupMoveForms(root = document) {
       update();
     });
     form.addEventListener("change", update);
-    form.addEventListener("input", update);
+    // Only the text field needs "input": on a checkbox it comes before
+    // "change", and would undo "select all" before it could act.
+    form.querySelector('[name="new_topic"]')?.addEventListener("input", update);
     rememberMoveTarget(form);
     update();
   }
