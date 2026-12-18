@@ -93,6 +93,9 @@ var (
 	emphasis    = regexp.MustCompile("\\*\\*|__|~~|`")
 	spaces      = regexp.MustCompile(`\s+`)
 	listOrQuote = regexp.MustCompile(`^\s*(?:>|[-*+]\s|\d+[.)]\s)`)
+	// divider matches the line below a table header, such as "|---|:-:|",
+	// and also a rule ("---"): neither has text to show.
+	divider = regexp.MustCompile(`^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$`)
 )
 
 // PlainText strips Markdown syntax and tags from one line of text.
@@ -100,9 +103,30 @@ func PlainText(line string) string {
 	line = blockPrefix.ReplaceAllString(line, "")
 	line = wikiLink.ReplaceAllStringFunc(line, wikiLinkText)
 	line = mdLink.ReplaceAllString(line, "$1")
+	line = tableCells(line)
 	line = emphasis.ReplaceAllString(line, "")
 	line = tagPattern.ReplaceAllString(line, "$1")
 	return strings.TrimSpace(spaces.ReplaceAllString(line, " "))
+}
+
+// tableCells turns a table row into its cells with a dot in between, as
+// "Naam · Platform", and the divider below a header into nothing. Wiki
+// links are replaced before this, so their "|" is no cell border.
+func tableCells(line string) string {
+	if divider.MatchString(line) {
+		return ""
+	}
+	trimmed := strings.TrimSpace(line)
+	if !strings.HasPrefix(trimmed, "|") && !strings.HasSuffix(trimmed, "|") {
+		return line
+	}
+	var cells []string
+	for _, cell := range strings.Split(strings.ReplaceAll(trimmed, `\|`, "\x00"), "|") {
+		if cell = strings.TrimSpace(cell); cell != "" {
+			cells = append(cells, strings.ReplaceAll(cell, "\x00", "|"))
+		}
+	}
+	return strings.Join(cells, " · ")
 }
 
 // wikiLinkText returns the label of [[Page|label]], or the page name.

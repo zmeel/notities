@@ -70,6 +70,11 @@ geplaatst; dat controleert de code bij elke verplaatsing.
 van de inhoud (buiten codeblokken), ingekort tot 80 tekens zonder Markdown-tekens.
 Is die regel een kop, dan is dat dus de kop. Memos-notities hebben geen titel, dus dit is belangrijk.
 
+**Korte tekst** in lijsten (Ongesorteerd, Archief, Vastgemaakt, zoekresultaten): de
+regels zonder Markdown-tekens achter elkaar, met " · " tussen lijstitems en koppen.
+Een tabelrij wordt haar cellen met " · " ertussen ("Naam · Platform"); de
+scheidingsregel onder de kop (`|---|---|`) en losse lijnen (`---`) vallen weg.
+
 ### note_tags
 
 | Kolom | Type |
@@ -931,6 +936,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Blokken tonen het begin van een notitie opgemaakt, niet als platte tekst | Een tabel of takenlijst als platte tekst was onleesbaar. Alleen de eerste 24 regels worden opgemaakt, zodat een onderwerp met veel notities snel blijft. Links worden tekst, want het hele blok is al één link; los klikbare links en vinkjes in een klein blok gaven misklikken. Vastgemaakt en zoekresultaten blijven platte tekst: daar is te weinig ruimte. |
 | 2026-12-18 | Links naar andere websites openen in een nieuw tabblad, met ↗ | Notities blijft open op de plek waar je was, ook met een half bewerkte notitie in de voorvertoning. Het pijltje zegt vooraf dat er een tabblad opengaat, net als op de linkpagina; schermlezers horen "opent in nieuw tabblad". `rel="noopener noreferrer"`, zodat de andere site Notities niet kan aansturen en het adres niet ziet. |
 | 2026-12-18 | Archiefpagina in het onderste rijtje van de zijbalk | Gearchiveerde notities waren alleen met zoeken te vinden. Het archief gebruik je zelden, dus het staat bij Instellingen en niet tussen de dagelijkse links. Terugzetten kan per selectie, zoals verplaatsen. |
+| 2026-12-18 | Tabellen in de korte tekst als cellen met " · " | Een tabel stond in lijsten als `|Naam|Platform|·|---|---|`. Alleen rijen die met `|` beginnen of eindigen tellen als tabelrij, zodat een losse streep in een zin blijft staan. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

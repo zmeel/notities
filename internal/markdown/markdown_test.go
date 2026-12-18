@@ -136,3 +136,28 @@ func TestWikiLinkLabelIsEscaped(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestPlainTextOfTables(t *testing.T) {
+	tests := []struct{ line, want string }{
+		{"|Naam|Platform|", "Naam · Platform"},
+		{"| **Ledger** | [Mac mini](https://example.nl) |", "Ledger · Mac mini"},
+		{"|---|:---:|--:|", ""},
+		{"---|---", ""},
+		{"---", ""},
+		{"| a \\| b | [[Recepten|soep]] |", "a | b · soep"},
+		{"|leeg||cel|", "leeg · cel"},
+		{"Tekst met een | streep", "Tekst met een | streep"},
+	}
+	for _, tt := range tests {
+		if got := PlainText(tt.line); got != tt.want {
+			t.Errorf("PlainText(%q) = %q, want %q", tt.line, got, tt.want)
+		}
+	}
+}
+
+func TestSummaryOfTable(t *testing.T) {
+	content := "Mining\n|Naam|Platform|\n|---|---|\n|Ledger|Mac mini|"
+	if got := Summary("", content); got != "Naam · Platform · Ledger · Mac mini" {
+		t.Errorf("Summary = %q", got)
+	}
+}
