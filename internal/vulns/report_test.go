@@ -16,3 +16,11 @@ func TestAdviceOnlyForEcosystemsWithFindings(t *testing.T) {
 		t.Errorf("advice without findings = %q, want none", got)
 	}
 }
+
+func TestNoteSaysWhatIsNotChecked(t *testing.T) {
+	text := Report{}.Markdown()
+	contains(t, text, "**Geen bekende kwetsbaarheden gevonden.**", "## Wat niet gecontroleerd wordt", "--pull")
+	if !strings.HasSuffix(text, notChecked) {
+		t.Errorf("the note does not end with what is not checked: %q", text)
+	}
+}

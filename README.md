@@ -19,7 +19,7 @@ cd /volume1/docker/notities
 echo 'NOTITIES_PASSWORD=kies-een-lang-wachtwoord' | sudo tee .env
 sudo chmod 600 .env
 sudo docker network create --subnet 172.16.90.0/24 notities-api   # eenmalig, zie "API voor andere apps"
-sudo docker compose up -d --build
+sudo docker compose build --pull && sudo docker compose up -d
 ```
 
 Bijwerken:
@@ -27,8 +27,11 @@ Bijwerken:
 ```sh
 cd /volume1/docker/notities
 sudo git pull
-sudo docker compose up -d --build
+sudo docker compose build --pull && sudo docker compose up -d
 ```
+
+`--pull` haalt eerst de nieuwste Go-versie en basis-image op. Zonder `--pull` bouwt
+Docker met de versie die het al had, ook als daar beveiligingsfouten in zitten.
 
 Notities luistert op poort 5231, maar alleen op de NAS zelf (`127.0.0.1`): zonder
 HTTPS zouden wachtwoord en tokens leesbaar over je thuisnetwerk gaan. Je opent het via
@@ -243,7 +246,7 @@ Voor de privé-repo's van Move en Stap is een GitHub-token nodig:
    ```sh
    cd /volume1/docker/notities
    read -rs -p "Plak het GitHub-token: " T; echo; echo "NOTITIES_GITHUB_TOKEN=$T" | sudo tee -a .env >/dev/null; unset T
-   sudo docker compose up -d --build
+   sudo docker compose build --pull && sudo docker compose up -d
    ```
 
 3. Volg de controle met `sudo docker compose logs notities | grep vulnerability`.
@@ -253,6 +256,35 @@ Zonder `@branch` leest Notities de standaardbranch van de repo op GitHub; met
 `@main` (zoals bij Move) die branch. Kies de branch die op de NAS draait.
 Na een jaar verloopt het token; de notitie zegt dat dan onder "Kon niet worden
 gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
+
+De controle ziet niet alles: de Python-versie van Move, de Node-versie van Stap en de
+Linux-pakketten in de Docker-images worden niet gecontroleerd. Dat staat ook onderaan
+de notitie. Die worden bijgewerkt door opnieuw te bouwen met `--pull`, zie hieronder.
+
+### Elke week opnieuw bouwen
+
+`scripts/rebuild.sh` bouwt apps opnieuw met de nieuwste basis-images (Go, Python,
+Node en de Linux-pakketten daarin) en start ze opnieuw. De code van de apps blijft
+zoals hij is: het script doet geen `git pull`. Lukt het bij één app niet, dan gaat het
+door met de andere en eindigt het met een fout, zodat je een e-mail kunt krijgen.
+
+1. Kijk waar de apps staan: `sudo docker compose ls` toont per app de map met het
+   compose-bestand.
+2. In DSM: **Configuratiescherm → Taakplanner → Maken → Geplande taak →
+   Door gebruiker gedefinieerd script**.
+   - **Algemeen**: naam "Apps opnieuw bouwen", gebruiker **root**.
+   - **Schema**: elke week, bijvoorbeeld zondag om 04:00.
+   - **Taakinstellingen**: zet desgewenst "Uitvoergegevens per e-mail verzenden" aan,
+     met "Alleen verzenden wanneer het script abnormaal wordt beëindigd". Script, met
+     de mappen uit stap 1:
+
+     ```sh
+     /volume1/docker/notities/scripts/rebuild.sh /volume1/docker/notities /volume1/docker/move /volume1/docker/stap
+     ```
+3. Probeer het één keer met **Uitvoeren** en kijk of de apps daarna werken.
+
+Het script ruimt ook oude images op (`docker image prune -f`), anders loopt de schijf
+langzaam vol.
 
 ## Bijlagen en geschiedenis
 
@@ -295,7 +327,7 @@ iets aan de foto's te veranderen.
    NOTITIES_PHOTOS_DIR=/volume1/homes/<gebruiker>/Photos
    ```
 
-2. Start de app opnieuw met `sudo docker compose up -d --build`.
+2. Start de app opnieuw met `sudo docker compose build --pull && sudo docker compose up -d`.
 
 Daarna:
 

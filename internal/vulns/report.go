@@ -34,8 +34,16 @@ func (r Report) Markdown() string {
 		}
 	}
 	b.WriteString(r.adviceText())
+	b.WriteString(notChecked)
 	return b.String()
 }
+
+// notChecked names what the check cannot see, so the gap shows in the note
+// itself: the runtimes and the images the apps run on.
+const notChecked = "\n## Wat niet gecontroleerd wordt\n\n" +
+	"De Docker-images van de apps: de Python-versie van Move, de Node-versie van Stap en de " +
+	"Linux-pakketten in de images. Die blijven bij door de apps elke week opnieuw te bouwen " +
+	"met `--pull` (zie \"Elke week opnieuw bouwen\" in de README van Notities).\n"
 
 // summary counts the findings and lists, per package, what to update to.
 func (r Report) summary() string {

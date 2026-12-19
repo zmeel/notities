@@ -101,6 +101,7 @@ internal/web/          HTTP-server, handlers, sessies
 internal/web/templates/      layout, pagina's en partials
 internal/web/static/   css/, js/, fonts/ (Instrument Sans, OFL-licentie),
                        icons/ (app-iconen), offline.html
+scripts/rebuild.sh     wekelijks opnieuw bouwen met --pull (DSM-taakplanner)
 Dockerfile
 compose.yaml
 ```
