@@ -98,26 +98,45 @@ func (g GitHub) Fetch(ctx context.Context, s Source) ([]byte, error) {
 		return nil, fmt.Errorf("%s lezen van GitHub: %w", s, err)
 	}
 	defer resp.Body.Close()
-	if err := githubError(resp.StatusCode); err != nil {
+	if err := githubError(resp.StatusCode, g.Token != ""); err != nil {
 		return nil, err
 	}
 	return io.ReadAll(io.LimitReader(resp.Body, maxResponse))
 }
 
 // githubError explains a failed answer in Dutch, for the report.
-func githubError(status int) error {
+// withToken says whether a token was sent: without one only public
+// repositories can be read, with a lower limit on requests.
+func githubError(status int, withToken bool) error {
 	switch status {
 	case http.StatusOK:
 		return nil
 	case http.StatusUnauthorized:
 		return errors.New("het GitHub-token is ongeldig of verlopen (NOTITIES_GITHUB_TOKEN)")
 	case http.StatusNotFound:
-		return errors.New("niet gevonden: staat het bestand op die branch (zonder @branch: de standaardbranch op GitHub), " +
-			"en mag het GitHub-token deze repository lezen?")
+		return notFoundError(withToken)
 	case http.StatusForbidden, http.StatusTooManyRequests:
-		return errors.New("GitHub weigert het verzoek (geen rechten of te veel verzoeken)")
+		return refusedError(withToken)
 	}
 	return fmt.Errorf("GitHub antwoordde %d", status)
+}
+
+// notFoundError explains a 404: a wrong path or branch, or a private repository.
+func notFoundError(withToken bool) error {
+	const where = "niet gevonden: staat het bestand op die branch (zonder @branch: de standaardbranch op GitHub)"
+	if withToken {
+		return errors.New(where + ", en mag het GitHub-token deze repository lezen?")
+	}
+	return errors.New(where + ", en is de repository openbaar?")
+}
+
+// refusedError explains a 403 or 429, which is mostly the rate limit.
+func refusedError(withToken bool) error {
+	if withToken {
+		return errors.New("GitHub weigert het verzoek (geen rechten of te veel verzoeken)")
+	}
+	return errors.New("GitHub weigert het verzoek, waarschijnlijk te veel verzoeken: " +
+		"zonder token zijn dat er 60 per uur. Morgen wordt het opnieuw geprobeerd")
 }
 
 // ReadPackages reads the dependencies from a file, by its name.

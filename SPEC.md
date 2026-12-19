@@ -689,9 +689,10 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   en meer.
 - **Notities zelf**: de Go-versie en de pakketten waarmee de binary gebouwd is
   (`runtime/debug.ReadBuildInfo`): precies wat er draait.
-- **Andere apps** (nu `zmeel/move/requirements.lock@main` en
-  `zmeel/stappenchallenge/package-lock.json`): het bestand met hun pakketten wordt
-  via de GitHub-API gelezen, met een alleen-lezen token (`NOTITIES_GITHUB_TOKEN`).
+- **Andere apps** (nu `zmeel/move/requirements.lock@main`,
+  `zmeel/stappenchallenge/package-lock.json` en `zmeel/kasboek/requirements.txt@main`): het bestand met hun pakketten wordt
+  via de GitHub-API gelezen; voor openbare repo's zonder token. Alleen voor een
+  privé-repo is een alleen-lezen token nodig (`NOTITIES_GITHUB_TOKEN`).
   Met `@branch` van die branch, anders van de standaardbranch van de repo op GitHub.
   Ondersteund:
   - `requirements.lock` of `requirements*.txt` (pip): regels `naam==versie`, de
@@ -871,7 +872,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_API_TOKEN` | (leeg) | Oud, gedeeld token. Geldt voor `/api/links` of `/api/log` als die geen eigen token hebben; bij het starten volgt een waarschuwing |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
-| `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; nodig voor privé-repo's |
+| `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; alleen nodig voor privé-repo's, leeg voor openbare |
 | `NOTITIES_PHOTOS` | (leeg) | Map met de foto's van Synology Photos (in `compose.yaml` `/photos`, gekoppeld vanuit `NOTITIES_PHOTOS_DIR`). Leeg = uit |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
@@ -1024,6 +1025,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Pagina Bijlagen met alleen de bestanden die geen afbeelding zijn, als lijst | Wens van de gebruiker. Afbeeldingen hebben al een eigen pagina met tegels; voor pdf's en documenten zegt een tegel weinig, de naam, het soort en de notitie wel. 100 per keer, omdat een regel veel kleiner is dan een tegel. |
 | 2026-12-19 | Elke week opnieuw bouwen met `--pull`; bijwerken altijd met `build --pull` | De security-sessie zag dat dezelfde controle met Go 1.26.0 53 meldingen gaf en met 1.26.12 geen; `up -d --build` houdt de oude basis-image. De runtimes en images van Move en Stap ziet de controle niet. Een script in de taakplanner is eenvoudiger dan ook die images controleren, en de notitie noemt het gat zelf. Het script doet geen `git pull`, zodat er niets ongezien wordt uitgerold. |
 | 2026-12-19 | Kasboek in de controle via `requirements.txt@main`; qPCR-assay-check nog niet | Wens van de gebruiker: beide draaien op de NAS. Kasboek heeft vaste versies (`==`), al staan de pakketten waar die van afhangen er niet in. qPCR-assay-check heeft alleen ondergrenzen in `pyproject.toml`; dat gaf 16 meldingen voor versies die niet draaien (zoals Jinja2 3.1 en requests 2.31), net als eerder bij Move. Eerst een lockfile, zoals bij Move. |
+| 2026-12-19 | Geen GitHub-token meer voor de kwetsbaarhedencontrole | Alle gecontroleerde repo's zijn openbaar, dus een token voegt alleen een geheim toe dat na een jaar verloopt. `NOTITIES_GITHUB_TOKEN` blijft bestaan voor een repo die ooit privé wordt. Zonder token geeft GitHub 60 verzoeken per uur, ruim genoeg voor één controle per dag; de foutteksten zeggen nu of de repo openbaar is en noemen die grens in plaats van het token. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

@@ -71,3 +71,45 @@ func TestGitHubFetchReadsTheGivenBranch(t *testing.T) {
 	}
 	contains(t, err.Error(), "staat het bestand op die branch")
 }
+
+func TestGitHubFetchWithoutToken(t *testing.T) {
+	fake, server := newFakeServices(t)
+	fake.files["/repos/zmeel/kasboek/contents/requirements.txt"] = "openbaar"
+	gh := GitHub{HTTP: http.DefaultClient, BaseURL: server.URL}
+	data, err := gh.Fetch(context.Background(), Source{Repo: "zmeel/kasboek", Path: "requirements.txt"})
+	if err != nil || string(data) != "openbaar" {
+		t.Errorf("fetch = %q, %v", data, err)
+	}
+	_, err = gh.Fetch(context.Background(), Source{Repo: "zmeel/kasboek", Path: "go.mod"})
+	if err == nil {
+		t.Fatal("a missing file should be an error")
+	}
+	contains(t, err.Error(), "is de repository openbaar")
+}
+
+func TestGitHubErrorSaysWhetherATokenWasUsed(t *testing.T) {
+	tests := []struct {
+		status    int
+		withToken bool
+		want      string
+	}{
+		{http.StatusNotFound, true, "mag het GitHub-token"},
+		{http.StatusNotFound, false, "is de repository openbaar"},
+		{http.StatusForbidden, true, "geen rechten of te veel verzoeken"},
+		{http.StatusForbidden, false, "60 per uur"}, {http.StatusTooManyRequests, false, "60 per uur"},
+		{http.StatusInternalServerError, false, "antwoordde 500"},
+	}
+	for _, tt := range tests {
+		if err := githubError(tt.status, tt.withToken); err != nil {
+			contains(t, err.Error(), tt.want)
+		} else {
+			t.Errorf("status %d gave no error", tt.status)
+		}
+	}
+}
+
+func TestGitHubErrorAcceptsOK(t *testing.T) {
+	if err := githubError(http.StatusOK, false); err != nil {
+		t.Errorf("200 = %v, want no error", err)
+	}
+}

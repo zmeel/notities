@@ -13,7 +13,7 @@ import (
 type fakeServices struct {
 	mu      sync.Mutex
 	files   map[string]string // "/repos/owner/name/contents/path" (+ "@ref") -> contents
-	token   string            // the token GitHub accepts
+	token   string            // the token GitHub accepts; empty: no token, as for public repositories
 	vulns   map[string][]string
 	records map[string]string // id -> OSV record as JSON
 	fail    bool              // OSV.dev is down
@@ -31,7 +31,7 @@ func newFakeServices(t *testing.T) (*fakeServices, *httptest.Server) {
 }
 
 func (f *fakeServices) github(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("Authorization") != "Bearer "+f.token {
+	if !f.authorized(r) {
 		http.Error(w, "bad credentials", http.StatusUnauthorized)
 		return
 	}
@@ -45,6 +45,15 @@ func (f *fakeServices) github(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_, _ = w.Write([]byte(content))
+}
+
+// authorized accepts the right token, or no token at all when none is set.
+func (f *fakeServices) authorized(r *http.Request) bool {
+	got := r.Header.Get("Authorization")
+	if f.token == "" {
+		return got == ""
+	}
+	return got == "Bearer "+f.token
 }
 
 // queryBatch answers with the ids set for "name@version".

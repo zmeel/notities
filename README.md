@@ -237,27 +237,25 @@ hoofdpagina. Van Move en Stap worden de exacte versies gecontroleerd, uit
 `requirements.txt`; de pakketten die daar zelf weer van afhangen staan daar niet in
 en worden dus niet gecontroleerd.
 
-Voor de privé-repo's van Move en Stap is een GitHub-token nodig:
+De repo's zijn openbaar, dus Notities leest ze zonder GitHub-token. Volg de
+controle met:
 
-1. Maak een fine-grained token via
-   <https://github.com/settings/personal-access-tokens/new?name=Notities+kwetsbaarheden&contents=read&expires_in=366>.
-   Kies **Only select repositories** (`zmeel/move` en `zmeel/stappenchallenge`) en
-   alleen **Contents: Read-only**.
-2. Zet het in `.env`, zonder dat het in je shell-geschiedenis komt:
-
-   ```sh
-   cd /volume1/docker/notities
-   read -rs -p "Plak het GitHub-token: " T; echo; echo "NOTITIES_GITHUB_TOKEN=$T" | sudo tee -a .env >/dev/null; unset T
-   sudo docker compose build --pull && sudo docker compose up -d
-   ```
-
-3. Volg de controle met `sudo docker compose logs notities | grep vulnerability`.
+```sh
+cd /volume1/docker/notities
+sudo docker compose logs notities | grep vulnerability
+```
 
 Welke repo's worden gecontroleerd, staat in `NOTITIES_VULN_REPOS` in `compose.yaml`.
 Zonder `@branch` leest Notities de standaardbranch van de repo op GitHub; met
 `@main` (zoals bij Move) die branch. Kies de branch die op de NAS draait.
-Na een jaar verloopt het token; de notitie zegt dat dan onder "Kon niet worden
-gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
+Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
+
+Wordt een repo ooit privé, dan meldt de notitie onder "Kon niet worden
+gecontroleerd" dat het bestand niet gevonden is. Maak dan een fine-grained token via
+<https://github.com/settings/personal-access-tokens/new>, met alleen die repo en
+alleen **Contents: Read-only**, en zet het als `NOTITIES_GITHUB_TOKEN=...` in `.env`.
+Zonder token mag Notities 60 verzoeken per uur doen bij GitHub; dat is ruim genoeg
+voor één controle per dag.
 
 De controle ziet niet alles: de Python- of Node-versie van de apps en de
 Linux-pakketten in de Docker-images worden niet gecontroleerd. Dat staat ook onderaan
@@ -393,5 +391,5 @@ golangci-lint run
 | `NOTITIES_API_TOKEN` | leeg | Oud, gedeeld token: geldt voor een functie zonder eigen token. Vervang het door de twee hierboven |
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
 | `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |
-| `NOTITIES_GITHUB_TOKEN` | leeg | Alleen-lezen GitHub-token voor die repo's |
+| `NOTITIES_GITHUB_TOKEN` | leeg | Alleen nodig als een van die repo's privé is: alleen-lezen GitHub-token |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

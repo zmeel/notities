@@ -29,8 +29,8 @@ services:
       # The old token shared by all; it still opens a part without its own token.
       NOTITIES_API_TOKEN: ${NOTITIES_API_TOKEN:-}
       # Check daily for known vulnerabilities (OSV.dev) in Notities and these apps;
-      # the result is the note "Beveiligingsmeldingen". The token (in .env) reads the
-      # private repositories: fine-grained, Contents read-only.
+      # the result is the note "Beveiligingsmeldingen". Public repositories need no
+      # token; only for a private one set a fine-grained, Contents read-only token in .env.
       # "@main" reads that branch instead of the repository's default branch on GitHub.
       NOTITIES_VULN_CHECK: ${NOTITIES_VULN_CHECK:-on}
       NOTITIES_VULN_REPOS: ${NOTITIES_VULN_REPOS:-zmeel/move/requirements.lock@main,zmeel/stappenchallenge/package-lock.json,zmeel/kasboek/requirements.txt@main}
