@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"net"
 	"net/http"
+	"slices"
 	"sync"
 	"time"
 )
@@ -14,7 +15,7 @@ import (
 const (
 	sessionCookie   = "notities_session"
 	sessionDuration = 30 * 24 * time.Hour
-	maxFailures     = 5 // wrong passwords per IP address per minute
+	maxFailures     = 5 // login attempts per IP address per minute; a right password is not counted
 )
 
 // requireLogin lets requests with a valid session through and sends
@@ -42,25 +43,34 @@ func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
 	s.execute(w, r, "login", "layout.html", &page{Title: "Inloggen"}, http.StatusOK)
 }
 
-// login checks the password and starts a session.
+// login checks the password and starts a session. The form is read before
+// the limiter counts the attempt, so a slow body cannot hold a free attempt
+// while others are checked.
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	password := loginPassword(w, r)
 	ip := clientIP(r)
-	if !s.limiter.allow(ip) {
+	attempt, ok := s.limiter.reserve(ip)
+	if !ok {
 		s.loginError(w, r, "Te veel pogingen. Wacht een minuut en probeer het opnieuw.", http.StatusTooManyRequests)
 		return
 	}
-	// A login is a few bytes; a larger body is not read at all.
-	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBody)
-	if !s.passwordMatches(r.PostFormValue("password")) {
-		s.limiter.recordFailure(ip)
+	if !s.passwordMatches(password) {
 		s.loginError(w, r, "Dat wachtwoord klopt niet.", http.StatusUnauthorized)
 		return
 	}
+	s.limiter.forgive(ip, attempt)
 	if err := s.startSession(w, r); err != nil {
 		s.fail(w, r, err)
 		return
 	}
 	redirect(w, r, "/")
+}
+
+// loginPassword reads the password from the form. A login is a few bytes;
+// a larger body is not read at all.
+func loginPassword(w http.ResponseWriter, r *http.Request) string {
+	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBody)
+	return r.PostFormValue("password")
 }
 
 func (s *Server) loginError(w http.ResponseWriter, r *http.Request, message string, status int) {
@@ -122,33 +132,55 @@ func clientIP(r *http.Request) string {
 	return host
 }
 
-// loginLimiter remembers recent wrong passwords per IP address.
+// loginLimiter remembers recent login attempts per IP address: wrong ones,
+// and ones still being checked.
 type loginLimiter struct {
 	mu       sync.Mutex
-	failures map[string][]time.Time
+	attempts map[string][]time.Time
 }
 
 func newLoginLimiter() *loginLimiter {
-	return &loginLimiter{failures: make(map[string][]time.Time)}
+	return &loginLimiter{attempts: make(map[string][]time.Time)}
 }
 
-// allow reports whether ip may try again, and forgets old failures.
-func (l *loginLimiter) allow(ip string) bool {
+// reserve counts an attempt for ip before its password is checked, in one
+// step with the check against the limit, so parallel requests cannot all get
+// through before the first failure is counted. It reports false when ip has
+// had too many attempts in the last minute.
+func (l *loginLimiter) reserve(ip string) (time.Time, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	cutoff := time.Now().Add(-time.Minute)
-	recent := l.failures[ip][:0]
-	for _, at := range l.failures[ip] {
-		if at.After(cutoff) {
-			recent = append(recent, at)
-		}
+	now := time.Now()
+	recent := l.recent(ip, now)
+	if len(recent) >= maxFailures {
+		return now, false
 	}
-	l.failures[ip] = recent
-	return len(recent) < maxFailures
+	l.attempts[ip] = append(recent, now)
+	return now, true
 }
 
-func (l *loginLimiter) recordFailure(ip string) {
+// recent forgets the attempts of ip older than a minute and returns the rest.
+// The caller holds the lock.
+func (l *loginLimiter) recent(ip string, now time.Time) []time.Time {
+	cutoff := now.Add(-time.Minute)
+	recent := slices.DeleteFunc(l.attempts[ip], func(at time.Time) bool { return !at.After(cutoff) })
+	if len(recent) == 0 {
+		delete(l.attempts, ip)
+		return nil
+	}
+	l.attempts[ip] = recent
+	return recent
+}
+
+// forgive takes back a reserved attempt whose password was right.
+func (l *loginLimiter) forgive(ip string, attempt time.Time) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.failures[ip] = append(l.failures[ip], time.Now())
+	// Only this one: another attempt may have started at the same instant.
+	if i := slices.IndexFunc(l.attempts[ip], attempt.Equal); i >= 0 {
+		l.attempts[ip] = slices.Delete(l.attempts[ip], i, i+1)
+	}
+	if len(l.attempts[ip]) == 0 {
+		delete(l.attempts, ip)
+	}
 }

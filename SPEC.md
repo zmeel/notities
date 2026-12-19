@@ -358,7 +358,9 @@ inhoud, dus de importer gebruikt die direct.
 
 - Eén wachtwoord, ingesteld via `NOTITIES_PASSWORD`.
 - Na inloggen een sessie van 30 dagen.
-- Na 5 foute pogingen per minuut vanaf hetzelfde IP-adres volgt een korte pauze.
+- Na 5 foute pogingen per minuut vanaf hetzelfde IP-adres volgt een korte pauze. Een
+  poging telt al mee zodra het wachtwoord gecontroleerd wordt, en pas een goed wachtwoord
+  wordt weer afgetrokken; zo komen ook veel pogingen tegelijk niet langs de limiet.
 - Het inlogformulier mag hooguit 4 kB zijn; een groter verzoek wordt niet gelezen.
 - Na een wachtwoordwissel eindigen bij de volgende start alle sessies. Notities
   bewaart daarvoor een vingerafdruk van het wachtwoord in `settings` (PBKDF2-SHA-256,
@@ -1031,6 +1033,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-19 | Kasboek en qPCR-assay-check via een `requirements.lock` met hashes | Op verzoek van de gebruiker, zoals bij Move. Hun images installeren nu alleen de lockfile (`--require-hashes`), gemaakt door `scripts/lock_requirements.sh` in elke repo. Kasboek: 20 pakketten in plaats van de 6 uit `requirements.txt`. qPCR-assay-check: 34 pakketten en geen valse meldingen meer (eerst 16, door de ondergrenzen in `pyproject.toml`). |
 | 2026-12-19 | De lijst met repo's voor de controle staat in `.env`, niet meer in `compose.yaml` | Wens van de gebruiker. Zo staat alles wat per NAS verschilt op één plek, en verandert een `git pull` de lijst niet. `compose.yaml` geeft de variabele alleen door (standaard leeg: dan controleert Notities alleen zichzelf). |
 | 2026-12-19 | Kasboek en qPCR-assay-check ook in de wekelijkse herbouw; `rebuild.sh` geeft de commit mee | Advies van de security-sessie, akkoord van de gebruiker: elke app uit de controle moet ook nieuwe basis-images krijgen. qPCR-assay-check bouwt normaal met `scripts/build_gui.sh`, dat de commit meegeeft voor zijn rapporten; met een gewone `docker compose build` zouden die "commit not known" zeggen. Het script zet daarom per map `QAC_GIT_COMMIT` en `QAC_GIT_DIRTY` op dezelfde manier; andere apps negeren ze. |
+| 2026-12-19 | De inlogrem telt een poging vóór de wachtwoordcontrole | Bevinding van de security-sessie: de rem keek eerst of er nog een poging mocht en telde een fout pas na de controle. Veel trage verzoeken tegelijk kwamen zo allemaal langs (50 in plaats van 5), bijvoorbeeld vanaf het Docker-netwerk zonder Cloudflare Access. Nu leest Notities eerst het formulier en telt dan in één stap met de controle; een goed wachtwoord wordt weer afgetrokken. Een test met trage verzoeken tegelijk faalt op de oude volgorde. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |
