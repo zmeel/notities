@@ -684,7 +684,7 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 #### 4.24 Beveiligingsmeldingen
 
 - Eén keer per dag controleert Notities of er bekende kwetsbaarheden zijn in de
-  pakketten van Notities zelf en van andere apps (nu Move en Stap). Hij vraagt dat
+  pakketten van Notities zelf en van andere apps (nu Move, Stap en Kasboek). Hij vraagt dat
   na bij **OSV.dev**, de open database van Google met meldingen voor Go, PyPI, npm
   en meer.
 - **Notities zelf**: de Go-versie en de pakketten waarmee de binary gebouwd is
@@ -723,8 +723,8 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   een uur later opnieuw. Is de notitie verwijderd, dan maakt de volgende controle
   haar opnieuw. Eigen aantekeningen in de notitie gaan bij een wijziging verloren.
 - Wat de controle niet doet: kijken of de code het kwetsbare deel echt gebruikt (dat
-  kan `govulncheck`), en de Docker-images controleren: de Python-versie van Move, de
-  Node-versie van Stap en de Linux-pakketten in de images. Een vaste kop "Wat niet
+  kan `govulncheck`), en de Docker-images controleren: de Python- of Node-versie van
+  de apps en de Linux-pakketten in de images. Een vaste kop "Wat niet
   gecontroleerd wordt" onderaan de notitie zegt dat. Die worden bijgewerkt door elke
   week opnieuw te bouwen met `--pull` (`scripts/rebuild.sh` in de DSM-taakplanner, zie
   de README).
@@ -1023,6 +1023,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-18 | Grootte van foto's als weergave-instelling, ook per notitie | Wens van de gebruiker. Het is een gewone weergave-instelling (class `images-…` op `<html>` die `--image-height` en `--image-row-height` zet), zodat het net als regelafstand en breedte bij Instellingen staat en per notitie te overschrijven is, zonder nieuwe opslag. |
 | 2026-12-18 | Pagina Bijlagen met alleen de bestanden die geen afbeelding zijn, als lijst | Wens van de gebruiker. Afbeeldingen hebben al een eigen pagina met tegels; voor pdf's en documenten zegt een tegel weinig, de naam, het soort en de notitie wel. 100 per keer, omdat een regel veel kleiner is dan een tegel. |
 | 2026-12-19 | Elke week opnieuw bouwen met `--pull`; bijwerken altijd met `build --pull` | De security-sessie zag dat dezelfde controle met Go 1.26.0 53 meldingen gaf en met 1.26.12 geen; `up -d --build` houdt de oude basis-image. De runtimes en images van Move en Stap ziet de controle niet. Een script in de taakplanner is eenvoudiger dan ook die images controleren, en de notitie noemt het gat zelf. Het script doet geen `git pull`, zodat er niets ongezien wordt uitgerold. |
+| 2026-12-19 | Kasboek in de controle via `requirements.txt@main`; qPCR-assay-check nog niet | Wens van de gebruiker: beide draaien op de NAS. Kasboek heeft vaste versies (`==`), al staan de pakketten waar die van afhangen er niet in. qPCR-assay-check heeft alleen ondergrenzen in `pyproject.toml`; dat gaf 16 meldingen voor versies die niet draaien (zoals Jinja2 3.1 en requests 2.31), net als eerder bij Move. Eerst een lockfile, zoals bij Move. |
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |

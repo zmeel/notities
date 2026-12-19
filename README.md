@@ -230,10 +230,12 @@ HTTPS, dus via het https-adres (Cloudflare of de reverse proxy).
 ## Beveiligingsmeldingen
 
 Elke dag kijkt Notities bij [OSV.dev](https://osv.dev) of er bekende kwetsbaarheden
-zijn in de pakketten van Notities zelf, Move en Stap. De uitkomst staat in de notitie
-**Beveiligingsmeldingen**; bij een nieuwe melding wordt die vastgemaakt op de
+zijn in de pakketten van Notities zelf, Move, Stap en Kasboek. De uitkomst staat in de
+notitie **Beveiligingsmeldingen**; bij een nieuwe melding wordt die vastgemaakt op de
 hoofdpagina. Van Move en Stap worden de exacte versies gecontroleerd, uit
-`requirements.lock` en `package-lock.json`.
+`requirements.lock` en `package-lock.json`. Van Kasboek de vaste versies uit
+`requirements.txt`; de pakketten die daar zelf weer van afhangen staan daar niet in
+en worden dus niet gecontroleerd.
 
 Voor de privé-repo's van Move en Stap is een GitHub-token nodig:
 
@@ -257,7 +259,7 @@ Zonder `@branch` leest Notities de standaardbranch van de repo op GitHub; met
 Na een jaar verloopt het token; de notitie zegt dat dan onder "Kon niet worden
 gecontroleerd". Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
 
-De controle ziet niet alles: de Python-versie van Move, de Node-versie van Stap en de
+De controle ziet niet alles: de Python- of Node-versie van de apps en de
 Linux-pakketten in de Docker-images worden niet gecontroleerd. Dat staat ook onderaan
 de notitie. Die worden bijgewerkt door opnieuw te bouwen met `--pull`, zie hieronder.
 
