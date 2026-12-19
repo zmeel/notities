@@ -230,12 +230,11 @@ HTTPS, dus via het https-adres (Cloudflare of de reverse proxy).
 ## Beveiligingsmeldingen
 
 Elke dag kijkt Notities bij [OSV.dev](https://osv.dev) of er bekende kwetsbaarheden
-zijn in de pakketten van Notities zelf, Move, Stap en Kasboek. De uitkomst staat in de
-notitie **Beveiligingsmeldingen**; bij een nieuwe melding wordt die vastgemaakt op de
-hoofdpagina. Van Move en Stap worden de exacte versies gecontroleerd, uit
-`requirements.lock` en `package-lock.json`. Van Kasboek de vaste versies uit
-`requirements.txt`; de pakketten die daar zelf weer van afhangen staan daar niet in
-en worden dus niet gecontroleerd.
+zijn in de pakketten van Notities zelf, Move, Stap, Kasboek en qPCR-assay-check. De
+uitkomst staat in de notitie **Beveiligingsmeldingen**; bij een nieuwe melding wordt die
+vastgemaakt op de hoofdpagina. Van elke app worden de exacte versies gecontroleerd die
+in zijn image zitten: uit `requirements.lock` (Move, Kasboek, qPCR-assay-check) en
+`package-lock.json` (Stap).
 
 De repo's zijn openbaar, dus Notities leest ze zonder GitHub-token. Volg de
 controle met:

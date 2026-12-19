@@ -33,7 +33,7 @@ services:
       # token; only for a private one set a fine-grained, Contents read-only token in .env.
       # "@main" reads that branch instead of the repository's default branch on GitHub.
       NOTITIES_VULN_CHECK: ${NOTITIES_VULN_CHECK:-on}
-      NOTITIES_VULN_REPOS: ${NOTITIES_VULN_REPOS:-zmeel/move/requirements.lock@main,zmeel/stappenchallenge/package-lock.json,zmeel/kasboek/requirements.txt@main}
+      NOTITIES_VULN_REPOS: ${NOTITIES_VULN_REPOS:-zmeel/move/requirements.lock@main,zmeel/stappenchallenge/package-lock.json,zmeel/kasboek/requirements.lock@main,zmeel/qpcr-assay-check/requirements.lock@main}
       NOTITIES_GITHUB_TOKEN: ${NOTITIES_GITHUB_TOKEN:-}
       # Dates and times in the app and in log lines are in this time zone.
       TZ: ${TZ:-Europe/Amsterdam}
