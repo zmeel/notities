@@ -244,8 +244,15 @@ cd /volume1/docker/notities
 sudo docker compose logs notities | grep vulnerability
 ```
 
-Welke repo's worden gecontroleerd, staat in `NOTITIES_VULN_REPOS` in `compose.yaml`.
-Zonder `@branch` leest Notities de standaardbranch van de repo op GitHub; met
+Welke repo's worden gecontroleerd, staat in `NOTITIES_VULN_REPOS` in `.env`: per app het
+bestand met zijn pakketten, gescheiden door komma's. Zonder die regel controleert Notities
+alleen zichzelf. Bijvoorbeeld:
+
+```sh
+NOTITIES_VULN_REPOS=zmeel/move/requirements.lock@main,zmeel/stappenchallenge/package-lock.json,zmeel/kasboek/requirements.lock@main,zmeel/qpcr-assay-check/requirements.lock@main
+```
+
+Na een wijziging: `sudo docker compose up -d`. Zonder `@branch` leest Notities de standaardbranch van de repo op GitHub; met
 `@main` (zoals bij Move) die branch. Kies de branch die op de NAS draait.
 Uitzetten kan met `NOTITIES_VULN_CHECK=off` in `.env`.
 
