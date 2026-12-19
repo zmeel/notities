@@ -273,6 +273,10 @@ de notitie. Die worden bijgewerkt door opnieuw te bouwen met `--pull`, zie hiero
 Node en de Linux-pakketten daarin) en start ze opnieuw. De code van de apps blijft
 zoals hij is: het script doet geen `git pull`. Lukt het bij één app niet, dan gaat het
 door met de andere en eindigt het met een fout, zodat je een e-mail kunt krijgen.
+Zet elke app uit `NOTITIES_VULN_REPOS` ook in deze taak: anders worden hun Python- of
+Node-versie en Linux-pakketten nooit bijgewerkt, en die ziet de dagelijkse controle niet.
+Het script geeft per app de commit mee, zodat de rapporten van qPCR-assay-check die
+noemen, net als na `scripts/build_gui.sh`.
 
 1. Kijk waar de apps staan: `sudo docker compose ls` toont per app de map met het
    compose-bestand.
@@ -285,7 +289,7 @@ door met de andere en eindigt het met een fout, zodat je een e-mail kunt krijgen
      de mappen uit stap 1:
 
      ```sh
-     /volume1/docker/notities/scripts/rebuild.sh /volume1/docker/notities /volume1/docker/move /volume1/docker/stap
+     /volume1/docker/notities/scripts/rebuild.sh /volume1/docker/notities /volume1/docker/move /volume1/docker/stap /volume1/docker/kasboek /volume1/docker/qpcr-assay-check
      ```
 3. Probeer het één keer met **Uitvoeren** en kijk of de apps daarna werken.
 
