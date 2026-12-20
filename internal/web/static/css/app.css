@@ -717,7 +717,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .markdown code { font-size: 0.88em; background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 1px 5px; border-radius: 5px; }
 .markdown pre { background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 0.9rem 1rem; border-radius: var(--radius); overflow-x: auto; }
 .markdown pre code { background: none; border: 0; padding: 0; }
-.markdown table { border-collapse: collapse; display: block; overflow-x: auto; margin: 0 0 1rem; font-size: 0.95rem; }
+/* Cells break between words only, so numbers and addresses stay whole; a table too wide scrolls. */
+.markdown table { border-collapse: collapse; display: block; overflow-x: auto; overflow-wrap: normal; margin: 0 0 1rem; font-size: 0.95rem; }
 .markdown th, .markdown td { border: 1px solid var(--color-hairline); padding: 0.35rem 0.7rem; text-align: left; }
 .markdown th { background: var(--color-soft); }
 .markdown hr { border: 0; border-top: 1px solid var(--color-hairline); margin: 1.5rem 0; }

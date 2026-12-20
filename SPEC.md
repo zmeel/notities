@@ -793,6 +793,43 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   grootte, de datum, de notitie waar het bij hoort, en **Verplaatsen** (zie 4.16).
 - Per keer 100 bijlagen. **Meer bijlagen** werkt zoals **Meer afbeeldingen**.
 
+#### 4.29 Fail2Ban
+
+- Staat `NOTITIES_FAIL2BAN` ingesteld (het pad van `fail2ban.sqlite3`, in
+  `compose.yaml` gekoppeld vanuit `NOTITIES_FAIL2BAN_DIR`), dan schrijft Notities elke
+  dag vanaf 06:00 een samenvatting in de notitie **Fail2Ban** (zonder onderwerp).
+  Elke vijf minuten kijkt hij of het tijd is; na een herstart later op de dag komt de
+  samenvatting meteen. Lukt het niet, dan probeert hij het een uur later opnieuw.
+- Notities opent de database alleen-lezen (`mode=ro`, `query_only`), in een map die
+  alleen-lezen is gekoppeld. Dat kan omdat Fail2Ban zijn journal in het geheugen houdt
+  (`journal_mode = MEMORY`): er is geen journal-bestand om terug te draaien.
+  Gelezen worden de tabellen van Fail2Ban (databaseversie 4):
+  - `jails`: de jails met `enabled = 1`, ook die zonder bans;
+  - `bans`: de bans van de 24 uur vóór de samenvatting (`timeofban`, `bancount`);
+  - `bips`: de adressen die nu geblokkeerd zijn (`bantime < 0` is voor altijd, anders
+    `timeofban + bantime` na nu).
+- De notitie:
+  - een regel met het moment van de samenvatting en het begin van de periode;
+  - **Opvallend** (alleen als er iets is), zie hieronder;
+  - **Per jail**: nieuwe bans en nu geblokkeerd, met een totaalregel;
+  - **Meest actieve adressen**: de 10 adressen (per jail) met de meeste bans, met
+    *Totaal geband* (de hoogste `bancount` van Fail2Ban) en de laatste ban; daaronder
+    hoeveel adressen niet in de lijst staan;
+  - **Bans per dag**: de afgelopen 7 dagen. Fail2Ban gooit oude bans weg (`dbpurgeage`),
+    dus Notities bewaart zelf het aantal per dag in de instellingen
+    (`fail2ban_daily`, 30 dagen).
+- De notitie wordt elke dag opnieuw geschreven met `UpdateNote`; de tekst van de dag
+  ervoor komt daardoor in de geschiedenis (4.18).
+- **Opvallend**, en dan wordt de notitie vastgemaakt:
+  - een ban in een jail uit `NOTITIES_FAIL2BAN_WATCH`;
+  - minstens 10 bans en meer dan 3 keer het gemiddelde van de dagen ervoor in de
+    trend, als er minstens 3 zulke dagen zijn.
+
+  Notities maakt de notitie nooit zelf los: een melding blijft staan tot je haar gezien
+  hebt en zelf losmaakt.
+- Getallen en adressen in tabellen van notities breken niet meer midden in een woord;
+  een te brede tabel scrollt (geldt voor alle notities).
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -877,6 +914,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; alleen nodig voor privé-repo's, leeg voor openbare |
+| `NOTITIES_FAIL2BAN` | (leeg) | De database van Fail2Ban (in `compose.yaml` `/fail2ban/fail2ban.sqlite3`, gekoppeld vanuit `NOTITIES_FAIL2BAN_DIR`). Leeg = geen samenvatting (zie 4.29) |
+| `NOTITIES_FAIL2BAN_WATCH` | (leeg) | Jails waar één ban de notitie Fail2Ban vastmaakt, gescheiden door komma's |
 | `NOTITIES_PHOTOS` | (leeg) | Map met de foto's van Synology Photos (in `compose.yaml` `/photos`, gekoppeld vanuit `NOTITIES_PHOTOS_DIR`). Leeg = uit |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
@@ -1037,6 +1076,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | npm-ontwikkelpakketten tellen mee, gemarkeerd | SvelteKit bundelt een deel ervan (zoals `@sveltejs/kit`) in de app die op de server draait; overslaan zou echte problemen missen. |
 | 2026-12-17 | Derde ronde na de review: compacte kop op de telefoon (pijltje naast de tabs), acties achter ⋯, neutrale knoppen met de stand als label, +-knop die wegschuift, meldingen zwevend onderaan, kruimelpad overal op de computer, dubbele afbeeldingen ingeklapt, zoeklijst voor schermlezers | De titel staat op de telefoon ruim 50 px hoger en knoppen zeggen wat ze doen. Alleen afbeeldingen worden ingeklapt: andere bestanden tonen onderaan hun grootte, wat de link in de tekst niet doet. |
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |
+| 2026-12-20 | Dagelijkse samenvatting van Fail2Ban door de database alleen-lezen te lezen | Wens van de gebruiker. De database heeft per ban de jail, het tijdstip en de `bancount`; `fail2ban-client` geeft alleen de huidige stand, en het logbestand is kwetsbaarder (rotatie, tekstformaat). Geen extra container of script, geen nieuwe afhankelijkheid (SQLite zit er al in). Eén notitie die elke dag opnieuw geschreven wordt, met de vorige dagen in de geschiedenis. Vastmaken bij een ban in een gekozen jail, of bij een plotselinge stijging; losmaken doet de gebruiker zelf. |
+| 2026-12-20 | Tabelcellen in notities breken alleen tussen woorden | Op de telefoon braken IP-adressen en tijden midden in het getal af (`overflow-wrap: anywhere` van de notitietekst). Tabellen scrollen al zijwaarts als ze te breed zijn; dat is beter dan een kapot adres. |
 
 ## 10. Open vragen
 

@@ -20,6 +20,7 @@ import (
 	"unicode"
 
 	"github.com/zmeel/notities/internal/backup"
+	"github.com/zmeel/notities/internal/fail2ban"
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/store"
 	"github.com/zmeel/notities/internal/vulns"
@@ -41,7 +42,14 @@ type config struct {
 	data    string
 	backups int
 	vulns   *vulnConfig // nil: no daily vulnerability check
+	f2b     f2bConfig
 	web     web.Config
+}
+
+// f2bConfig is what the daily summary of Fail2Ban needs.
+type f2bConfig struct {
+	path  string   // the database of Fail2Ban; empty: no summary
+	watch []string // jails where a single ban pins the note
 }
 
 // vulnConfig is what the daily check of known vulnerabilities needs.
@@ -62,8 +70,7 @@ func run() error {
 		return err
 	}
 	defer st.Close()
-	startBackups(ctx, st, cfg)
-	startVulnChecks(ctx, st, cfg.vulns)
+	startDailyJobs(ctx, st, cfg)
 	handler, err := web.New(cfg.web, st)
 	if err != nil {
 		return err
@@ -86,8 +93,9 @@ func loadConfig() (config, error) {
 	if err != nil {
 		return config{}, err
 	}
+	f2b := f2bConfig{os.Getenv("NOTITIES_FAIL2BAN"), strings.FieldsFunc(os.Getenv("NOTITIES_FAIL2BAN_WATCH"), isListSeparator)}
 	addr := envOr("NOTITIES_ADDR", ":8080")
-	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, web: webCfg}, nil
+	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, f2b: f2b, web: webCfg}, nil
 }
 
 // loadVulnConfig reads whether to check for known vulnerabilities, and the
@@ -213,6 +221,13 @@ func openStore(ctx context.Context, data, password string) (*store.Store, error)
 	return st, nil
 }
 
+// startDailyJobs starts the work Notities does once a day, until ctx ends.
+func startDailyJobs(ctx context.Context, st *store.Store, cfg config) {
+	startBackups(ctx, st, cfg)
+	startVulnChecks(ctx, st, cfg.vulns)
+	startFail2banSummaries(ctx, st, cfg.f2b)
+}
+
 // startBackups keeps daily copies of the database in data/backups until ctx
 // ends.
 func startBackups(ctx context.Context, st *store.Store, cfg config) {
@@ -249,6 +264,19 @@ func startVulnChecks(ctx context.Context, st *store.Store, cfg *vulnConfig) {
 		Now:     time.Now,
 	}
 	go checker.Run(ctx)
+}
+
+// fail2banHour is the hour of the day the summary of Fail2Ban is written.
+const fail2banHour = 6
+
+// startFail2banSummaries writes a summary of the bans of Fail2Ban in a note
+// every morning, until ctx ends.
+func startFail2banSummaries(ctx context.Context, st *store.Store, cfg f2bConfig) {
+	if cfg.path == "" {
+		return
+	}
+	daily := fail2ban.Daily{Store: st, Path: cfg.path, Watch: cfg.watch, Hour: fail2banHour, Now: time.Now}
+	go daily.Run(ctx)
 }
 
 // serve runs the HTTP server until ctx is cancelled, then lets running

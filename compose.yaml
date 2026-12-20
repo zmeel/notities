@@ -40,6 +40,10 @@ services:
       TZ: ${TZ:-Europe/Amsterdam}
       # Synology Photos, read-only: on when NOTITIES_PHOTOS_DIR is set in .env.
       NOTITIES_PHOTOS: ${NOTITIES_PHOTOS_DIR:+/photos}
+      # A daily summary of Fail2Ban, read-only: on when NOTITIES_FAIL2BAN_DIR is set in .env.
+      # NOTITIES_FAIL2BAN_WATCH: jails where a single ban pins the note, separated by commas.
+      NOTITIES_FAIL2BAN: ${NOTITIES_FAIL2BAN_DIR:+/fail2ban/fail2ban.sqlite3}
+      NOTITIES_FAIL2BAN_WATCH: ${NOTITIES_FAIL2BAN_WATCH:-}
       # Without HTTPS in front (only for testing on your own network):
       # NOTITIES_SECURE_COOKIE: "false"
     volumes:
@@ -49,6 +53,9 @@ services:
       # set as NOTITIES_PHOTOS_DIR in .env. Read-only: the app never changes a photo.
       # Without it an empty folder is mounted and the link stays off.
       - ${NOTITIES_PHOTOS_DIR:-./data/geen-photos}:/photos:ro
+      # The folder with fail2ban.sqlite3 of Fail2Ban, set as NOTITIES_FAIL2BAN_DIR in .env.
+      # Read-only: Notities only reads the bans and never changes Fail2Ban.
+      - ${NOTITIES_FAIL2BAN_DIR:-./data/geen-fail2ban}:/fail2ban:ro
 
 networks:
   notities-api:

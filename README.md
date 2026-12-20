@@ -352,6 +352,36 @@ Daarna:
 - Verplaats of hernoem je een foto in Photos, dan is de link in de notitie stuk.
 - De foto's zitten niet in de back-up van Notities, wel in de export (in `bijlagen/`).
 
+## Fail2Ban
+
+Draait Fail2Ban op de NAS, dan schrijft Notities elke ochtend om 06:00 een samenvatting
+in de notitie **Fail2Ban**: per jail de nieuwe bans van de afgelopen 24 uur en hoeveel
+adressen nu geblokkeerd zijn, de actiefste adressen, en de bans per dag van de
+afgelopen week. Notities leest daarvoor alleen de database van Fail2Ban; aan
+Fail2Ban zelf verandert niets.
+
+1. Zoek de database: `sudo docker exec fail2ban fail2ban-client get dbfile`. Bij het
+   image van linuxserver is dat `/config/fail2ban/fail2ban.sqlite3`, op de NAS dus in
+   de map `config/fail2ban` van Fail2Ban.
+2. Zet in `.env` die map, en de jails waar één ban al opvalt:
+
+   ```sh
+   NOTITIES_FAIL2BAN_DIR=/volume1/docker/fail2ban/config/fail2ban
+   NOTITIES_FAIL2BAN_WATCH=vaulwarden-auth,homeassistant-auth
+   ```
+
+3. Start de app opnieuw met `sudo docker compose up -d`. Na 06:00 staat de notitie er
+   meteen; volg het met `sudo docker compose logs notities | grep fail2ban`.
+
+Bij iets opvallends wordt de notitie vastgemaakt op de hoofdpagina en staat bovenaan
+**Opvallend**: een ban in een jail uit `NOTITIES_FAIL2BAN_WATCH`, of minstens 10 bans
+en meer dan drie keer het gemiddelde van de dagen ervoor. Ze blijft vastgemaakt tot je
+haar zelf losmaakt. Elke dag wordt de notitie opnieuw geschreven; eerdere dagen staan
+onder **Geschiedenis**.
+
+Fail2Ban bewaart oude bans maar kort (`dbpurgeage`, standaard een dag). Daarom houdt
+Notities zelf het aantal per dag bij, voor de regel met de afgelopen week.
+
 ## Wiki-links, taken en export
 
 - Typ `[[` in een notitie en kies een titel om naar een andere notitie te linken.
@@ -402,4 +432,6 @@ golangci-lint run
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
 | `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |
 | `NOTITIES_GITHUB_TOKEN` | leeg | Alleen nodig als een van die repo's privé is: alleen-lezen GitHub-token |
+| `NOTITIES_FAIL2BAN_DIR` | leeg | Alleen in `.env`: de map met `fail2ban.sqlite3` van Fail2Ban; leeg = geen samenvatting |
+| `NOTITIES_FAIL2BAN_WATCH` | leeg | Jails waar één ban de notitie Fail2Ban al vastmaakt, gescheiden door komma's |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |
