@@ -98,13 +98,14 @@
   {{template "dated-notes" (notesIn .Page .Page.Data.Recent)}}
 {{end}}
 
-{{/* dated-notes lists notes with the date of their last change and their topic. */}}
+{{/* dated-notes lists notes with the date of their last change and their topic,
+   and a label on a note with a heading "Opvallend". */}}
 {{define "dated-notes"}}
   <ul class="dated-list">
     {{range .Notes}}
       <li>
         {{template "date-badge" .UpdatedAt}}
-        <span><a href="/notes/{{.ID}}">{{title .}}</a>
+        <span><a href="/notes/{{.ID}}">{{title .}}</a>{{if notable .}} <span class="badge badge-notable">Opvallend</span>{{end}}
           <small>{{with $.Page.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</small></span>
       </li>
     {{end}}

@@ -582,6 +582,9 @@ De vlakken:
   Beveiligingsmeldingen (4.24) en Fail2Ban (4.29) in; elke andere notitie komt erbij
   met die tag. Zonder zulke notities blijft het vak staan met een korte uitleg. Een
   opgeslagen indeling met het oude vak "Wist je nog …" krijgt op die plek Beveiliging.
+  Een notitie met een kop **Opvallend** (van elk niveau) krijgt achter haar titel een
+  rood label "Opvallend", ook onder Recent gewijzigd. Fail2Ban schrijft die kop alleen
+  op een dag met iets opvallends (4.29); een eigen notitie kan hem ook gebruiken.
 - **Afbeeldingen**: elke dag andere afbeeldingen uit de bijlagen van niet-gearchiveerde
   notities, als vierkante tegels: vier (2 × 2) in een gewoon vlak, zes op een rij als
   het vlak minstens ca. 34 rem breed is. Een tegel opent de notitie; onderaan staat
@@ -1080,6 +1083,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-20 | Dagelijkse samenvatting van Fail2Ban door de database alleen-lezen te lezen | Wens van de gebruiker. De database heeft per ban de jail, het tijdstip en de `bancount`; `fail2ban-client` geeft alleen de huidige stand, en het logbestand is kwetsbaarder (rotatie, tekstformaat). Geen extra container of script, geen nieuwe afhankelijkheid (SQLite zit er al in). Eén notitie die elke dag opnieuw geschreven wordt, met de vorige dagen in de geschiedenis. Vastmaken bij een ban in een gekozen jail, of bij een plotselinge stijging; losmaken doet de gebruiker zelf. |
 | 2026-12-20 | Tabelcellen in notities breken alleen tussen woorden | Op de telefoon braken IP-adressen en tijden midden in het getal af (`overflow-wrap: anywhere` van de notitietekst). Tabellen scrollen al zijwaarts als ze te breed zijn; dat is beter dan een kapot adres. |
 | 2026-12-20 | Vak Beveiliging in plaats van Wist je nog …; Beveiligingsmeldingen en Fail2Ban krijgen de tag `beveiliging` en worden niet meer vastgemaakt | Wens van de gebruiker. Alles over beveiliging staat zo bij elkaar, ook eigen notities met die tag, en Vastgemaakt blijft voor wat de gebruiker zelf vastmaakt. De tag staat als laatste regel in de tekst, want tags komen uit de tekst: zo blijft ze ook na een eigen bewerking staan. Wat opvalt staat bovenaan de notitie zelf. Een opgeslagen indeling met `forgotten` krijgt op die plek `security`. |
+| 2026-12-20 | Label "Opvallend" bij een notitie met een kop Opvallend | Wens van de gebruiker. Nu Fail2Ban niet meer wordt vastgemaakt, laat het label op de hoofdpagina zien dat er iets te bekijken is. Het hangt aan de kop in de tekst en niet aan Fail2Ban zelf, dus zonder nieuwe kolom of instelling, en ook bruikbaar in eigen notities. Een kop in een codeblok telt ook mee; dat is eenvoudiger en komt in de praktijk niet voor. |
 
 ## 10. Open vragen
 

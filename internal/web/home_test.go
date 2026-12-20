@@ -48,7 +48,7 @@ func TestHomeShowsSecurityNotes(t *testing.T) {
 	app := loggedIn(t)
 	huis := app.topic(0, "Huis")
 	for _, in := range []store.NoteInput{
-		{Title: "Fail2Ban", Content: "Bans van vandaag.", Tags: []string{store.SecurityTag}},
+		{Title: "Fail2Ban", Content: "Bans van vandaag.\n\n## Opvallend\n\n- 1 ban", Tags: []string{store.SecurityTag}},
 		{TopicID: huis, Title: "Sloten", Content: "Nieuwe cilinders.", Tags: []string{"huis", store.SecurityTag}},
 		{Title: "Recept", Content: "Soep.", Tags: []string{"eten"}},
 	} {
@@ -59,9 +59,9 @@ func TestHomeShowsSecurityNotes(t *testing.T) {
 	_, body := app.get("/")
 	panel := body[strings.Index(body, "<h2>Beveiliging"):]
 	panel = panel[:strings.Index(panel, "</section>")]
-	expectPage(t, http.StatusOK, panel, http.StatusOK, "Sloten</a>", "<small>Huis</small>", "Fail2Ban</a>", "<small>Ongesorteerd</small>")
-	if strings.Contains(panel, "Recept") {
-		t.Error("the security panel shows a note without the tag")
+	expectPage(t, http.StatusOK, panel, http.StatusOK, "Sloten</a>", "<small>Huis</small>", "Fail2Ban</a> <span class=\"badge badge-notable\">Opvallend</span>", "<small>Ongesorteerd</small>")
+	if strings.Contains(panel, "Recept") || strings.Count(panel, "badge-notable") != 1 {
+		t.Error("the security panel should show the tagged notes, with one labelled Opvallend")
 	}
 }
 

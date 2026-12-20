@@ -374,7 +374,8 @@ Fail2Ban zelf verandert niets.
    meteen; volg het met `sudo docker compose logs notities | grep fail2ban`.
 
 De notitie eindigt met de tag `#beveiliging`, dus op de hoofdpagina staat ze in het vak
-**Beveiliging**. Bij iets opvallends staat bovenaan **Opvallend**: een ban in een jail
+**Beveiliging**. Bij iets opvallends staat bovenaan **Opvallend**, en krijgt de notitie
+in dat vak een rood label "Opvallend": een ban in een jail
 uit `NOTITIES_FAIL2BAN_WATCH`, of minstens 10 bans en meer dan drie keer het
 gemiddelde van de dagen ervoor. Elke dag wordt de notitie opnieuw geschreven; eerdere dagen staan
 onder **Geschiedenis**.

@@ -581,6 +581,11 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 999px;
   padding: 0 0.5rem;
 }
+/* A note that needs a look, such as Fail2Ban on a day with unusual bans */
+.badge-notable {
+  color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+  white-space: nowrap;
+}
 
 .result-title { font: 600 1.1rem/1.3 var(--font-heading); }
 .result-snippet { margin: 0.2rem 0; font-size: 0.925rem; line-height: 1.55; overflow-wrap: anywhere; }

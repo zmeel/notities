@@ -18,6 +18,10 @@ const (
 	recentOnHome  = 4   // notes under "Recent gewijzigd"
 	pinnedExcerpt = 140 // characters of text under each note in "Vastgemaakt"
 	imagesOnHome  = 6   // images under "Afbeeldingen"; CSS shows 4 when the panel is narrow
+
+	// notableHeading marks a note that needs a look, such as the Fail2Ban
+	// summary on a day with unusual bans; lists of notes show a label then.
+	notableHeading = "Opvallend"
 )
 
 // homeData holds the blocks of the home page. A block without content is
@@ -63,6 +67,11 @@ type notesList struct {
 
 func newNotesList(p *page, notes []store.Note) notesList {
 	return notesList{Page: p, Notes: notes}
+}
+
+// notable reports whether a note has the heading notableHeading.
+func notable(n store.Note) bool {
+	return markdown.HasHeading(n.Content, notableHeading)
 }
 
 // aboutData are the numbers under "Over je notities".
