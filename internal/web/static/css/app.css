@@ -1003,9 +1003,6 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .topic-toggle { font-size: var(--text-small); font-weight: 500; margin: -0.5rem 0 0.75rem; min-height: 2.75rem; }
 .topic-index .sep { color: var(--color-muted); padding-inline: 0.15rem; }
 
-.recall { margin: 0; padding-left: 1.1rem; }
-.recall li { margin-bottom: 0.45rem; }
-.recall li::marker { color: var(--color-muted); }
 
 .date-badge {
   display: grid; place-content: center; flex: none;

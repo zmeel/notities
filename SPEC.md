@@ -121,7 +121,7 @@ opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 | Kolom | Type | Toelichting |
 |---|---|---|
 | `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `text_size`, `page_width` of `note_width`. |
-| `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `topics,recent,about;current,tasks;forgotten,image`: rijen gescheiden door `;`, vlakken door `,`. |
+| `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `topics,recent,about;pinned,tasks;security,image`: rijen gescheiden door `;`, vlakken door `,`. |
 
 ### notes_fts
 
@@ -559,7 +559,7 @@ Standaard:
 
 1. Onderwerpen · Recent gewijzigd · Over je notities
 2. Vastgemaakt · Openstaande taken
-3. Wist je nog … · Afbeeldingen
+3. Beveiliging · Afbeeldingen
 
 De vlakken:
 
@@ -577,8 +577,11 @@ De vlakken:
 - **Openstaande taken**: de eerste drie open taken als kaartjes, af te vinken op de
   pagina zelf. In een smal vak staan ze onder elkaar. Het datumblokje is de datum
   waarop de notitie is gewijzigd; taken hebben geen deadline.
-- **Wist je nog …**: vier notities die al 90 dagen niet zijn gewijzigd, elke dag
-  andere.
+- **Beveiliging**: alle notities met de tag `beveiliging`, de laatst gewijzigde eerst
+  (vastgemaakte bovenaan), met een datumblokje en hun onderwerp. Notities zet hier zelf
+  Beveiligingsmeldingen (4.24) en Fail2Ban (4.29) in; elke andere notitie komt erbij
+  met die tag. Zonder zulke notities blijft het vak staan met een korte uitleg. Een
+  opgeslagen indeling met het oude vak "Wist je nog …" krijgt op die plek Beveiliging.
 - **Afbeeldingen**: elke dag andere afbeeldingen uit de bijlagen van niet-gearchiveerde
   notities, als vierkante tegels: vier (2 × 2) in een gewoon vlak, zes op een rij als
   het vlak minstens ca. 34 rem breed is. Een tegel opent de notitie; onderaan staat
@@ -722,8 +725,8 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Verandert de uitkomst niet, dan verandert alleen de tijd van de controle: geen
   nieuwe versie en "laatst bewerkt" blijft gelijk. Verandert ze wel, dan is dat een
   gewone bewerking, zodat de geschiedenis laat zien wanneer iets opdook of verdween.
-- Een **nieuwe** melding maakt de notitie vast, zodat ze op de hoofdpagina staat.
-  Zijn er geen meldingen meer, dan wordt ze losgemaakt.
+- De notitie eindigt met de regel `#beveiliging`, zodat ze op de hoofdpagina in het
+  vak **Beveiliging** staat (4.20). Ze wordt niet vastgemaakt.
 - Is OSV.dev onbereikbaar, dan blijft de notitie zoals ze was en probeert de app het
   een uur later opnieuw. Is de notitie verwijderd, dan maakt de volgende controle
   haar opnieuw. Eigen aantekeningen in de notitie gaan bij een wijziging verloren.
@@ -820,13 +823,11 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
     (`fail2ban_daily`, 30 dagen).
 - De notitie wordt elke dag opnieuw geschreven met `UpdateNote`; de tekst van de dag
   ervoor komt daardoor in de geschiedenis (4.18).
-- **Opvallend**, en dan wordt de notitie vastgemaakt:
+- **Opvallend** bovenaan de notitie:
   - een ban in een jail uit `NOTITIES_FAIL2BAN_WATCH`;
   - minstens 10 bans en meer dan 3 keer het gemiddelde van de dagen ervoor in de
     trend, als er minstens 3 zulke dagen zijn.
-
-  Notities maakt de notitie nooit zelf los: een melding blijft staan tot je haar gezien
-  hebt en zelf losmaakt.
+- De notitie eindigt met de regel `#beveiliging` (4.20) en wordt niet vastgemaakt.
 - Getallen en adressen in tabellen van notities breken niet meer midden in een woord;
   een te brede tabel scrollt (geldt voor alle notities).
 
@@ -915,7 +916,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; alleen nodig voor privé-repo's, leeg voor openbare |
 | `NOTITIES_FAIL2BAN` | (leeg) | De database van Fail2Ban (in `compose.yaml` `/fail2ban/fail2ban.sqlite3`, gekoppeld vanuit `NOTITIES_FAIL2BAN_DIR`). Leeg = geen samenvatting (zie 4.29) |
-| `NOTITIES_FAIL2BAN_WATCH` | (leeg) | Jails waar één ban de notitie Fail2Ban vastmaakt, gescheiden door komma's |
+| `NOTITIES_FAIL2BAN_WATCH` | (leeg) | Jails waar één ban onder **Opvallend** komt in de notitie Fail2Ban, gescheiden door komma's |
 | `NOTITIES_PHOTOS` | (leeg) | Map met de foto's van Synology Photos (in `compose.yaml` `/photos`, gekoppeld vanuit `NOTITIES_PHOTOS_DIR`). Leeg = uit |
 | `TZ` | `Europe/Amsterdam` in `compose.yaml` | Tijdzone. De tijdzonegegevens zitten in de binary (`time/tzdata`), want de container heeft ze niet |
 
@@ -1078,6 +1079,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-17 | Tweede ronde na de review: rustigere datums, kruimelpad bovenaan, rode foutmeldingen, Ongedaan maken na archiveren, eigen bestandsknop, grotere aanraakdoelen, betere contrasten | Minder visuele drukte en minder kans op vergissingen. Het voorbeeld blijft standaard na 3 seconden komen (eerdere wens van de gebruiker); er kwam alleen een knop Voorbeeld bij. |
 | 2026-12-20 | Dagelijkse samenvatting van Fail2Ban door de database alleen-lezen te lezen | Wens van de gebruiker. De database heeft per ban de jail, het tijdstip en de `bancount`; `fail2ban-client` geeft alleen de huidige stand, en het logbestand is kwetsbaarder (rotatie, tekstformaat). Geen extra container of script, geen nieuwe afhankelijkheid (SQLite zit er al in). Eén notitie die elke dag opnieuw geschreven wordt, met de vorige dagen in de geschiedenis. Vastmaken bij een ban in een gekozen jail, of bij een plotselinge stijging; losmaken doet de gebruiker zelf. |
 | 2026-12-20 | Tabelcellen in notities breken alleen tussen woorden | Op de telefoon braken IP-adressen en tijden midden in het getal af (`overflow-wrap: anywhere` van de notitietekst). Tabellen scrollen al zijwaarts als ze te breed zijn; dat is beter dan een kapot adres. |
+| 2026-12-20 | Vak Beveiliging in plaats van Wist je nog …; Beveiligingsmeldingen en Fail2Ban krijgen de tag `beveiliging` en worden niet meer vastgemaakt | Wens van de gebruiker. Alles over beveiliging staat zo bij elkaar, ook eigen notities met die tag, en Vastgemaakt blijft voor wat de gebruiker zelf vastmaakt. De tag staat als laatste regel in de tekst, want tags komen uit de tekst: zo blijft ze ook na een eigen bewerking staan. Wat opvalt staat bovenaan de notitie zelf. Een opgeslagen indeling met `forgotten` krijgt op die plek `security`. |
 
 ## 10. Open vragen
 

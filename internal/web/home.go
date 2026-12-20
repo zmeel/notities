@@ -15,11 +15,9 @@ import (
 )
 
 const (
-	recentOnHome   = 4   // notes under "Recent gewijzigd"
-	forgottenLimit = 4   // notes under "Wist je nog …"
-	forgottenAfter = 90  // days without a change before a note counts as forgotten
-	pinnedExcerpt  = 140 // characters of text under each note in "Vastgemaakt"
-	imagesOnHome   = 6   // images under "Afbeeldingen"; CSS shows 4 when the panel is narrow
+	recentOnHome  = 4   // notes under "Recent gewijzigd"
+	pinnedExcerpt = 140 // characters of text under each note in "Vastgemaakt"
+	imagesOnHome  = 6   // images under "Afbeeldingen"; CSS shows 4 when the panel is narrow
 )
 
 // homeData holds the blocks of the home page. A block without content is
@@ -28,7 +26,7 @@ type homeData struct {
 	Rows      [][]homeBlock // the panels to show, row by row
 	Featured  *noteBlock
 	About     aboutData
-	Forgotten []store.Note
+	Security  []store.Note // the notes tagged store.SecurityTag, the last changed first
 	Images    []imageBlock // a different selection each day
 	Pinned    []noteBlock  // every pinned note, with a short piece of text
 	Recent    []store.Note
@@ -54,6 +52,17 @@ type homePanel struct {
 
 func newHomePanel(p *page, block homeBlock) homePanel {
 	return homePanel{Page: p, Block: block}
+}
+
+// notesList is what the template "dated-notes" needs: the page, for the
+// names of the topics, and the notes to list.
+type notesList struct {
+	Page  *page
+	Notes []store.Note
+}
+
+func newNotesList(p *page, notes []store.Note) notesList {
+	return notesList{Page: p, Notes: notes}
 }
 
 // aboutData are the numbers under "Over je notities".
@@ -85,20 +94,19 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) homeData(ctx context.Context, p *page, layout homeLayout, now time.Time) (homeData, error) {
 	day := dayNumber(now)
-	before := now.AddDate(0, 0, -forgottenAfter)
 	d := homeData{Rows: layout.blocks()}
 	var errs [5]error
 	d.Featured, errs[0] = s.featuredBlock(ctx, day)
 	d.Pinned, d.Recent, errs[1] = s.pinnedAndRecent(ctx)
-	d.Forgotten, errs[2] = s.store.ForgottenNotes(ctx, before, day, forgottenLimit)
+	d.Security, errs[2] = s.store.Notes(ctx, store.NoteFilter{Tag: store.SecurityTag})
 	d.Images, errs[3] = s.imagesOfTheDay(ctx, day)
 	d.Tasks, d.TaskCount, errs[4] = s.homeTasks(ctx)
 	d.About = s.about(p.Tree, p.Unsorted, d.TaskCount)
 	return d, errors.Join(errs[:]...)
 }
 
-// dayNumber counts calendar days in local time, so that the featured note,
-// the image and the forgotten notes change at midnight.
+// dayNumber counts calendar days in local time, so that the featured note
+// and the images change at midnight.
 func dayNumber(t time.Time) int64 {
 	year, month, day := t.Local().Date()
 	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC).Unix() / (24 * 60 * 60)

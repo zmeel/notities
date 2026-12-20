@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 )
 
 // dailyOrder shuffles rows by id in an order that changes once per day: the
@@ -33,14 +32,6 @@ func (s *Store) FeaturedNote(ctx context.Context, day int64) (Note, error) {
 		return Note{}, fmt.Errorf("load featured note: %w", err)
 	}
 	return note, nil
-}
-
-// ForgottenNotes returns active notes that were last changed before the
-// given moment, a different selection each day.
-func (s *Store) ForgottenNotes(ctx context.Context, before time.Time, day int64, limit int) ([]Note, error) {
-	query := `SELECT ` + noteColumns + ` FROM notes WHERE archived = 0 AND updated_at < ?` +
-		dailyOrder + ` LIMIT ?`
-	return queryNotes(ctx, s.db, query, before.Unix(), day, limit)
 }
 
 // FirstImage returns the oldest image attached to a note, or ErrNotFound.

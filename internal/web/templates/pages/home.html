@@ -61,17 +61,17 @@
         {{template "task-cards" $d}}
       </section>
     {{end}}
-  {{else if eq .Block.ID "forgotten"}}
-    {{with $d.Forgotten}}
-      <section class="panel panel-olive">
-        <h2>Wist je nog …</h2>
-        <ul class="recall">
-          {{range .}}
-            <li>… dat je op {{fullDate .UpdatedAt}} schreef over <a href="/notes/{{.ID}}">{{inQuestion .}}</a>?</li>
-          {{end}}
-        </ul>
-      </section>
-    {{end}}
+  {{else if eq .Block.ID "security"}}
+    <section class="panel panel-olive panel-fill">
+      <h2>Beveiliging</h2>
+      {{with $d.Security}}
+        <div class="panel-scroll" tabindex="0" aria-label="Notities over beveiliging">
+          {{template "dated-notes" (notesIn $.Page .)}}
+        </div>
+      {{else}}
+        <p class="empty">Nog geen notities met de tag <em>beveiliging</em>. Geef een notitie die tag om haar hier te zien.</p>
+      {{end}}
+    </section>
   {{else if eq .Block.ID "image"}}
     {{with $d.Images}}
       <section class="panel panel-sky panel-images{{if $wide}} panel-wide{{end}}">
@@ -95,8 +95,13 @@
 {{end}}
 
 {{define "recent-list"}}
+  {{template "dated-notes" (notesIn .Page .Page.Data.Recent)}}
+{{end}}
+
+{{/* dated-notes lists notes with the date of their last change and their topic. */}}
+{{define "dated-notes"}}
   <ul class="dated-list">
-    {{range .Page.Data.Recent}}
+    {{range .Notes}}
       <li>
         {{template "date-badge" .UpdatedAt}}
         <span><a href="/notes/{{.ID}}">{{title .}}</a>

@@ -111,6 +111,15 @@ func timestampOrNow(t time.Time) int64 {
 	return t.Unix()
 }
 
+// SecurityTag is the tag of the notes on security: the home page shows them
+// together. The notes Notities writes itself (vulnerabilities, Fail2Ban)
+// end with it, as a line "#beveiliging".
+const SecurityTag = "beveiliging"
+
+// SecurityTagLine ends the notes Notities writes on security. Tags come from
+// the text, so the tag stays when such a note is edited by hand.
+const SecurityTagLine = "\n#" + SecurityTag + "\n"
+
 // replaceTags sets the tags of a note, dropping duplicates.
 func replaceTags(ctx context.Context, q querier, noteID int64, tags []string) error {
 	if _, err := q.ExecContext(ctx, `DELETE FROM note_tags WHERE note_id = ?`, noteID); err != nil {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestFeaturedNotePrefersPinnedNotes(t *testing.T) {
@@ -40,20 +39,6 @@ func TestFeaturedNoteChangesPerDay(t *testing.T) {
 	}
 	if len(seen) < 2 {
 		t.Errorf("ten days featured only %v", seen)
-	}
-}
-
-func TestForgottenNotesAreOldAndActive(t *testing.T) {
-	ctx := context.Background()
-	st := newTestStore(t)
-	old := mustNote(t, st, 0, "Oud")
-	archived := mustNote(t, st, 0, "Oud en gearchiveerd")
-	mustNote(t, st, 0, "Nieuw")
-	_ = st.SetArchived(ctx, archived, true)
-	_, _ = st.db.Exec(`UPDATE notes SET updated_at = updated_at - 86400 * 100 WHERE id IN (?, ?)`, old, archived)
-	notes, err := st.ForgottenNotes(ctx, time.Now().AddDate(0, 0, -90), 3, 5)
-	if err != nil || len(notes) != 1 || notes[0].ID != old {
-		t.Errorf("forgotten = %+v, %v; want only note %d", notes, err, old)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -63,14 +64,14 @@ func (tc *testChecker) checkOn(day int) {
 	}
 }
 
-func TestCheckerWritesAndPinsTheNote(t *testing.T) {
+func TestCheckerWritesAndTagsTheNote(t *testing.T) {
 	tc := newTestChecker(t)
 	tc.fake.addVuln(EcosystemGo, "stdlib", "1.26.0", "GO-2026-0001", "CVE-2026-0001", "", "1.26.2")
 	tc.fake.addVuln(EcosystemPyPI, "psycopg", "3.2", "GHSA-bbbb", "CVE-2026-0002", "CRITICAL", "3.2.4")
 	tc.checkOn(18)
 	note, _ := tc.note()
-	if note.Title != NoteTitle || !note.Pinned {
-		t.Errorf("note %q pinned=%v, want %q pinned", note.Title, note.Pinned, NoteTitle)
+	if note.Title != NoteTitle || note.Pinned || !slices.Contains(note.Tags, store.SecurityTag) {
+		t.Errorf("note %q pinned=%v tags=%v, want %q with the security tag, not pinned", note.Title, note.Pinned, note.Tags, NoteTitle)
 	}
 	contains(t, note.Content, "Laatst gecontroleerd op 18 december 2026 om 06:00",
 		"**2 bekende kwetsbaarheden gevonden.** Bijwerken lost ze op:",
@@ -79,7 +80,7 @@ func TestCheckerWritesAndPinsTheNote(t *testing.T) {
 		"- [GO-2026-0001](https://osv.dev/vulnerability/GO-2026-0001) (CVE-2026-0001) · opgelost in 1.26.2",
 		"- **Kritiek** · [GHSA-bbbb]", "Probleem in psycopg",
 		"Zonder versie, dus niet gecontroleerd: unpinned.", "## Kon niet worden gecontroleerd",
-		"gone (zmeel/gone/go.mod): niet gevonden", "## Wat te doen")
+		"gone (zmeel/gone/go.mod): niet gevonden", "## Wat te doen", "\n#beveiliging\n")
 }
 
 func TestCheckerChecksOncePerDay(t *testing.T) {
@@ -89,8 +90,8 @@ func TestCheckerChecksOncePerDay(t *testing.T) {
 	tc.fake.addVuln(EcosystemPyPI, "jinja2", "3.1", "GHSA-later", "CVE-2026-9", "LOW", "3.1.9")
 	tc.checkOn(18) // same day: no new check
 	note, versions := tc.note()
-	if versions != 0 || !note.Pinned || strings.Contains(note.Content, "GHSA-later") {
-		t.Errorf("after one check: %d versions, pinned=%v\n%s", versions, note.Pinned, note.Content)
+	if versions != 0 || strings.Contains(note.Content, "GHSA-later") {
+		t.Errorf("after one check: %d versions\n%s", versions, note.Content)
 	}
 }
 
@@ -98,15 +99,11 @@ func TestCheckerOnlyChangesTheTimeOfAnUnchangedReport(t *testing.T) {
 	tc := newTestChecker(t)
 	tc.fake.addVuln(EcosystemGo, "stdlib", "1.26.0", "GO-2026-0001", "CVE-2026-0001", "", "1.26.2")
 	tc.checkOn(18)
-	note, _ := tc.note()
-	if err := tc.db.SetPinned(context.Background(), note.ID, false); err != nil {
-		t.Fatal(err)
-	}
-	tc.checkOn(19) // same findings: no version, and not pinned again
+	tc.checkOn(19) // same findings: no version
 	note, versions := tc.note()
 	contains(t, note.Content, "19 december 2026")
-	if versions != 0 || note.Pinned || !note.UpdatedAt.Equal(note.CreatedAt) {
-		t.Errorf("unchanged report: %d versions, pinned=%v, changed at %v", versions, note.Pinned, note.UpdatedAt)
+	if versions != 0 || !note.UpdatedAt.Equal(note.CreatedAt) {
+		t.Errorf("unchanged report: %d versions, changed at %v", versions, note.UpdatedAt)
 	}
 	tc.fake.clear()
 	tc.checkOn(20) // all fixed

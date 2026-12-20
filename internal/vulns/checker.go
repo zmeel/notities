@@ -20,7 +20,6 @@ type Notes interface {
 	CreateNote(ctx context.Context, in store.NoteInput) (int64, error)
 	UpdateNote(ctx context.Context, id int64, in store.NoteInput) error
 	EditContents(ctx context.Context, ids []int64, edit func([]string) ([]string, error)) error
-	SetPinned(ctx context.Context, id int64, pinned bool) error
 }
 
 // Checker checks the packages of Notities and of the apps in Sources once a

@@ -231,8 +231,8 @@ HTTPS, dus via het https-adres (Cloudflare of de reverse proxy).
 
 Elke dag kijkt Notities bij [OSV.dev](https://osv.dev) of er bekende kwetsbaarheden
 zijn in de pakketten van Notities zelf, Move, Stap, Kasboek en qPCR-assay-check. De
-uitkomst staat in de notitie **Beveiligingsmeldingen**; bij een nieuwe melding wordt die
-vastgemaakt op de hoofdpagina. Van elke app worden de exacte versies gecontroleerd die
+uitkomst staat in de notitie **Beveiligingsmeldingen**, die eindigt met de tag `#beveiliging`: op de
+hoofdpagina staat ze in het vak **Beveiliging**. Van elke app worden de exacte versies gecontroleerd die
 in zijn image zitten: uit `requirements.lock` (Move, Kasboek, qPCR-assay-check) en
 `package-lock.json` (Stap).
 
@@ -373,10 +373,10 @@ Fail2Ban zelf verandert niets.
 3. Start de app opnieuw met `sudo docker compose up -d`. Na 06:00 staat de notitie er
    meteen; volg het met `sudo docker compose logs notities | grep fail2ban`.
 
-Bij iets opvallends wordt de notitie vastgemaakt op de hoofdpagina en staat bovenaan
-**Opvallend**: een ban in een jail uit `NOTITIES_FAIL2BAN_WATCH`, of minstens 10 bans
-en meer dan drie keer het gemiddelde van de dagen ervoor. Ze blijft vastgemaakt tot je
-haar zelf losmaakt. Elke dag wordt de notitie opnieuw geschreven; eerdere dagen staan
+De notitie eindigt met de tag `#beveiliging`, dus op de hoofdpagina staat ze in het vak
+**Beveiliging**. Bij iets opvallends staat bovenaan **Opvallend**: een ban in een jail
+uit `NOTITIES_FAIL2BAN_WATCH`, of minstens 10 bans en meer dan drie keer het
+gemiddelde van de dagen ervoor. Elke dag wordt de notitie opnieuw geschreven; eerdere dagen staan
 onder **Geschiedenis**.
 
 Fail2Ban bewaart oude bans maar kort (`dbpurgeage`, standaard een dag). Daarom houdt
@@ -433,5 +433,5 @@ golangci-lint run
 | `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |
 | `NOTITIES_GITHUB_TOKEN` | leeg | Alleen nodig als een van die repo's privé is: alleen-lezen GitHub-token |
 | `NOTITIES_FAIL2BAN_DIR` | leeg | Alleen in `.env`: de map met `fail2ban.sqlite3` van Fail2Ban; leeg = geen samenvatting |
-| `NOTITIES_FAIL2BAN_WATCH` | leeg | Jails waar één ban de notitie Fail2Ban al vastmaakt, gescheiden door komma's |
+| `NOTITIES_FAIL2BAN_WATCH` | leeg | Jails waar één ban al onder **Opvallend** komt in de notitie Fail2Ban, gescheiden door komma's |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

@@ -3,11 +3,13 @@ package fail2ban
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -60,7 +62,7 @@ func TestDailyWritesTheNoteOnceADayFromItsHour(t *testing.T) {
 	}
 }
 
-func TestDailyNoteSummarizesAndPins(t *testing.T) {
+func TestDailyNoteIsTaggedNotPinned(t *testing.T) {
 	f := newFakeDB(t, "sasl", "vaulwarden-auth")
 	f.ban("vaulwarden-auth", "203.0.113.7", testNow.Add(-time.Hour), time.Hour, 1)
 	now := testNow
@@ -69,8 +71,12 @@ func TestDailyNoteSummarizesAndPins(t *testing.T) {
 	settings, _ := st.Settings(context.Background())
 	id := settings[settingNote]
 	note := storedNote(t, st)
-	if !note.Pinned || note.Title != NoteTitle || id == "" {
-		t.Errorf("note = %+v, want the pinned note %q", note, NoteTitle)
+	if note.Pinned || note.Title != NoteTitle || id == "" || !slices.Contains(note.Tags, store.SecurityTag) {
+		t.Errorf("note = %+v, want %q with the security tag, not pinned", note, NoteTitle)
+	}
+	named := strings.Contains(note.Content, "## Opvallend\n\n- 1 ban in vaulwarden-auth")
+	if !named || !slices.Equal(markdown.Tags(note.Content), []string{store.SecurityTag}) {
+		t.Errorf("want the watched ban under Opvallend and the tag in the text, so it stays when edited:\n%s", note.Content)
 	}
 }
 
@@ -90,8 +96,8 @@ func TestDailyNoteText(t *testing.T) {
 			t.Errorf("note lacks %q:\n%s", want, note.Content)
 		}
 	}
-	if note.Pinned || strings.Contains(note.Content, "Opvallend") {
-		t.Error("an ordinary day should not pin the note")
+	if strings.Contains(note.Content, "Opvallend") {
+		t.Error("an ordinary day has nothing under Opvallend")
 	}
 }
 

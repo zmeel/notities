@@ -12,7 +12,7 @@ const (
 	settingHomeLayout     = "home_layout"
 	settingPreviewSeconds = "preview_seconds"
 
-	defaultHomeLayout     = "topics,recent,about;pinned,tasks;forgotten,image"
+	defaultHomeLayout     = "topics,recent,about;pinned,tasks;security,image"
 	defaultPreviewSeconds = 3
 	maxPreviewSeconds     = 60
 	homeRowCount          = 4 // rows offered on the settings page
@@ -45,7 +45,7 @@ func homeBlocks() []homeBlock {
 		{"about", "Over je notities", "aantallen, taken, reservekopie en export", false},
 		{"pinned", "Vastgemaakt", "de notities die je hebt vastgemaakt", true},
 		{"tasks", "Openstaande taken", "de eerste drie open taken", true},
-		{"forgotten", "Wist je nog …", "notities die al 90 dagen niet zijn gewijzigd", false},
+		{"security", "Beveiliging", "de notities met de tag #beveiliging", false},
 		{"image", "Afbeeldingen", "elke dag andere afbeeldingen uit de bijlagen", false},
 		{"featured", "Uitgelicht", "elke dag een vastgemaakte of langere notitie", true},
 	}
@@ -76,11 +76,14 @@ func parseHomeLayout(text string) homeLayout {
 	return layout
 }
 
-// renamedBlock keeps saved layouts working: "Actueel" became "Vastgemaakt",
-// in the same place on the page.
+// renamedBlock keeps saved layouts working: "Actueel" became "Vastgemaakt"
+// and "Wist je nog …" became "Beveiliging", in the same place on the page.
 func renamedBlock(id string) string {
-	if id == "current" {
+	switch id {
+	case "current":
 		return "pinned"
+	case "forgotten":
+		return "security"
 	}
 	return id
 }

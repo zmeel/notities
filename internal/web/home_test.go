@@ -13,16 +13,15 @@ func TestHomeShowsPanels(t *testing.T) {
 	app := loggedIn(t)
 	huis := app.topic(0, "Huis")
 	app.topic(huis, "Tuin")
-	app.oldNote("Fietsketting smeren", 200*24*time.Hour)
 	app.note(huis, "Boodschappen\n- [ ] melk")
 	status, body := app.get("/")
 	expectPage(t, status, body, http.StatusOK,
 		"Onderwerpen", "Huis <span class=\"count\">1</span>", "met 1 subonderwerp",
-		"Wist je nog …", "schreef over <a", "Fietsketting smeren</a>?",
+		"Beveiliging", "Nog geen notities met de tag <em>beveiliging</em>",
 		"Vastgemaakt", "Nog niets vastgemaakt", "Recent gewijzigd", `class="date-badge"`,
 		"Openstaande taken", `data-task-index="0"`)
 	expectInOrder(t, body, "<h2>Onderwerpen", "<h2>Recent gewijzigd", "<h2>Over je notities",
-		"<h2>Vastgemaakt", "<h2>Openstaande taken", "<h2>Wist je nog")
+		"<h2>Vastgemaakt", "<h2>Openstaande taken", "<h2>Beveiliging")
 	if strings.Contains(body, "<h2>Uitgelicht") {
 		t.Error("the featured panel is shown, but it is off by default")
 	}
@@ -45,9 +44,30 @@ func TestHomeShowsPinnedNotes(t *testing.T) {
 	}
 }
 
-func TestSavedLayoutKeepsRenamedPanel(t *testing.T) {
-	if got := parseHomeLayout("topics;current,tasks").String(); got != "topics;pinned,tasks" {
-		t.Errorf("layout = %q, want the old current panel as pinned", got)
+func TestHomeShowsSecurityNotes(t *testing.T) {
+	app := loggedIn(t)
+	huis := app.topic(0, "Huis")
+	for _, in := range []store.NoteInput{
+		{Title: "Fail2Ban", Content: "Bans van vandaag.", Tags: []string{store.SecurityTag}},
+		{TopicID: huis, Title: "Sloten", Content: "Nieuwe cilinders.", Tags: []string{"huis", store.SecurityTag}},
+		{Title: "Recept", Content: "Soep.", Tags: []string{"eten"}},
+	} {
+		if _, err := app.store.CreateNote(t.Context(), in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, body := app.get("/")
+	panel := body[strings.Index(body, "<h2>Beveiliging"):]
+	panel = panel[:strings.Index(panel, "</section>")]
+	expectPage(t, http.StatusOK, panel, http.StatusOK, "Sloten</a>", "<small>Huis</small>", "Fail2Ban</a>", "<small>Ongesorteerd</small>")
+	if strings.Contains(panel, "Recept") {
+		t.Error("the security panel shows a note without the tag")
+	}
+}
+
+func TestSavedLayoutKeepsRenamedPanels(t *testing.T) {
+	if got := parseHomeLayout("topics;current,tasks;forgotten").String(); got != "topics;pinned,tasks;security" {
+		t.Errorf("layout = %q, want current as pinned and forgotten as security", got)
 	}
 }
 
@@ -68,24 +88,10 @@ func TestHomeLeavesOutEmptyPanels(t *testing.T) {
 	app := loggedIn(t)
 	app.note(0, "Kort")
 	_, body := app.get("/")
-	for _, panel := range []string{"Uitgelicht", "Wist je nog", "Afbeeldingen", "Openstaande taken"} {
+	for _, panel := range []string{"Uitgelicht", "Afbeeldingen", "Openstaande taken"} {
 		if strings.Contains(body, "<h2>"+panel) {
 			t.Errorf("home page shows the empty panel %q", panel)
 		}
-	}
-}
-
-// oldNote adds a note that was last changed age ago.
-func (a *testApp) oldNote(content string, age time.Duration) {
-	a.t.Helper()
-	when := time.Now().Add(-age)
-	note := store.Note{Content: content, Source: "test", SourceID: content, CreatedAt: when, UpdatedAt: when}
-	err := a.store.Import(a.t.Context(), func(im *store.Importer) error {
-		_, err := im.AddNote(a.t.Context(), note)
-		return err
-	})
-	if err != nil {
-		a.t.Fatal(err)
 	}
 }
 

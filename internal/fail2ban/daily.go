@@ -33,7 +33,6 @@ type Notes interface {
 	Note(ctx context.Context, id int64) (store.Note, error)
 	CreateNote(ctx context.Context, in store.NoteInput) (int64, error)
 	UpdateNote(ctx context.Context, id int64, in store.NoteInput) error
-	SetPinned(ctx context.Context, id int64, pinned bool) error
 }
 
 // Daily writes a summary of the bans of Fail2Ban in the note "Fail2Ban"
@@ -41,7 +40,7 @@ type Notes interface {
 type Daily struct {
 	Store Notes
 	Path  string   // the database of Fail2Ban, fail2ban.sqlite3
-	Watch []string // jails where a single ban pins the note
+	Watch []string // jails where a single ban is named under "Opvallend"
 	Hour  int
 	Now   func() time.Time
 }
@@ -79,8 +78,9 @@ func (d Daily) WriteToday(ctx context.Context) error {
 	return d.Write(ctx, now, settings)
 }
 
-// Write summarizes the bans of the period before now. Unusual bans pin the
-// note; it stays pinned until it is unpinned by hand, so no alert goes unseen.
+// Write summarizes the bans of the period before now. The note ends with
+// the security tag, so the home page shows it under "Beveiliging"; unusual
+// bans are named at the top of the note.
 func (d Daily) Write(ctx context.Context, now time.Time, settings map[string]string) error {
 	snap, err := Read(ctx, d.Path, now.Add(-period), now)
 	if err != nil {
@@ -88,14 +88,9 @@ func (d Daily) Write(ctx context.Context, now time.Time, settings map[string]str
 	}
 	history := parseDays(settings[settingDays])
 	summary := Summarize(snap, now.Add(-period), now, history, d.Watch)
-	id, err := d.writeNote(ctx, settings[settingNote], summary.Markdown())
+	id, err := d.writeNote(ctx, settings[settingNote], summary.Markdown()+store.SecurityTagLine)
 	if err != nil {
 		return err
-	}
-	if len(summary.Alerts) > 0 {
-		if err := d.Store.SetPinned(ctx, id, true); err != nil {
-			return err
-		}
 	}
 	slog.Info("fail2ban summary", "bans", len(snap.Bans), "alerts", len(summary.Alerts))
 	return d.Store.SaveSettings(ctx, map[string]string{settingNote: strconv.FormatInt(id, 10),
@@ -108,11 +103,11 @@ func (d Daily) writeNote(ctx context.Context, idSetting, content string) (int64,
 	note, err := d.Store.Note(ctx, id)
 	switch {
 	case id == 0 || errors.Is(err, store.ErrNotFound):
-		return d.Store.CreateNote(ctx, store.NoteInput{Title: NoteTitle, Content: content})
+		return d.Store.CreateNote(ctx, store.NoteInput{Title: NoteTitle, Content: content, Tags: []string{store.SecurityTag}})
 	case err != nil:
 		return 0, err
 	}
-	in := store.NoteInput{TopicID: note.TopicID, Title: note.Title, Content: content, Tags: note.Tags}
+	in := store.NoteInput{TopicID: note.TopicID, Title: note.Title, Content: content, Tags: []string{store.SecurityTag}}
 	return id, d.Store.UpdateNote(ctx, id, in)
 }
 

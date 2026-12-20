@@ -45,7 +45,7 @@ type Summary struct {
 	Addresses []Address
 	Others    int        // addresses with bans that are not listed
 	Days      []DayCount // the trend, oldest first, this summary last
-	Alerts    []string   // why the note is pinned; empty when nothing stands out
+	Alerts    []string   // what stands out, under "Opvallend"; empty when nothing does
 }
 
 // Summarize makes the summary of the period from..to. history holds the
