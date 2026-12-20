@@ -394,11 +394,14 @@ onder **Geschiedenis**.
 Fail2Ban bewaart oude bans maar kort (`dbpurgeage`, standaard een dag). Daarom houdt
 Notities zelf het aantal per dag bij, voor de regel met de afgelopen week.
 
-## Wiki-links, taken en export
+## Wiki-links, code, taken en export
 
 - Typ `[[` in een notitie en kies een titel om naar een andere notitie te linken.
   Een rode link wijst naar een notitie die nog niet bestaat; klik erop om hem te
   maken. Onderaan elke notitie zie je welke notities ernaar linken.
+- Zet de taal achter de backticks van een codeblok, zoals ```` ```sh ```` of
+  ```` ```yaml ````, en het blok krijgt kleuren. Dat kan voor `sh`, `yaml`, `go`,
+  `python`, `js`, `json`, `sql` en `dockerfile`.
 - `- [ ] Iets doen` is een taak. Openstaande taken staan op de startpagina en
   onder **Taken**; je kunt ze daar direct afvinken.
 - **Exporteren als Markdown** (onderin de zijbalk) geeft een zip met een map per

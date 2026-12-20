@@ -205,6 +205,12 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   de melding onderaan boven de pagina, zodat de pagina niet naar beneden schuift.
 - Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
   (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
+- Codeblokken krijgen kleuren voor commentaar, tekst tussen aanhalingstekens,
+  getallen, sleutelwoorden en sleutels (YAML, JSON) als de taal achter de backticks
+  staat: `sh` (ook `bash`, `shell`, `zsh`), `yaml`/`yml`, `go`, `python`/`py`,
+  `js`/`javascript`/`ts`, `json`, `sql` en `dockerfile`. Zonder taal, of met een
+  andere, blijft het blok zonder kleuren. De kleuren zitten alleen in de weergave;
+  de tekst en de export blijven gewoon Markdown.
 - Afvinklijstjes zijn in de weergave direct aan te vinken.
   Het vakje hangt in de kantlijn, zodat tekst en een plaatje direct onder een
   afvinkregel gewoon doorlopen.
@@ -1084,6 +1090,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-20 | Tabelcellen in notities breken alleen tussen woorden | Op de telefoon braken IP-adressen en tijden midden in het getal af (`overflow-wrap: anywhere` van de notitietekst). Tabellen scrollen al zijwaarts als ze te breed zijn; dat is beter dan een kapot adres. |
 | 2026-12-20 | Vak Beveiliging in plaats van Wist je nog …; Beveiligingsmeldingen en Fail2Ban krijgen de tag `beveiliging` en worden niet meer vastgemaakt | Wens van de gebruiker. Alles over beveiliging staat zo bij elkaar, ook eigen notities met die tag, en Vastgemaakt blijft voor wat de gebruiker zelf vastmaakt. De tag staat als laatste regel in de tekst, want tags komen uit de tekst: zo blijft ze ook na een eigen bewerking staan. Wat opvalt staat bovenaan de notitie zelf. Een opgeslagen indeling met `forgotten` krijgt op die plek `security`. |
 | 2026-12-20 | Label "Opvallend" bij een notitie met een kop Opvallend | Wens van de gebruiker. Nu Fail2Ban niet meer wordt vastgemaakt, laat het label op de hoofdpagina zien dat er iets te bekijken is. Het hangt aan de kop in de tekst en niet aan Fail2Ban zelf, dus zonder nieuwe kolom of instelling, en ook bruikbaar in eigen notities. Een kop in een codeblok telt ook mee; dat is eenvoudiger en komt in de praktijk niet voor. |
+| 2026-12-20 | Kleuren in codeblokken met een eigen, kleine kleurder (`markdown.Highlight`) | Wens van de gebruiker, die koos tussen deze, Chroma en highlight.js. Geen nieuwe dependency en geen JavaScript; de kleuren komen uit de server, dus ook in de voorbeeldweergave van de editor. Hij leest de code van links naar rechts in plaats van haar te ontleden, voor de talen uit de notities (shell, YAML, Go, Python, JavaScript, JSON, SQL, Dockerfile); een bijzonder geval kan een verkeerde kleur krijgen, maar de tekst blijft altijd gelijk. De kleuren zijn CSS-variabelen met minstens 4,5:1 contrast in licht en donker. |
 
 ## 10. Open vragen
 
