@@ -19,7 +19,7 @@ cd /volume1/docker/notities
 echo 'NOTITIES_PASSWORD=kies-een-lang-wachtwoord' | sudo tee .env
 sudo chmod 600 .env
 sudo docker network create --subnet 172.16.90.0/24 notities-api   # eenmalig, zie "API voor andere apps"
-sudo docker compose build --pull && sudo docker compose up -d
+sudo docker compose up -d --build
 ```
 
 Bijwerken:
@@ -27,11 +27,22 @@ Bijwerken:
 ```sh
 cd /volume1/docker/notities
 sudo git pull
+sudo docker compose up -d --build
+```
+
+De app wordt op de NAS zelf gebouwd uit de code, dus na `git pull` is `--build` nodig;
+anders blijft de oude versie draaien. Docker bouwt dan met de Go-versie en basis-image
+die het al had. Die worden elke week vernieuwd, zie
+[Elke week opnieuw bouwen](#elke-week-opnieuw-bouwen). Wil je ze meteen vernieuwen,
+bijvoorbeeld na een melding over `stdlib` in Beveiligingsmeldingen, bouw dan met
+`--pull`:
+
+```sh
 sudo docker compose build --pull && sudo docker compose up -d
 ```
 
-`--pull` haalt eerst de nieuwste Go-versie en basis-image op. Zonder `--pull` bouwt
-Docker met de versie die het al had, ook als daar beveiligingsfouten in zitten.
+Verander je alleen `.env`, dan is opnieuw bouwen niet nodig: `sudo docker compose up -d`
+is genoeg.
 
 Notities luistert op poort 5231, maar alleen op de NAS zelf (`127.0.0.1`): zonder
 HTTPS zouden wachtwoord en tokens leesbaar over je thuisnetwerk gaan. Je opent het via
@@ -337,7 +348,7 @@ iets aan de foto's te veranderen.
    NOTITIES_PHOTOS_DIR=/volume1/homes/<gebruiker>/Photos
    ```
 
-2. Start de app opnieuw met `sudo docker compose build --pull && sudo docker compose up -d`.
+2. Start de app opnieuw met `sudo docker compose up -d`.
 
 Daarna:
 
