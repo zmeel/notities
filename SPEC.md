@@ -116,6 +116,16 @@ opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 | `title`, `content` | TEXT | De eerdere tekst. |
 | `saved_at` | INTEGER | Wanneer die tekst geschreven is. |
 
+### photo_dates
+
+| Kolom | Type | Toelichting |
+|---|---|---|
+| `path` | TEXT, primaire sleutel | Pad van de foto in de fotomap. |
+| `taken` | TEXT | Wanneer de foto is genomen, plaatselijke tijd (`2026-12-20 10:11:12`). |
+| `size`, `modified` | INTEGER | Grootte en wijzigingstijd van het bestand, om te zien of de foto is veranderd. |
+
+Zie 4.27. De app maakt deze lijst uit de foto's zelf.
+
 ### settings
 
 | Kolom | Type | Toelichting |
@@ -792,6 +802,22 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   de mappen bladert; een klik op een foto zet de regel op de plek van de cursor. Het
   venster onthoudt de laatste map. Zonder JavaScript opent de knop Photos in een nieuw
   tabblad.
+- Boven elke map, in het venster en op de pagina, staat een **datumfilter**: **Van** en
+  **Tot en met** (één van de twee mag leeg blijven), en de knoppen **Vandaag**,
+  **Afgelopen 7 dagen** en **Deze maand**. Het zoekt in die map en alle mappen eronder.
+  De nieuwste foto's staan eerst, per dag, met onder elke foto haar map; een klik daarop
+  opent die map. **Wis filter** gaat terug naar de mappen. Werkt ook zonder JavaScript,
+  als gewoon formulier (`from` en `to` in het adres).
+- De datum van een foto is de eerste van: de opnamedatum in de EXIF-gegevens
+  (`DateTimeOriginal`, anders `DateTimeDigitized`; JPEG, HEIC, HEIF, AVIF), een datum in
+  de bestandsnaam (`IMG_20261220_…`, WhatsApp, schermafbeeldingen), de wijzigingsdatum
+  van het bestand. Het is de plaatselijke tijd zoals de camera haar schreef.
+- Die datums staan in de tabel `photo_dates` (pad, datum, grootte, wijzigingstijd). De
+  app werkt de lijst op de achtergrond bij: bij het starten, elke nacht om 03:00, en als
+  iemand Photos opent en de vorige keer langer dan een minuut geleden is. Alleen nieuwe
+  en gewijzigde foto's worden geopend, de nieuwste eerst; verdwenen foto's gaan van de
+  lijst, behalve als een map niet te lezen was. Zolang dit loopt staat bij het resultaat
+  hoe ver het is, met **Vernieuwen**.
 - De export kopieert gekoppelde foto's (het origineel) naar `bijlagen/` naast de
   notitie en zet de link daarheen. Een foto die weg is houdt haar link.
 - Zonder `NOTITIES_PHOTOS` is er geen knop en geeft `/photos/` 404.
@@ -898,7 +924,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /archive` | Archief: alle gearchiveerde notities |
 | `GET /attachments?count={n}` | Alle bijlagen die geen afbeelding zijn, de nieuwste eerst; `count` is hoeveel (100, 200, …) |
 | `GET /images?count={n}` | Alle afbeeldingen, de nieuwste eerst; `count` is hoeveel (60, 120, …) |
-| `GET /photos/{pad}` | Map in Synology Photos (met `picker=1` alleen de inhoud, voor het venster in de editor; `count` voor meer foto's), of een foto: `size=small`, `medium` of `original`, standaard groot |
+| `GET /photos/{pad}` | Map in Synology Photos (met `picker=1` alleen de inhoud, voor het venster in de editor; `count` voor meer foto's; `from` en `to`, als `2026-12-20`, voor de foto's uit die periode in de map en alles eronder), of een foto: `size=small`, `medium` of `original`, standaard groot |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
 | `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken; met `quick=1` de korte lijst onder het zoekveld) |
 | `GET /import` | Importpagina |
@@ -1091,6 +1117,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-20 | Vak Beveiliging in plaats van Wist je nog …; Beveiligingsmeldingen en Fail2Ban krijgen de tag `beveiliging` en worden niet meer vastgemaakt | Wens van de gebruiker. Alles over beveiliging staat zo bij elkaar, ook eigen notities met die tag, en Vastgemaakt blijft voor wat de gebruiker zelf vastmaakt. De tag staat als laatste regel in de tekst, want tags komen uit de tekst: zo blijft ze ook na een eigen bewerking staan. Wat opvalt staat bovenaan de notitie zelf. Een opgeslagen indeling met `forgotten` krijgt op die plek `security`. |
 | 2026-12-20 | Label "Opvallend" bij een notitie met een kop Opvallend | Wens van de gebruiker. Nu Fail2Ban niet meer wordt vastgemaakt, laat het label op de hoofdpagina zien dat er iets te bekijken is. Het hangt aan de kop in de tekst en niet aan Fail2Ban zelf, dus zonder nieuwe kolom of instelling, en ook bruikbaar in eigen notities. Een kop in een codeblok telt ook mee; dat is eenvoudiger en komt in de praktijk niet voor. |
 | 2026-12-20 | Kleuren in codeblokken met een eigen, kleine kleurder (`markdown.Highlight`) | Wens van de gebruiker, die koos tussen deze, Chroma en highlight.js. Geen nieuwe dependency en geen JavaScript; de kleuren komen uit de server, dus ook in de voorbeeldweergave van de editor. Hij leest de code van links naar rechts in plaats van haar te ontleden, voor de talen uit de notities (shell, YAML, Go, Python, JavaScript, JSON, SQL, Dockerfile); een bijzonder geval kan een verkeerde kleur krijgen, maar de tekst blijft altijd gelijk. De kleuren zijn CSS-variabelen met minstens 4,5:1 contrast in licht en donker. |
+| 2026-12-21 | Datumfilter voor foto's, op opnamedatum, met een lijst in de database (`photo_dates`) | Wens van de gebruiker: zoeken in alle submappen zonder te bladeren. De wijzigingsdatum van een bestand klopt vaak niet na kopiëren of bewerken, en alle foto's openen bij elke zoekopdracht is te traag. De app leest EXIF zelf (JPEG en de boxen van HEIC), alleen de datum, zonder nieuwe dependency. De lijst is altijd opnieuw te maken uit de foto's. |
 
 ## 10. Open vragen
 

@@ -765,6 +765,14 @@ function setupPhotoPicker() {
     if (event.target === dialog) dialog.close();
   });
   body.addEventListener("click", (event) => pickPhoto(event, dialog, body, editor));
+  body.addEventListener("submit", (event) => filterPhotos(event, body));
+}
+
+// filterPhotos shows the photos of the chosen period in the dialog.
+function filterPhotos(event, body) {
+  event.preventDefault();
+  const period = new URLSearchParams(new FormData(event.target));
+  loadPhotoFolder(body, `${event.target.getAttribute("action")}?${period}`);
 }
 
 function pickPhoto(event, dialog, body, editor) {

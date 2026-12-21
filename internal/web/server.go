@@ -53,6 +53,8 @@ type Server struct {
 	fetcher  linkpreview.Fetcher
 	photos   *photos.Library // nil when there is no photo library
 
+	photoDates *photos.Index // when the photos were taken; nil without a library
+
 	static       fs.FS  // the embedded static directory
 	assetVersion string // fingerprint of the static files, see assetVersion
 }
@@ -85,10 +87,20 @@ func (s *Server) prepare() error {
 		return fmt.Errorf("load templates: %w", err)
 	}
 	s.pages = pages
-	if s.cfg.PhotosDir != "" {
-		s.photos, err = photos.Open(s.cfg.PhotosDir)
+	return s.openPhotos()
+}
+
+// openPhotos opens the photo library when there is one.
+func (s *Server) openPhotos() error {
+	if s.cfg.PhotosDir == "" {
+		return nil
 	}
-	return err
+	library, err := photos.Open(s.cfg.PhotosDir)
+	if err != nil {
+		return err
+	}
+	s.photos, s.photoDates = library, photos.NewIndex(library, s.store)
+	return nil
 }
 
 // ServeHTTP makes Server an http.Handler.

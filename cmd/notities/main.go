@@ -75,6 +75,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	go handler.WatchPhotos(ctx)
 	return serve(ctx, cfg.addr, handler)
 }
 

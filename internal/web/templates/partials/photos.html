@@ -1,4 +1,5 @@
-{{/* A folder of the photo library: its folders, then its photos as tiles.
+{{/* A folder of the photo library: its folders, then its photos as tiles. With
+     a period in the filter: the photos of those days, in all folders below.
      On the page a photo opens large; in the editor's dialog (.Picker) a
      click puts it in the text, which data-photo-insert holds. */}}
 {{define "photo-folder"}}
@@ -8,6 +9,12 @@
       {{range .Parents}}<a href="{{photoURL .Path}}" data-photo-nav>{{.Name}}</a> › {{end}}<span aria-current="page">{{.Name}}</span>
     </nav>
   {{end}}
+  {{template "photo-filter" .Filter}}
+  {{if .Filter.On}}{{template "photo-days" .Filter}}{{else}}{{template "photo-list" .}}{{end}}
+</div>
+{{end}}
+
+{{define "photo-list"}}
   {{with .Folders}}
     <ul class="photo-folders">
       {{range .}}<li><a href="{{photoURL .Path}}" data-photo-nav>{{template "icon-folder"}}<span>{{.Name}}</span></a></li>{{end}}
@@ -15,17 +22,46 @@
   {{end}}
   {{with .Shown}}
     <ul class="image-gallery photo-tiles">
-      {{range .}}
-        <li>
-          <a href="{{photoURL .Path}}" target="_blank" rel="noopener" data-photo-insert="{{photoLine .Path}}">
-            <img src="{{photoURL .Path}}?size=small" alt="{{.Name}}" loading="lazy">
-          </a>
-          <span class="image-note">{{.Name}}</span>
-        </li>
-      {{end}}
+      {{range .}}<li>{{template "photo-tile" .}}<span class="image-note">{{.Name}}</span></li>{{end}}
     </ul>
   {{end}}
   {{with .More}}<p class="more"><a class="button" href="{{photoURL $.Path}}?count={{.}}" data-photo-nav data-photo-more>Meer foto's</a></p>{{end}}
   {{if and (not .Folders) (not .Photos)}}<p class="empty">Deze map is leeg.</p>{{end}}
-</div>
+{{end}}
+
+{{define "photo-tile"}}<a href="{{photoURL .Path}}" target="_blank" rel="noopener" data-photo-insert="{{photoLine .Path}}"><img src="{{photoURL .Path}}?size=small" alt="{{.Name}}" loading="lazy"></a>{{end}}
+
+{{/* The period to show photos of. In the editor's dialog a script loads the
+     result in the dialog; without it this is a normal form. */}}
+{{define "photo-filter"}}
+  <form class="photo-filter" method="get" action="{{photoURL .Folder}}" data-photo-filter>
+    <label>Van <input type="date" name="from" value="{{.From}}"></label>
+    <label>Tot en met <input type="date" name="to" value="{{.To}}"></label>
+    <button class="button" type="submit">Zoeken</button>
+    {{if .On}}<a href="{{photoURL .Folder}}" data-photo-nav>Wis filter</a>{{end}}
+  </form>
+  <nav class="filter-pills photo-periods" aria-label="Periode">
+    {{range .Periods}}<a href="{{.URL}}" data-photo-nav{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}
+  </nav>
+{{end}}
+
+{{define "photo-days"}}
+  <p class="hint">{{count .Total "foto" "foto's"}} in deze periode, in deze map en alle mappen eronder.</p>
+  {{if .Status.Busy}}
+    <p class="hint">
+      {{if .Status.Total}}Notities leest de datums van je foto's: {{.Status.Read}} van {{.Status.Total}} klaar.{{else}}Notities kijkt of er nieuwe foto's zijn.{{end}}
+      Er kunnen nog foto's ontbreken. <a href="{{.URL}}" data-photo-nav>Vernieuwen</a>
+    </p>
+  {{end}}
+  {{range .Days}}
+    <h2 class="photo-day">{{fullDay .Day}}</h2>
+    <ul class="image-gallery photo-tiles">
+      {{range .Photos}}
+        <li>{{template "photo-tile" .}}{{with photoFolder .Path}}<a class="image-note" href="{{photoURL .Path}}" data-photo-nav>{{.Name}}</a>{{end}}</li>
+      {{end}}
+    </ul>
+  {{else}}
+    <p class="empty">Geen foto's gevonden.</p>
+  {{end}}
+  {{with .MoreURL}}<p class="more"><a class="button" href="{{.}}" data-photo-nav data-photo-more>Meer foto's</a></p>{{end}}
 {{end}}

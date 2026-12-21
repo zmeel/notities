@@ -45,6 +45,7 @@ func listFuncs() template.FuncMap {
 		"archiveList": newArchiveList,
 		"photoURL":    photos.URL,
 		"photoLine":   photos.Markdown,
+		"photoFolder": photoFolderOf,
 	}
 }
 
@@ -85,6 +86,7 @@ func textFuncs() template.FuncMap {
 		"day":      func(t time.Time) int { return t.Local().Day() },
 		"month":    func(t time.Time) string { return shortMonths[t.Local().Month()-1] },
 		"dayLabel": dayLabel,
+		"fullDay":  fullDay,
 		"count":    countOf,
 	}
 }
@@ -179,6 +181,14 @@ func dayLabelAt(t, now time.Time) string {
 		return shortDate(t)
 	}
 	return fmt.Sprintf("%d %s", t.Day(), shortMonths[t.Month()-1])
+}
+
+var weekdays = [...]string{"zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"}
+
+// fullDay formats a day like "zondag 20 december 2026".
+func fullDay(t time.Time) string {
+	t = t.Local()
+	return fmt.Sprintf("%s %d %s %d", weekdays[t.Weekday()], t.Day(), longMonths[t.Month()-1], t.Year())
 }
 
 // longDate formats a moment like "16 december 2026, 14:03".

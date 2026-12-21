@@ -452,7 +452,7 @@ button.tab { cursor: pointer; }
 
 .link-button { background: none; border: 0; padding: 0; color: var(--color-link); cursor: pointer; font: inherit; }
 
-input[type="text"], .move-search input, input[type="password"], input[type="number"], input[type="file"], select, textarea {
+input[type="text"], .move-search input, input[type="password"], input[type="number"], input[type="date"], input[type="file"], select, textarea {
   font: inherit; font-size: 1rem;
   min-height: var(--control-height);
   padding: 0.45rem 0.65rem;
@@ -870,6 +870,13 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .photo-folders svg { flex: none; color: var(--color-muted); }
 .photo-tiles { gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
 .photo-path { margin: 0 0 1rem; font-size: var(--text-small); color: var(--color-muted); }
+
+.photo-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem 0.75rem; }
+.photo-filter label { display: grid; gap: 0.2rem; flex: 0 1 10.5rem; min-width: 8.5rem; font-size: var(--text-small); color: var(--color-muted); }
+.photo-filter input { width: 100%; min-width: 0; }
+.photo-filter > a { display: inline-flex; align-items: center; min-height: var(--control-height); font-size: var(--text-small); }
+.photo-day { margin: 1.4rem 0 0.6rem; font-size: 1rem; }
+.photo-day::first-letter { text-transform: uppercase; }
 
 /* The dialog in the editor that picks a photo; full screen on a phone. */
 .photo-dialog {

@@ -12,11 +12,12 @@ type photoFolderData struct {
 	photos.Folder
 	Shown  []photos.Entry // the photos on this page
 	More   int            // the count for "Meer foto's"; 0 when all are shown
+	Filter photoFilter    // when on, its photos show instead of the folder
 	Picker bool
 }
 
-func newPhotoFolderData(folder photos.Folder, count int, picker bool) photoFolderData {
-	d := photoFolderData{Folder: folder, Picker: picker}
+func newPhotoFolderData(folder photos.Folder, filter photoFilter, count int) photoFolderData {
+	d := photoFolderData{Folder: folder, Filter: filter}
 	d.Shown = folder.Photos[:min(count, len(folder.Photos))]
 	if len(d.Shown) < len(folder.Photos) {
 		d.More = count + photosPerPage

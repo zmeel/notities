@@ -48,15 +48,6 @@
     <span class="file-names" data-file-names>of plak of sleep een bestand in de tekst</span>
     {{if $.PhotosOn}}<a class="button" href="/photos/" target="_blank" data-photo-picker>{{template "icon-photo"}}Foto uit Photos</a>{{end}}
   </p>
-  {{if $.PhotosOn}}
-    <dialog class="photo-dialog" data-photo-dialog aria-labelledby="photo-dialog-title">
-      <header class="photo-dialog-header">
-        <h2 id="photo-dialog-title">Foto uit Photos</h2>
-        <button type="button" class="link-button" data-photo-close>Sluiten</button>
-      </header>
-      <div class="photo-dialog-body" data-photo-body aria-live="polite"></div>
-    </dialog>
-  {{end}}
   <details class="note-look"{{if or .Data.OwnLook (gt $n.Columns 1)}} open{{end}}>
     <summary>Weergave van deze notitie</summary>
     <p class="hint">Standaard volgt de notitie de keuzes bij <a href="/settings">Instellingen</a>.</p>
@@ -86,4 +77,14 @@
     · zonder titel wordt de eerste regel de titel
   </p>
 </form>
+{{/* Outside the form above, because the date filter in it is a form too. */}}
+{{if $.PhotosOn}}
+  <dialog class="photo-dialog" data-photo-dialog aria-labelledby="photo-dialog-title">
+    <header class="photo-dialog-header">
+      <h2 id="photo-dialog-title">Foto uit Photos</h2>
+      <button type="button" class="link-button" data-photo-close>Sluiten</button>
+    </header>
+    <div class="photo-dialog-body" data-photo-body aria-live="polite"></div>
+  </dialog>
+{{end}}
 {{end}}

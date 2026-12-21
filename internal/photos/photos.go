@@ -6,13 +6,16 @@
 package photos
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path"
 	"slices"
 	"strings"
+	"time"
 )
 
 // Size is a version of a photo.
@@ -127,6 +130,46 @@ func sortedFolder(p string, entries []fs.DirEntry) Folder {
 
 func byName(a, b Entry) int {
 	return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+}
+
+// File is a photo as the disk knows it. A photo that changed has another
+// size or time.
+type File struct {
+	Path     string
+	Size     int64
+	Modified time.Time
+}
+
+// Files lists every photo in the library, in all folders. complete is false
+// when a folder could not be read, so photos may be missing from the list.
+func (l *Library) Files(ctx context.Context) (files []File, complete bool, err error) {
+	complete = true
+	err = fs.WalkDir(l.root.FS(), ".", func(p string, d fs.DirEntry, err error) error {
+		switch {
+		case ctx.Err() != nil:
+			return ctx.Err()
+		case err != nil && p == ".":
+			return fmt.Errorf("read photo library: %w", err)
+		case err != nil:
+			slog.Warn("read photo folder", "path", p, "error", err)
+			complete = false
+		case p != "." && hidden(d.Name()) && d.IsDir():
+			return fs.SkipDir
+		case d.Type().IsRegular() && IsPhoto(p) && !hidden(d.Name()):
+			files = appendFile(files, p, d)
+		}
+		return nil
+	})
+	return files, complete, err
+}
+
+// appendFile adds a photo; one that was just removed is left out.
+func appendFile(files []File, p string, d fs.DirEntry) []File {
+	info, err := d.Info()
+	if err != nil {
+		return files
+	}
+	return append(files, File{Path: p, Size: info.Size(), Modified: info.ModTime()})
 }
 
 // Photo opens photo p in the given size and returns its content type.
