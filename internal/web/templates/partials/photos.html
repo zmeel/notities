@@ -1,7 +1,7 @@
 {{/* A folder of the photo library: its folders, then its photos as tiles. With
      a period in the filter: the photos of those days, in all folders below.
      On the page a photo opens large; in the editor's dialog (.Picker) a
-     click puts it in the text, which data-photo-insert holds. */}}
+     click chooses it; data-photo-insert holds its line in the text. */}}
 {{define "photo-folder"}}
 <div class="photo-folder">
   {{if .Picker}}

@@ -892,6 +892,19 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 }
 .photo-dialog-header h2 { margin: 0; font-size: 1.05rem; }
 .photo-dialog-body { flex: 1; overflow-y: auto; padding: 1rem; }
+.photo-dialog-footer {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-hairline);
+  font-size: var(--text-small); color: var(--color-muted);
+}
+.photo-dialog-footer [data-photo-count] { flex: 1; }
+/* A chosen photo has a ring and its place in the text */
+.photo-tiles a[data-photo-place] { position: relative; outline: 3px solid var(--color-link); outline-offset: 1px; }
+.photo-tiles a[data-photo-place]::after {
+  content: attr(data-photo-place); position: absolute; top: 0.3rem; right: 0.3rem;
+  min-width: 1.5rem; padding: 0 0.35rem; border-radius: 999px; text-align: center;
+  background: var(--color-link); color: var(--color-on-link); font-size: var(--text-small); font-weight: 600; line-height: 1.5rem;
+}
 @media (max-width: 780px) {
   .photo-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; }
 }

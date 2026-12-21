@@ -352,9 +352,10 @@ iets aan de foto's te veranderen.
 
 Daarna:
 
-- In de editor staat **Foto uit Photos**: blader door de mappen en klik op een foto.
+- In de editor staat **Foto uit Photos**: blader door de mappen, klik op één of
+  meer foto's en dan op **Toevoegen**. Je keuze blijft staan als je een andere map opent.
   In de tekst komt een link, zoals `![IMG_6601](/photos/Vakantie%202023/IMG_6601.HEIC)`.
-  Kies je meer foto's achter elkaar, dan staan ze in de notitie als rij naast elkaar;
+  Kies je meer foto's, dan staan ze in de notitie als rij naast elkaar;
   een lege regel ertussen begint een nieuwe rij. Klik op een foto om haar groot te zien.
 - Zoeken op datum: vul **Van** en **Tot en met** in, of kies **Vandaag**, **Afgelopen
   7 dagen** of **Deze maand**. Notities zoekt in de map waar je bent en alle mappen

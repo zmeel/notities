@@ -799,7 +799,10 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - **Photos** (via **Afbeeldingen** → "Bladeren in Photos") toont de mappen en de foto's
   van een map als tegels, 240 per keer met **Meer foto's**.
 - In de editor staat de knop **Foto uit Photos**. Die opent een venster waarin je door
-  de mappen bladert; een klik op een foto zet de regel op de plek van de cursor. Het
+  de mappen bladert; een klik op een foto kiest haar, nog een klik haalt haar weer weg.
+  Gekozen foto's krijgen een nummer en blijven gekozen als je een andere map of periode
+  opent. **Toevoegen** zet ze samen, in die volgorde, op de plek van de cursor: regels
+  direct onder elkaar, dus naast elkaar in de notitie. **Wis keuze** begint opnieuw. Het
   venster onthoudt de laatste map. Zonder JavaScript opent de knop Photos in een nieuw
   tabblad.
 - Boven elke map, in het venster en op de pagina, staat een **datumfilter**: **Van** en
@@ -1118,6 +1121,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-20 | Label "Opvallend" bij een notitie met een kop Opvallend | Wens van de gebruiker. Nu Fail2Ban niet meer wordt vastgemaakt, laat het label op de hoofdpagina zien dat er iets te bekijken is. Het hangt aan de kop in de tekst en niet aan Fail2Ban zelf, dus zonder nieuwe kolom of instelling, en ook bruikbaar in eigen notities. Een kop in een codeblok telt ook mee; dat is eenvoudiger en komt in de praktijk niet voor. |
 | 2026-12-20 | Kleuren in codeblokken met een eigen, kleine kleurder (`markdown.Highlight`) | Wens van de gebruiker, die koos tussen deze, Chroma en highlight.js. Geen nieuwe dependency en geen JavaScript; de kleuren komen uit de server, dus ook in de voorbeeldweergave van de editor. Hij leest de code van links naar rechts in plaats van haar te ontleden, voor de talen uit de notities (shell, YAML, Go, Python, JavaScript, JSON, SQL, Dockerfile); een bijzonder geval kan een verkeerde kleur krijgen, maar de tekst blijft altijd gelijk. De kleuren zijn CSS-variabelen met minstens 4,5:1 contrast in licht en donker. |
 | 2026-12-21 | Datumfilter voor foto's, op opnamedatum, met een lijst in de database (`photo_dates`) | Wens van de gebruiker: zoeken in alle submappen zonder te bladeren. De wijzigingsdatum van een bestand klopt vaak niet na kopiëren of bewerken, en alle foto's openen bij elke zoekopdracht is te traag. De app leest EXIF zelf (JPEG en de boxen van HEIC), alleen de datum, zonder nieuwe dependency. De lijst is altijd opnieuw te maken uit de foto's. |
+| 2026-12-21 | Meer foto's tegelijk kiezen in **Foto uit Photos** | Wens van de gebruiker. Een klik kiest in plaats van meteen toe te voegen; één foto kost daardoor een klik meer. De nummers laten de volgorde in de tekst zien. |
 
 ## 10. Open vragen
 

@@ -747,8 +747,8 @@ function registerServiceWorker() {
 }
 
 // setupPhotoPicker opens Synology Photos in a dialog in the editor. A click
-// on a folder opens it in the dialog; a click on a photo puts it in the text
-// as an image. Without JavaScript the button opens the folders in a new tab.
+// on a folder opens it in the dialog; a click on a photo chooses it. Without
+// JavaScript the button opens the folders in a new tab.
 function setupPhotoPicker() {
   const button = document.querySelector("[data-photo-picker]");
   const dialog = document.querySelector("[data-photo-dialog]");
@@ -764,8 +764,57 @@ function setupPhotoPicker() {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  body.addEventListener("click", (event) => pickPhoto(event, dialog, body, editor));
+  body.addEventListener("click", (event) => openPhotoLink(event, body));
   body.addEventListener("submit", (event) => filterPhotos(event, body));
+  setupPhotoChoice(dialog, body, editor);
+}
+
+// setupPhotoChoice keeps the photos that were clicked, also when another
+// folder or period opens, and puts them in the text together. They are on
+// lines right below each other, so the note shows them side by side.
+function setupPhotoChoice(dialog, body, editor) {
+  const chosen = new Set(); // the line in the text of each photo, in order
+  const show = () => showPhotoChoice(dialog, chosen);
+  const clear = () => { chosen.clear(); show(); };
+  body.addEventListener("photoload", show);
+  body.addEventListener("click", (event) => { if (togglePhoto(event, chosen)) show(); });
+  body.addEventListener("keydown", (event) => {
+    if (event.key === " " && togglePhoto(event, chosen)) show();
+  });
+  dialog.querySelector("[data-photo-clear]").addEventListener("click", clear);
+  dialog.querySelector("[data-photo-add]").addEventListener("click", () => {
+    dialog.close();
+    insertAtCursor(editor, [...chosen].join("\n"));
+    clear();
+  });
+}
+
+// togglePhoto chooses the photo of an event or takes it back, and tells
+// whether there was one.
+function togglePhoto(event, chosen) {
+  const line = event.target.closest("a")?.dataset.photoInsert;
+  if (!line) return false;
+  event.preventDefault();
+  if (!chosen.delete(line)) chosen.add(line);
+  return true;
+}
+
+// showPhotoChoice numbers the chosen photos in the order they will have in
+// the text, and says below how many there are.
+function showPhotoChoice(dialog, chosen) {
+  const order = [...chosen];
+  for (const tile of dialog.querySelectorAll("[data-photo-insert]")) {
+    const place = order.indexOf(tile.dataset.photoInsert) + 1;
+    tile.setAttribute("role", "button"); // here it is no link: it chooses
+    tile.setAttribute("aria-pressed", String(place > 0));
+    tile.toggleAttribute("data-photo-place", place > 0);
+    if (place) tile.dataset.photoPlace = place;
+  }
+  const count = order.length;
+  dialog.querySelector("[data-photo-count]").textContent =
+    count === 0 ? "Klik op de foto's die je wilt toevoegen." : count === 1 ? "1 foto gekozen" : `${count} foto's gekozen`;
+  dialog.querySelector("[data-photo-clear]").hidden = count === 0;
+  dialog.querySelector("[data-photo-add]").disabled = count === 0;
 }
 
 // filterPhotos shows the photos of the chosen period in the dialog.
@@ -775,17 +824,12 @@ function filterPhotos(event, body) {
   loadPhotoFolder(body, `${event.target.getAttribute("action")}?${period}`);
 }
 
-function pickPhoto(event, dialog, body, editor) {
-  const link = event.target.closest("a");
+// openPhotoLink opens a folder or period in the dialog.
+function openPhotoLink(event, body) {
+  const link = event.target.closest("a[data-photo-nav]");
   if (!link) return;
-  if (link.dataset.photoInsert) {
-    event.preventDefault();
-    dialog.close();
-    insertAtCursor(editor, link.dataset.photoInsert);
-  } else if (link.hasAttribute("data-photo-nav")) {
-    event.preventDefault();
-    loadPhotoFolder(body, link.getAttribute("href"), link.hasAttribute("data-photo-more"));
-  }
+  event.preventDefault();
+  loadPhotoFolder(body, link.getAttribute("href"), link.hasAttribute("data-photo-more"));
 }
 
 // setupImageZoom opens an image in a note large in a new tab, because the
@@ -812,6 +856,7 @@ async function loadPhotoFolder(body, url, keepScroll = false) {
     return;
   }
   body.innerHTML = await response.text();
+  body.dispatchEvent(new Event("photoload"));
   if (!keepScroll) body.scrollTop = 0;
   writeStorage(PHOTO_FOLDER_KEY, url.split("?")[0]);
 }
