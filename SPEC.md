@@ -268,8 +268,8 @@ Dit moet heel makkelijk zijn, want na de import moeten honderden notities een pl
   zwaarder dan inhoud.
 - Elk woord matcht ook als begin van een woord: "verbouw" vindt "verbouwing".
 - Hoofdletters en accenten maken niet uit.
-- Een woord met `#` vindt alleen notities met precies die tag: `#erik` vindt geen notitie
-  waarin alleen de naam Erik staat. Heeft geen notitie die tag (bijvoorbeeld omdat je nog
+- Een woord met `#` vindt alleen notities met precies die tag: `#sam` vindt geen notitie
+  waarin alleen de naam Sam staat. Heeft geen notitie die tag (bijvoorbeeld omdat je nog
   typt), dan telt het als gewoon woord.
 - Resultaten tonen: titel, onderwerp-pad, en een stukje tekst met de gevonden
   woorden gemarkeerd.
@@ -1006,6 +1006,9 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   zonder JavaScript, en altijd dicht begint. Daarin per regel: onderwerp (het hele pad),
   verplaatsen, tags (een klik zoekt de notities met die tag), gewijzigd (link naar de
   geschiedenis), gemaakt, bijlage toevoegen (niet bij een linknotitie) en verwijderen.
+  Een regel met alleen tags staat daarom niet in de getoonde tekst (ook niet in het
+  voorbeeld van de editor en op kaarten); een tag in een zin, lijst of codeblok wel. De
+  tekst zelf verandert niet: bij Bewerken staat de regel er gewoon.
   Binnen het blok klapt niets meer open. Onder de tekst staan alleen de bijlagen en
   **Links naar deze notitie**, omdat die bij het lezen horen.
 - **Hoofdpagina**: vlakken in zachte kleuren (mint, beige, lavendel, olijf,
@@ -1148,6 +1151,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-23 | Uitklapbaar blok **Eigenschappen** onder de titel in plaats van de balk onder de notitie | Wens van de gebruiker. Alles over de notitie staat zo bij elkaar en is te vinden zonder te scrollen; dicht kost het één regel. Alleen het blok zelf klapt open. Bijlagen en links naar de notitie blijven onder de tekst: in een dicht blok zie je niet dat ze er zijn. |
 | 2026-12-23 | Verwijderen vraagt bevestiging op een eigen pagina | De knop staat nu tussen andere knoppen en verwijderen is definitief. Een venster van de browser werkt niet zonder JavaScript; een pagina wel. |
 | 2026-12-23 | Zoeken op `#tag` vindt alleen notities met die tag | Een tag bij Eigenschappen is een link naar zoeken, en die moet geen notities tonen waarin het woord toevallig staat. |
+| 2026-12-23 | Regels met alleen tags worden niet getoond bij het lezen | Wens van de gebruiker. Tags op of boven de titelregel vielen al weg en tags eronder niet, dus de ene notitie toonde ze en de andere niet. Nu staan losse tags altijd alleen bij Eigenschappen. Een tag in een zin blijft staan, anders klopt de zin niet. |
 
 ## 10. Open vragen
 

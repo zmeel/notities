@@ -26,16 +26,17 @@ func DisplayTitle(title, content string) string {
 // text or a heading becomes the title and is left out of the body, so it
 // is not shown twice. A list item, quote or long line stays in the body:
 // removing it would lose text or change the order of task checkboxes.
+// Lines with only tags are left out too: the page shows those tags apart.
 func TitleAndBody(title, content string) (string, string) {
 	if title = strings.TrimSpace(title); title != "" {
-		return title, content
+		return title, WithoutTagLines(content)
 	}
 	first, rest := splitFirstLine(content)
 	plain := PlainText(first)
 	if listOrQuote.MatchString(first) || utf8.RuneCountInString(plain) > titleLength {
-		return shorten(plain, titleLength), content
+		return shorten(plain, titleLength), WithoutTagLines(content)
 	}
-	return plain, rest
+	return plain, WithoutTagLines(rest)
 }
 
 // Summary returns a short piece of plain text to show below a title in a

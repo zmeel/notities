@@ -337,6 +337,7 @@ langzaam vol.
 - **Eigenschappen** (klik op de regel onder de titel van een notitie): het onderwerp, de
   tags en de datums, en daar verplaats je de notitie, voeg je een bijlage toe of
   verwijder je haar. Een klik op een tag zoekt alle notities met die tag.
+  Een regel met alleen tags zie je daarom niet in de tekst, wel bij het bewerken.
 - **Geschiedenis** (tabblad bij een notitie, of de datum bij Eigenschappen):
   eerdere versies bekijken, vergelijken en terugzetten. Een versie wordt bewaard als
   je een notitie wijzigt die minstens tien minuten rust heeft gehad.

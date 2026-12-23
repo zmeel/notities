@@ -10,6 +10,7 @@ import (
 	"unicode"
 
 	"github.com/zmeel/notities/internal/linknote"
+	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -67,7 +68,7 @@ func (s *Server) linkView(ctx context.Context, note store.Note) (*linkView, erro
 	previews, err := s.store.LinkPreviews(ctx, linkURLs(links))
 	view := &linkView{NoteID: note.ID}
 	view.Unread, view.Read = sortLinkCards(links, previews)
-	intro, introErr := s.renderLinked(ctx, rest, note.TopicID)
+	intro, introErr := s.renderLinked(ctx, markdown.WithoutTagLines(rest), note.TopicID)
 	view.Intro = intro
 	tabs, tabsErr := s.linkNoteTabs(ctx, note.ID)
 	view.Notes = tabs

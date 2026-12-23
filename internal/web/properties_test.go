@@ -38,10 +38,22 @@ func TestDeletingAsksFirst(t *testing.T) {
 
 func TestTagLinkFindsOnlyNotesWithTheTag(t *testing.T) {
 	app := loggedIn(t)
-	app.note(0, "# Met label\nOver #erik")
-	app.note(0, "# Zonder label\nErik belde.")
-	_, body := app.get("/search?q=" + url.QueryEscape("#erik"))
+	app.note(0, "# Met label\nOver #sam")
+	app.note(0, "# Zonder label\nSam belde.")
+	_, body := app.get("/search?q=" + url.QueryEscape("#sam"))
 	if !strings.Contains(body, "Met label") || strings.Contains(body, "Zonder label") {
 		t.Error("searching a tag must find only the notes with that tag")
 	}
+}
+
+func TestLinesWithOnlyTagsAreNotShown(t *testing.T) {
+	app := loggedIn(t)
+	id := app.note(0, "# Polis\nVraag #sam ernaar.\n\n#auto #verzekering")
+	_, body := app.get(noteURL(id))
+	expectPage(t, http.StatusOK, body, http.StatusOK, "Vraag #sam ernaar.", `">#auto</a>`, `">#verzekering</a>`)
+	if strings.Contains(body, "#auto #verzekering") {
+		t.Error("the line with only tags is shown in the text")
+	}
+	_, body = app.get(noteURL(id) + "/edit")
+	expectPage(t, http.StatusOK, body, http.StatusOK, "#auto #verzekering")
 }

@@ -98,6 +98,8 @@ func TestTitleAndBody(t *testing.T) {
 		{"", "\nBandenspanning #fiets\n4 bar", "Bandenspanning", "4 bar"},
 		{"", "- [ ] melk\n- [ ] brood", "melk", "- [ ] melk\n- [ ] brood"},
 		{"", "> citaat", "citaat", "> citaat"},
+		{"", "Polis\nIn de map\n\n#sam #auto/polis", "Polis", "In de map\n"},
+		{"Polis", "#sam\nVraag #sam ernaar", "Polis", "Vraag #sam ernaar"},
 		{"", long, "woord woord woord woord woord woord woord woord woord woord woord woord woord w…", long},
 		{"", "", "", ""},
 	}
