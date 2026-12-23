@@ -154,7 +154,10 @@ func (s *Store) updateNote(ctx context.Context, id int64, in NoteInput, alwaysKe
 		if err := saveLinks(ctx, tx, id, in.Title, in.Content); err != nil {
 			return err
 		}
-		return replaceTags(ctx, tx, id, in.Tags)
+		if err := replaceTags(ctx, tx, id, in.Tags); err != nil {
+			return err
+		}
+		return saveLinkTags(ctx, tx, id, in.Content)
 	})
 }
 

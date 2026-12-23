@@ -18,6 +18,7 @@ func (s *Server) linkRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /links/image/{hash}", s.linkImage)
 	mux.HandleFunc("POST /notes/{id}/links/read", s.markLinkRead)
 	mux.HandleFunc("POST /notes/{id}/links/move", s.moveLink)
+	mux.HandleFunc("POST /notes/{id}/links/tags", s.tagLink)
 	mux.HandleFunc("POST /notes/{id}/links/delete", s.deleteLink)
 }
 

@@ -2,6 +2,8 @@ package linknote
 
 import (
 	"errors"
+	"reflect"
+	"slices"
 	"testing"
 	"time"
 )
@@ -16,14 +18,16 @@ func TestLineAndParseRoundTrip(t *testing.T) {
 		{URL: "https://example.com/a_(b)", Title: "Focaccia [snel] \\ lekker", Added: day("2026-12-17")},
 		{URL: "https://example.com/b", Title: "B", Comment: "voor\nzaterdag", Read: true, Added: day("2026-12-16")},
 		{URL: "https://example.com/c", Added: day("2026-12-15")},
+		{URL: "https://example.com/d", Title: "D", Comment: "met #oven maken", Tags: []string{"lekker", "eten/snel"}, Added: day("2026-12-14")},
+		{URL: "https://example.com/e", Title: "E", Tags: []string{"lekker"}, Added: day("2026-12-14")},
 	}
 	got, rest := Parse(appendAll("Intro\n", links))
-	if rest != "Intro" || len(got) != 3 {
+	if rest != "Intro" || len(got) != len(links) {
 		t.Fatalf("Parse = %v, %q", got, rest)
 	}
 	links[1].Comment, links[2].Title = "voor zaterdag", "https://example.com/c"
 	for i := range links {
-		if got[i] != links[i] {
+		if !reflect.DeepEqual(got[i], links[i]) {
 			t.Errorf("link %d = %+v, want %+v", i, got[i], links[i])
 		}
 	}
@@ -58,5 +62,21 @@ func TestSetReadAndRemove(t *testing.T) {
 	}
 	if _, err := SetRead(content, "https://b", true); !errors.Is(err, ErrNotFound) {
 		t.Errorf("SetRead of an unknown link: %v", err)
+	}
+}
+
+func TestSetTagsAndHasTags(t *testing.T) {
+	content := "#bewaren\n" + Line(Link{URL: "https://a", Title: "Top #1", Comment: "voor #zaterdag bij oma", Added: day("2026-12-17")})
+	content, err := SetTags(content, "https://a", []string{"lekker", "snel"})
+	link, _ := Find(content, "https://a")
+	if err != nil || link.Comment != "voor #zaterdag bij oma" || !link.HasTags([]string{"Lekker", "zaterdag"}) || link.HasTags([]string{"lekker", "1"}) {
+		t.Errorf("SetTags: %+v, %v", link, err)
+	}
+	if got := Tags(content); !slices.Equal(got, []string{"bewaren", "lekker", "snel", "zaterdag"}) {
+		t.Errorf("Tags = %v", got)
+	}
+	content, _ = SetTags(content, "https://a", nil)
+	if link, _ = Find(content, "https://a"); len(link.Tags) != 0 {
+		t.Errorf("tags left: %v", link.Tags)
 	}
 }

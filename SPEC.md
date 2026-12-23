@@ -690,18 +690,24 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   worden zo nodig gemaakt. Een link die al in een linknotitie staat, komt er niet
   nog een keer bij (antwoord `200` in plaats van `201`, met `message`).
 - Een linknotitie is een gewone notitie met `kind = 'links'`. Elke link is één regel:
-  `- [ ] 2026-12-17 · [Titel](<https://…>) · opmerking`; een vinkje betekent gelezen.
+  `- [ ] 2026-12-17 · [Titel](<https://…>) · opmerking #tag`; een vinkje betekent gelezen.
   De voorbeelden staan apart in `link_previews`, per adres.
 - De pagina van een linknotitie toont bovenaan alle linknotities met het aantal
   ongelezen links (de inbox eerst) en een knop voor een nieuwe linknotitie. Daaronder
   de ongelezen links als kaartjes, de nieuwste eerst, en ingeklapt "Gelezen (n)".
+- **Tags per link**: "Tags…" op de kaart opent een veld voor een of meer tags,
+  met of zonder `#`, met spaties of komma's ertussen. Het veld vervangt alle tags van de
+  link; leeg haalt ze weg. Tags staan achteraan de regel en gaan mee bij verplaatsen. De
+  linknotitie zelf krijgt de tags van al haar links (een `#` in een paginatitel telt niet).
+  Een klik op een tag zoekt erop: de zoekpagina toont dan onder "Links" de links met die
+  tag uit alle linknotities, ook de gelezen.
 - Per link: afvinken of terugzetten, verplaatsen naar een andere linknotitie of naar
   een nieuwe (die komt in het onderwerp "Links"), en verwijderen. Links verdwijnen
   nooit vanzelf.
 - Het vakje heeft het woord "gelezen?" eronder. Verplaatsen zit achter een uitklapper
   "Verplaatsen…", zodat een kaart rustig blijft. Het verplaatsen van de linknotitie
   zelf naar een ander onderwerp staat bij **Eigenschappen**, zoals bij elke notitie.
-- Afvinken, verplaatsen en verwijderen zijn geen bewerking: geen versie en
+- Afvinken, tags wijzigen, verplaatsen en verwijderen zijn geen bewerking: geen versie en
   `updated_at` blijft gelijk. Linknotities tellen niet mee bij Openstaande taken.
 - Op een onderwerppagina toont het blok van een linknotitie hoeveel links er te lezen
   zijn en de drie nieuwste titels.
@@ -896,6 +902,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /links/new` | Nieuwe linknotitie maken |
 | `GET /links/image/{sha256}` | Afbeelding van een linkvoorbeeld |
 | `POST /notes/{id}/links/read` | Link afvinken of terugzetten |
+| `POST /notes/{id}/links/tags` | Tags van een link vervangen |
 | `POST /notes/{id}/links/move` | Link verplaatsen naar een andere of nieuwe linknotitie |
 | `POST /notes/{id}/links/delete` | Link verwijderen |
 | `POST /theme` | Licht of donker thema kiezen op dit apparaat, en terug naar de pagina |
@@ -1152,6 +1159,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-23 | Verwijderen vraagt bevestiging op een eigen pagina | De knop staat nu tussen andere knoppen en verwijderen is definitief. Een venster van de browser werkt niet zonder JavaScript; een pagina wel. |
 | 2026-12-23 | Zoeken op `#tag` vindt alleen notities met die tag | Een tag bij Eigenschappen is een link naar zoeken, en die moet geen notities tonen waarin het woord toevallig staat. |
 | 2026-12-23 | Regels met alleen tags worden niet getoond bij het lezen | Wens van de gebruiker. Tags op of boven de titelregel vielen al weg en tags eronder niet, dus de ene notitie toonde ze en de andere niet. Nu staan losse tags altijd alleen bij Eigenschappen. Een tag in een zin blijft staan, anders klopt de zin niet. |
+| 2026-12-23 | Tags van een link staan achteraan zijn regel in de linknotitie | Wens van de gebruiker (`#lekker` bij een recept). Zo blijft de tekst van de notitie de enige bron: geen extra tabel, en de tags gaan mee bij verplaatsen, exporteren en bewerken. Zoeken op een tag toont de links zelf, want een linknotitie met veel links zegt te weinig. |
 
 ## 10. Open vragen
 

@@ -21,6 +21,14 @@ func SetRead(content, url string, read bool) (string, error) {
 	})
 }
 
+// SetTags replaces the tags of the link with this address.
+func SetTags(content, url string, tags []string) (string, error) {
+	return replaceLine(content, url, func(link Link) []string {
+		link.Tags = tags
+		return []string{Line(link)}
+	})
+}
+
 // Remove takes the line of the link out of the text and returns the link.
 func Remove(content, url string) (string, Link, error) {
 	var removed Link

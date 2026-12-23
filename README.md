@@ -107,6 +107,9 @@ in het onderwerp **Links**, met de titel, een korte beschrijving en de afbeeldin
 de pagina. Daar vink je links af als je ze gelezen hebt, verplaats je ze naar een
 eigen linknotitie (zoals *Recepten*) of verwijder je ze. `/links` opent de inbox.
 
+Met **Tags…** op de kaart geef je een link een of meer tags, zoals `#lekker`. Klik op de
+tag, of zoek op `#lekker`, en je ziet alle links en notities met die tag.
+
 Je hebt het links-token nodig (`NOTITIES_LINKS_TOKEN`, zie hieronder) en het
 https-adres van Notities, thuis en onderweg hetzelfde. Zet je Cloudflare Access ervoor,
 maak dan een uitzondering voor het pad `/api/links` (zie [Bereikbaar via HTTPS](#bereikbaar-via-https)):

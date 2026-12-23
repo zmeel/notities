@@ -1,6 +1,9 @@
 package markdown
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestWithoutTagLines(t *testing.T) {
 	cases := []struct{ name, content, want string }{
@@ -15,6 +18,18 @@ func TestWithoutTagLines(t *testing.T) {
 	for _, c := range cases {
 		if got := WithoutTagLines(c.content); got != c.want {
 			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+func TestReadTags(t *testing.T) {
+	tags, bad := ReadTags(" #lekker, snel  Lekker #eten/oven ")
+	if bad != "" || !slices.Equal(tags, []string{"lekker", "snel", "eten/oven"}) {
+		t.Errorf("ReadTags = %v, %q", tags, bad)
+	}
+	for _, word := range []string{"mac&cheese", "#", "a#b"} {
+		if _, bad := ReadTags("goed " + word); bad != word {
+			t.Errorf("ReadTags(%q): bad = %q", word, bad)
 		}
 	}
 }

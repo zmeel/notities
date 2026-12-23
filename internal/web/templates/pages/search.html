@@ -14,8 +14,12 @@
     <ul class="topic-matches">
       {{range .}}{{template "topic-match" (topicMatch $.Tree .)}}{{end}}
     </ul>
-    <h2 class="list-heading">Notities</h2>
   {{end}}
+  {{with .Data.Links}}
+    <h2 class="list-heading">Links</h2>
+    <ul class="link-list">{{range .}}{{template "link-match" .}}{{end}}</ul>
+  {{end}}
+  {{if or .Data.Topics .Data.Links}}<h2 class="list-heading">Notities</h2>{{end}}
   {{if or .Data.Results .Data.TopicID}}
   <nav class="filter-pills" aria-label="Zoeken in">
     <a href="/search?q={{.Data.Query}}"{{if not .Data.TopicID}} aria-current="page"{{end}}>Alles</a>
@@ -51,6 +55,8 @@
         {{end}}
       </ul>
     </form>
+  {{else if .Data.Links}}
+    <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de links hierboven.</p>
   {{else if .Data.Topics}}
     <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de onderwerpen hierboven.</p>
   {{else}}
@@ -80,13 +86,18 @@
       {{template "topic-mark" .Mark}}<span class="quick-title">{{.Path}}</span><span class="quick-meta">onderwerp</span>
     </a>
   {{end}}{{end}}
+  {{range .Data.Links}}
+    <a class="quick-item" role="option" href="{{.Link.URL}}" target="_blank" rel="noopener noreferrer">
+      <span class="quick-title">{{.Link.Title}} ↗</span><span class="quick-meta">link in {{title .Note}}</span>
+    </a>
+  {{end}}
   {{range .Data.Results}}
     <a class="quick-item" role="option" href="/notes/{{.ID}}">
       {{template "topic-mark" (mark $.Tree .TopicID)}}<span class="quick-title">{{title .Note}}</span>
       <span class="quick-meta">{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</span>
     </a>
   {{end}}
-  {{if not (or .Data.Topics .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
+  {{if not (or .Data.Topics .Data.Links .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
   <a class="quick-item quick-all" role="option" href="/search?q={{.Data.Query}}">Alle resultaten voor “{{.Data.Query}}” →</a>
 </div>
 {{end}}

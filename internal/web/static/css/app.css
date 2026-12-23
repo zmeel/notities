@@ -1104,6 +1104,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .link-comment { margin: 0 0 0.35rem; font-size: 0.9rem; font-style: italic; }
+.link-tags { margin: 0.5rem 0 0.35rem; font-size: var(--text-small); }
 .link-actions { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; margin-top: 0.5rem; font-size: var(--text-small); color: var(--color-muted); }
 .link-move { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .link-move select, .link-move input[type="text"] { font-size: var(--text-small); min-height: 2rem; padding: 0.2rem 0.45rem; max-width: 12rem; }
@@ -1489,7 +1490,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .link-check { width: 1.75rem; height: 1.75rem; }
   .panel-more a, .panel-meta a { display: inline-block; padding-block: 0.55rem; }
   .link-actions .link-button, .link-actions a { min-height: 2.75rem; }
-  .link-move select, .link-move input[type="text"], .link-move .button { font-size: 1rem; min-height: 2.75rem; max-width: none; flex: 1 1 10rem; }
+  .link-move select, .link-move input[type="text"], .link-move .button { font-size: 1rem; min-height: 2.75rem; min-width: 0; max-width: 100%; flex: 1 1 10rem; }
+  .link-more { min-width: 0; }
   .link-more summary { min-height: 2.75rem; display: flex; align-items: center; }
   .view > .breadcrumb { display: none; }
   .tabs .tab-history:not([aria-current]) { display: none; } /* in the menu behind "⋯" */

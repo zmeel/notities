@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/zmeel/notities/internal/linknote"
 	"github.com/zmeel/notities/internal/markdown"
 )
 
@@ -90,5 +91,21 @@ func saveContent(ctx context.Context, tx *sql.Tx, id int64, title, content strin
 	if _, err := tx.ExecContext(ctx, `UPDATE notes SET content = ? WHERE id = ?`, content, id); err != nil {
 		return fmt.Errorf("change note %d: %w", id, err)
 	}
-	return saveLinks(ctx, tx, id, title, content)
+	if err := saveLinks(ctx, tx, id, title, content); err != nil {
+		return err
+	}
+	return saveLinkTags(ctx, tx, id, content)
+}
+
+// saveLinkTags gives a link note the tags of its links. Other notes keep
+// the tags they have.
+func saveLinkTags(ctx context.Context, tx *sql.Tx, id int64, content string) error {
+	var kind string
+	if err := tx.QueryRowContext(ctx, `SELECT kind FROM notes WHERE id = ?`, id).Scan(&kind); err != nil {
+		return fmt.Errorf("look up kind of note %d: %w", id, err)
+	}
+	if kind != KindLinks {
+		return nil
+	}
+	return replaceTags(ctx, tx, id, linknote.Tags(content))
 }

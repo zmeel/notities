@@ -2,7 +2,9 @@ package markdown
 
 import (
 	"regexp"
+	"slices"
 	"strings"
+	"unicode"
 )
 
 // tagName is a tag without its "#".
@@ -16,6 +18,11 @@ var tagPattern = regexp.MustCompile(`(^|[\s(\[])#(` + tagName + `)`)
 // tagLine matches a line with nothing but tags. Four spaces in front would
 // make it code.
 var tagLine = regexp.MustCompile(`^ {0,3}#` + tagName + `(?:,?\s+#` + tagName + `)*\s*$`)
+
+// trailingTags matches the tags that end a text.
+var trailingTags = regexp.MustCompile(`(?:^|\s)#` + tagName + `(?:,?\s+#` + tagName + `)*\s*$`)
+
+var wholeTag = regexp.MustCompile(`^` + tagName + `$`)
 
 var inlineCode = regexp.MustCompile("`[^`]*`")
 
@@ -60,4 +67,34 @@ func WithoutTagLines(content string) string {
 		}
 	}
 	return strings.Join(kept, "\n")
+}
+
+// CutTrailingTags splits a line of text from the tags at its end.
+func CutTrailingTags(text string) (rest string, tags []string) {
+	at := trailingTags.FindStringIndex(text)
+	if at == nil {
+		return strings.TrimSpace(text), nil
+	}
+	return strings.TrimSpace(text[:at[0]]), Tags(text[at[0]:])
+}
+
+// ReadTags reads tags typed in a field, with or without "#", with spaces or
+// commas in between. It returns the first word that cannot be a tag as bad.
+func ReadTags(input string) (tags []string, bad string) {
+	words := strings.FieldsFunc(input, func(r rune) bool { return r == ',' || unicode.IsSpace(r) })
+	for _, word := range words {
+		tag := strings.Trim(strings.TrimPrefix(word, "#"), "/-")
+		if !wholeTag.MatchString(tag) {
+			return nil, word
+		}
+		if !HasTag(tags, tag) {
+			tags = append(tags, tag)
+		}
+	}
+	return tags, ""
+}
+
+// HasTag reports whether tag is one of the tags, ignoring case.
+func HasTag(tags []string, tag string) bool {
+	return slices.ContainsFunc(tags, func(t string) bool { return strings.EqualFold(t, tag) })
 }

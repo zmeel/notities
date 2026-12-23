@@ -50,17 +50,23 @@
       <span class="link-check-text" aria-hidden="true">{{if $link.Read}}gelezen{{else}}gelezen?{{end}}</span>
     </button>
   </form>
-  {{with .Card.Preview.ImageSHA256}}
-    <img class="link-thumb" src="/links/image/{{.}}" alt="" loading="lazy">
-  {{else}}
-    <span class="link-thumb link-thumb-empty" aria-hidden="true">{{.Card.Initial}}</span>
-  {{end}}
+  {{template "link-thumb" .Card}}
   <div class="link-body">
     <a class="link-title" href="{{$link.URL}}" target="_blank" rel="noopener noreferrer">{{$link.Title}} <span aria-hidden="true">↗</span></a>
     <p class="link-site">{{with .Card.Preview.Site}}{{.}} · {{end}}{{date $link.Added}}</p>
     {{with .Card.Preview.Description}}<p class="link-desc">{{.}}</p>{{end}}
     {{with $link.Comment}}<p class="link-comment">“{{.}}”</p>{{end}}
+    {{template "link-tags" $link}}
     <div class="link-actions">
+      <details class="link-more">
+        <summary>Tags…</summary>
+        <form method="post" action="/notes/{{$id}}/links/tags" class="link-move">
+          <input type="hidden" name="url" value="{{$link.URL}}">
+          <input type="text" name="tags" value="{{range $i, $tag := $link.Tags}}{{if $i}} {{end}}#{{$tag}}{{end}}"
+            placeholder="#lekker #snel" aria-label="Tags van {{$link.Title}}" autocapitalize="none" autocomplete="off">
+          <button type="submit" class="button">Bewaren</button>
+        </form>
+      </details>
       <details class="link-more">
         <summary>Verplaatsen…</summary>
         <form method="post" action="/notes/{{$id}}/links/move" class="link-move">
@@ -78,6 +84,31 @@
         <button type="submit" class="link-button">Verwijderen</button>
       </form>
     </div>
+  </div>
+</li>
+{{end}}
+
+{{define "link-thumb"}}
+{{with .Preview.ImageSHA256}}
+  <img class="link-thumb" src="/links/image/{{.}}" alt="" loading="lazy">
+{{else}}
+  <span class="link-thumb link-thumb-empty" aria-hidden="true">{{.Initial}}</span>
+{{end}}
+{{end}}
+
+{{define "link-tags"}}
+{{with .Tags}}<p class="property-tags link-tags">{{range .}}<a class="property-tag" href="/search?q=%23{{.}}" title="Alles met deze tag">#{{.}}</a>{{end}}</p>{{end}}
+{{end}}
+
+{{/* A link in the search results: to open, not to change. */}}
+{{define "link-match"}}
+<li class="link-card">
+  {{template "link-thumb" .}}
+  <div class="link-body">
+    <a class="link-title" href="{{.Link.URL}}" target="_blank" rel="noopener noreferrer">{{.Link.Title}} <span aria-hidden="true">↗</span></a>
+    <p class="link-site">{{with .Preview.Site}}{{.}} · {{end}}{{date .Link.Added}} · in <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></p>
+    {{with .Link.Comment}}<p class="link-comment">“{{.}}”</p>{{end}}
+    {{template "link-tags" .Link}}
   </div>
 </li>
 {{end}}

@@ -39,6 +39,7 @@ type searchData struct {
 	Query   string
 	TopicID int64
 	Results []store.SearchResult
+	Links   []linkMatch        // links with the tags in the query
 	Topics  []*store.TopicNode // topics whose name matches the query
 	Roots   []*store.TopicNode // main topics with results, for the filter
 	Back    string
@@ -55,11 +56,15 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		tree, err = s.store.Tree(r.Context())
 	}
+	var links []linkMatch
+	if err == nil {
+		links, err = s.matchingLinks(r.Context(), tree, query, topicID)
+	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	data := searchData{Query: query, TopicID: topicID, Results: results, Back: searchURL(r.URL.Query()),
+	data := searchData{Query: query, TopicID: topicID, Results: results, Links: links, Back: searchURL(r.URL.Query()),
 		Topics: matchingTopics(tree, query, maxTopicMatches), Roots: resultRoots(tree, results)}
 	s.showSearch(w, r, tree, data)
 }
@@ -69,6 +74,7 @@ func (s *Server) showSearch(w http.ResponseWriter, r *http.Request, tree *store.
 	switch {
 	case r.URL.Query().Get("quick") == "1":
 		data.Topics = data.Topics[:min(quickTopics, len(data.Topics))]
+		data.Links = data.Links[:min(quickLinks, len(data.Links))]
 		data.Results = data.Results[:min(quickNotes, len(data.Results))]
 		s.execute(w, r, "search", "quick", &page{LoggedIn: true, Tree: tree, Data: data}, http.StatusOK)
 	case r.URL.Query().Get("partial") == "1":

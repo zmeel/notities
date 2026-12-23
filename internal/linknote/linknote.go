@@ -1,9 +1,9 @@
 // Package linknote reads and writes the lines of a link note. Each link is
 // one Markdown task line, so the note stays readable as plain text:
 //
-//   - [ ] 2026-12-17 · [Title of the page](<https://example.com/page>) · comment
+//   - [ ] 2026-12-17 · [Title of the page](<https://example.com/page>) · comment #tag
 //
-// A ticked box means the link has been read. Other lines are left alone.
+// A ticked box means the link has been read. Tags end the line. Other lines are left alone.
 package linknote
 
 import (
@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/zmeel/notities/internal/markdown"
 )
 
 // ErrNotFound means the note has no line with that link.
@@ -26,6 +28,7 @@ type Link struct {
 	URL     string
 	Title   string
 	Comment string
+	Tags    []string  // the tags at the end of the line, without "#"
 	Added   time.Time // the day it came in
 	Read    bool
 }
@@ -42,10 +45,18 @@ func Line(link Link) string {
 	}
 	line := "- " + box + " " + link.Added.Format(dateFormat) + separator +
 		"[" + escapeTitle(title) + "](<" + link.URL + ">)"
-	if comment := strings.Join(strings.Fields(link.Comment), " "); comment != "" {
-		line += separator + comment
+	if note := strings.Join(append(strings.Fields(link.Comment), hashed(link.Tags)...), " "); note != "" {
+		line += separator + note
 	}
 	return line
+}
+
+func hashed(tags []string) []string {
+	words := make([]string, len(tags))
+	for i, tag := range tags {
+		words[i] = "#" + tag
+	}
+	return words
 }
 
 // Parse returns the links in a note, in the order of the text, and the
@@ -80,7 +91,7 @@ func parseLine(line string, pattern *regexp.Regexp) (Link, bool) {
 		return Link{}, false
 	}
 	link := Link{Read: m[1] != " ", Added: added, Title: unescapeTitle(m[3]), URL: m[4] + m[5]}
-	link.Comment = strings.TrimSpace(m[6])
+	link.Comment, link.Tags = markdown.CutTrailingTags(m[6])
 	return link, true
 }
 

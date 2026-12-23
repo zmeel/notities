@@ -11,6 +11,7 @@ import (
 const (
 	maxTopicMatches = 5
 	quickTopics     = 3
+	quickLinks      = 3
 	quickNotes      = 6
 )
 
