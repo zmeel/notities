@@ -101,7 +101,8 @@ internal/files/        opslag van bijlagen, genoemd naar hun SHA-256
 internal/diff/         regel-voor-regel vergelijken van versies
 internal/web/          HTTP-server, handlers, sessies
 internal/web/templates/      layout, pagina's en partials
-internal/web/static/   css/, js/, fonts/ (Instrument Sans, OFL-licentie),
+internal/web/static/   css/, js/, fonts/ (Instrument Sans; Bricolage Grotesque
+                       en Newsreader voor de stijl Veldgids; alle OFL),
                        icons/ (app-iconen), offline.html
 scripts/rebuild.sh     wekelijks opnieuw bouwen met --pull (DSM-taakplanner)
 Dockerfile

@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="{{or .Theme "light dark"}}">
   <title>{{if .Title}}{{.Title}} · {{end}}Notities</title>
-  <link rel="preload" href="/static/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  {{range .Fonts}}<link rel="preload" href="/static/fonts/{{.}}" as="font" type="font/woff2" crossorigin>{{end}}
   <link rel="stylesheet" href="{{asset "css/app.css"}}">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{{asset "icons/logo.svg"}}" type="image/svg+xml">
   <link rel="icon" href="{{asset "icons/favicon-32.png"}}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="{{asset "icons/apple-touch-icon.png"}}">
   <meta name="apple-mobile-web-app-title" content="Notities">
-  {{if ne .Theme "dark"}}<meta name="theme-color" content="#ffffff"{{if not .Theme}} media="(prefers-color-scheme: light)"{{end}}>{{end}}
-  {{if ne .Theme "light"}}<meta name="theme-color" content="#111418"{{if not .Theme}} media="(prefers-color-scheme: dark)"{{end}}>{{end}}
+  {{if ne .Theme "dark"}}<meta name="theme-color" content="{{.LightColor}}"{{if not .Theme}} media="(prefers-color-scheme: light)"{{end}}>{{end}}
+  {{if ne .Theme "light"}}<meta name="theme-color" content="{{.DarkColor}}"{{if not .Theme}} media="(prefers-color-scheme: dark)"{{end}}>{{end}}
   <script>document.documentElement.classList.add("js")</script>
   <script type="module" src="{{asset "js/app.js"}}"></script>
 </head>

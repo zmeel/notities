@@ -61,19 +61,19 @@ func TestResetSettings(t *testing.T) {
 func TestLookSettingsBecomeClassesOnEveryPage(t *testing.T) {
 	app := loggedIn(t)
 	_, body := app.get("/settings")
-	expectPage(t, http.StatusOK, body, http.StatusOK, `class="leading-normal size-normal page-full note-full images-normal"`)
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="style-standard leading-normal size-normal page-full note-auto images-normal"`)
 	form := url.Values{"preview": {"3"}, "leading": {"loose"}, "page": {"narrow"}, "note": {"bogus"}}
 	status, body := app.post("/settings", form)
-	expectPage(t, status, body, http.StatusOK, `class="leading-loose size-normal page-narrow note-full images-normal"`,
+	expectPage(t, status, body, http.StatusOK, `class="style-standard leading-loose size-normal page-narrow note-auto images-normal"`,
 		`value="loose" checked`)
 	_, body = app.get("/notes/new")
-	expectPage(t, http.StatusOK, body, http.StatusOK, `class="leading-loose size-normal page-narrow note-full images-normal"`)
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="style-standard leading-loose size-normal page-narrow note-auto images-normal"`)
 }
 
 func TestLookFromUsesDefaultForMissingValues(t *testing.T) {
 	values := map[string]string{"line_height": "compact", "page_width": "huge"}
 	got := lookFrom(func(key string) string { return values[key] }, func(l lookSetting) string { return l.Key })
-	if classes := got.classes(); classes != "leading-compact size-normal page-full note-full images-normal" {
+	if classes := got.classes(); classes != "style-standard leading-compact size-normal page-full note-auto images-normal" {
 		t.Errorf("classes = %q", classes)
 	}
 }
@@ -84,7 +84,7 @@ func TestParseNoteLookKeepsOnlyKnownOverrides(t *testing.T) {
 		t.Errorf("overrides = %q", text)
 	}
 	combined := defaultLook().with(got)
-	if classes := combined.classes(); classes != "leading-loose size-normal page-full note-wide images-normal" {
+	if classes := combined.classes(); classes != "style-standard leading-loose size-normal page-full note-wide images-normal" {
 		t.Errorf("classes = %q", classes)
 	}
 }

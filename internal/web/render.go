@@ -109,6 +109,9 @@ func (s *Server) sidebarCounts(ctx context.Context) (unsorted, archived int, err
 func (s *Server) execute(w http.ResponseWriter, r *http.Request, name, block string, data any, status int) {
 	if p, ok := data.(*page); ok {
 		p.Theme = themeFrom(r)
+		if p.Look == nil {
+			p.Look = s.savedLook(r.Context())
+		}
 	}
 	var buf bytes.Buffer
 	if err := s.pages[name].ExecuteTemplate(&buf, block, data); err != nil {

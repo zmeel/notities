@@ -324,6 +324,8 @@ langzaam vol.
 - Bij **Instellingen** kies je ook welke vlakken de hoofdpagina toont, in welke rij
   en in welke volgorde, en de regelafstand, tekstgrootte, breedte van pagina's en tekst
   en de grootte van foto's.
+- Met **Stijl** bij **Instellingen** kies je het uiterlijk van de hele app: Standaard, of
+  Veldgids met crème papier, grote smalle titels en een schreefletter voor de tekst.
 - Wil je één notitie anders, open dan bij het bewerken **Weergave van deze notitie**:
   daar kies je voor die notitie een eigen regelafstand, tekstgrootte, breedte en
   grootte van foto's.

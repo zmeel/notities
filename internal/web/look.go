@@ -34,6 +34,7 @@ type lookOption struct {
 // lookSettings lists the look settings in the order the settings page shows them.
 func lookSettings() []lookSetting {
 	return []lookSetting{
+		styleSetting(),
 		{"line_height", "leading", "Regelafstand", "de ruimte tussen de regels van alle tekst", "normal", []lookOption{
 			{"compact", "Compact"}, {"normal", "Normaal"}, {"loose", "Ruim"}, {"looser", "Extra ruim"},
 		}},
@@ -43,8 +44,8 @@ func lookSettings() []lookSetting {
 		{"page_width", "page", "Breedte van de pagina", "hoe breed de pagina naast het menu wordt", "full", []lookOption{
 			{"full", "Volle breedte"}, {"wide", "Breed"}, {"narrow", "Smal"},
 		}},
-		{"note_width", "note", "Breedte van de tekst", "hoe breed de tekst van een notitie wordt", "full", []lookOption{
-			{"full", "Volle breedte"}, {"wide", "Breed"}, {"reading", "Leesbreedte"},
+		{"note_width", "note", "Breedte van de tekst", "hoe breed de tekst van een notitie wordt", "auto", []lookOption{
+			{"auto", "Past bij de stijl"}, {"full", "Volle breedte"}, {"wide", "Breed"}, {"reading", "Leesbreedte"},
 		}},
 		{"image_size", "images", "Grootte van foto's", "hoe groot foto's en afbeeldingen in een notitie worden", "normal", []lookOption{
 			{"small", "Klein"}, {"normal", "Normaal"}, {"large", "Groot"}, {"full", "Volle breedte"},

@@ -621,10 +621,14 @@ De vlakken:
   - **Weergave**: regelafstand (Compact 1,4 · Normaal 1,5 · Ruim 1,65 · Extra ruim 1,8),
     tekstgrootte van notities (Klein 92% · Normaal · Groot 112% · Extra groot 125%),
     breedte van de pagina (Volle breedte · Breed 90 rem · Smal 68 rem) en breedte van
-    de tekst van een notitie (Volle breedte · Breed 100 tekens · Leesbreedte 72 tekens)
+    de tekst van een notitie (Past bij de stijl · Volle breedte · Breed 100 tekens ·
+    Leesbreedte 72 tekens)
     en grootte van foto's (Klein · Normaal · Groot · Volle breedte, zie 4.16).
     De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
     doet, zodat er geen opmaak in de templates staat.
+  - **Stijl**: Standaard · Veldgids (zie 8). Ook een class op `<html>` (`style-veldgids`),
+    dus alle andere keuzes blijven werken en gaan voor op de stijl. Geldt op elk
+    apparaat en ook op de inlogpagina. Een losse notitie heeft geen eigen stijl.
   - **Thema**: Zoals het apparaat (standaard) · Licht · Donker. Dezelfde keuze als de
     knop met de maan of zon rechtsboven. Staat in een cookie (`notities_theme`) en niet
     in de database, zodat elk apparaat zijn eigen keuze houdt.
@@ -973,7 +977,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 
 Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 
-- **Lettertype**: Instrument Sans voor alles: tekst, titels en koppen, met een
+- **Lettertype** (stijl Standaard): Instrument Sans voor alles: tekst, titels en koppen, met een
   regelafstand van 1,5 (in te stellen, zie 4.21). Grote paginatitels zijn bescheiden (1,6 tot 2 rem). De letter
   wordt door de app zelf geleverd (`static/fonts/`), niet door Google: dat is privé
   en werkt ook zonder internet.
@@ -1027,6 +1031,13 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   PNG-iconen (favicon, iPhone, app, maskable) zijn ervan afgeleid.
 - Licht en donker thema volgen de instelling van het apparaat. Met de knop rechtsboven
   (maan of zon) kies je zelf licht of donker; die keuze geldt per apparaat (4.21).
+- **Stijl Veldgids** (te kiezen bij Instellingen): crème papier (in donker bijna zwart),
+  zwarte letters en één oranje accent. Titels groot, smal en in hoofdletters in
+  Bricolage Grotesque; de tekst van notities in Newsreader, een schreefletter, in een
+  kolom van 40 rem; rechte hoeken; links met een oranje streep eronder. De indeling is
+  dezelfde. De stijl is vooral een tweede set waarden voor de variabelen in `app.css`;
+  `--radius-scale: 0` maakt alle hoeken recht. De browser laadt alleen de lettertypes
+  van de gekozen stijl.
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
   ontwerp vooral een nieuw CSS-bestand is.
 
@@ -1122,6 +1133,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-20 | Kleuren in codeblokken met een eigen, kleine kleurder (`markdown.Highlight`) | Wens van de gebruiker, die koos tussen deze, Chroma en highlight.js. Geen nieuwe dependency en geen JavaScript; de kleuren komen uit de server, dus ook in de voorbeeldweergave van de editor. Hij leest de code van links naar rechts in plaats van haar te ontleden, voor de talen uit de notities (shell, YAML, Go, Python, JavaScript, JSON, SQL, Dockerfile); een bijzonder geval kan een verkeerde kleur krijgen, maar de tekst blijft altijd gelijk. De kleuren zijn CSS-variabelen met minstens 4,5:1 contrast in licht en donker. |
 | 2026-12-21 | Datumfilter voor foto's, op opnamedatum, met een lijst in de database (`photo_dates`) | Wens van de gebruiker: zoeken in alle submappen zonder te bladeren. De wijzigingsdatum van een bestand klopt vaak niet na kopiëren of bewerken, en alle foto's openen bij elke zoekopdracht is te traag. De app leest EXIF zelf (JPEG en de boxen van HEIC), alleen de datum, zonder nieuwe dependency. De lijst is altijd opnieuw te maken uit de foto's. |
 | 2026-12-21 | Meer foto's tegelijk kiezen in **Foto uit Photos** | Wens van de gebruiker. Een klik kiest in plaats van meteen toe te voegen; één foto kost daardoor een klik meer. De nummers laten de volgorde in de tekst zien. |
+| 2026-12-23 | Tweede stijl **Veldgids** als keuze bij Instellingen, voor alle apparaten | Wens van de gebruiker, naar het voorbeeld van een wiki die de gebruiker mooi vond. Het is een weergave-instelling zoals de andere (class op `<html>`), dus geen tweede stylesheet of andere templates. De lettertypes Bricolage Grotesque en Newsreader (OFL, samen 200 kB) zitten in de app. Alleen de vormgeving is nagevolgd, niet het logo of de genummerde lijsten. |
+| 2026-12-23 | Breedte van de tekst krijgt **Past bij de stijl** als standaard; een opgeslagen "Volle breedte" gaat daarnaar over (migratie 0012) | Veldgids leest prettiger in een smalle kolom, maar een eigen keuze moet voorgaan. "Volle breedte" was de oude standaard en werd bij elke keer opslaan bewaard, dus daaraan was geen keuze te zien. In de stijl Standaard is er geen verschil. |
 
 ## 10. Open vragen
 

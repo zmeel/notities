@@ -12,6 +12,30 @@
   src: url("../fonts/instrument-sans.woff2") format("woff2");
 }
 
+/* The fonts of the style Veldgids; a browser only loads them when used. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/newsreader.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/newsreader-italic.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light dark;
 
@@ -69,6 +93,7 @@
   /* Type */
   --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-heading: var(--font-sans); /* titles and headings */
+  --font-reading: var(--font-sans); /* the text of notes */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --text-small: 0.8125rem;
   --text-body: 1rem;
@@ -78,9 +103,10 @@
   --leading-tight: 1.25;   /* headings */
 
   /* Sizes */
-  --radius-small: 7px;
-  --radius: 9px;
-  --radius-large: 14px;
+  --radius-scale: 1; /* 0 makes every corner square */
+  --radius-small: calc(7px * var(--radius-scale));
+  --radius: calc(9px * var(--radius-scale));
+  --radius-large: calc(14px * var(--radius-scale));
   --image-height: min(22rem, 60vh); /* the highest an image in a note gets; a click shows it large */
   --image-row-height: 13rem;        /* images on following lines, side by side */
   --control-height: 2.625rem;
@@ -97,6 +123,48 @@
   --topbar-height: 4.25rem;
 }
 
+/* The style Veldgids: cream paper, black letters and one orange accent.
+   Its variables come before the choices below, so those still count; its
+   other rules are at the end of this file. */
+
+html.style-veldgids {
+  --accent: light-dark(#f04a16, #ff5a2b); /* lines and marks only: too light for small text */
+  --color-bg: light-dark(#f4f1e7, #0d0d0b);
+  --color-text: light-dark(#11110e, #ece7d8);
+  --color-muted: light-dark(#66624f, #a09a88);
+  --color-hairline: light-dark(#dcd7c6, #2b2a25);
+  --color-border: light-dark(#c2bca8, #45433a);
+  --color-soft: light-dark(#faf8ef, #161613);
+  --color-hover: light-dark(#ebe7d9, #1e1d19);
+  --color-sidebar: var(--color-bg);
+  --color-link: light-dark(#b5330a, #ff7a50);
+  --color-link-bg: light-dark(#fde8dc, #2a130c);
+  --color-on-link: light-dark(#ffffff, #14100c);
+  --color-missing-link: var(--color-link);
+  --color-danger: light-dark(#b8232b, #ff7b7b);
+  --color-green: light-dark(#23702f, #69db7c);
+  --color-blue: var(--color-link);
+  --color-blue-bg: var(--color-link-bg);
+
+  --color-panel-mint: var(--color-soft);
+  --color-panel-beige: var(--color-soft);
+  --color-panel-lavender: var(--color-soft);
+  --color-panel-olive: var(--color-soft);
+  --color-panel-sky: var(--color-soft);
+  --color-panel-border: var(--color-hairline);
+  --color-panel-rule: var(--color-border);
+  --color-badge-navy: var(--color-text);
+  --color-badge-green: var(--color-text);
+  --color-on-badge: var(--color-bg);
+
+  --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-reading: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --text-reading: 1.18rem;
+  --leading: 1.6;
+  --radius-scale: 0;
+  --note-width: 40rem;
+}
+
 /* Look chosen on the settings page. The classes sit on <html>; the
    defaults above need no class. */
 
@@ -110,6 +178,7 @@ html.size-large      { --text-scale: 1.12; }
 html.size-larger     { --text-scale: 1.25; }
 html.page-wide       { --content-width: 90rem; }
 html.page-narrow     { --content-width: 68rem; }
+html.note-full       { --note-width: 100%; }
 html.note-wide       { --note-width: 100ch; }
 html.note-reading    { --note-width: 72ch; }
 html.images-small    { --image-height: min(14rem, 45vh); --image-row-height: 9rem; }
@@ -135,7 +204,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
 h1, h2, h3 { line-height: var(--leading-tight); }
 code, kbd, pre { font-family: var(--font-mono); }
-mark { background: var(--color-mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+mark { background: var(--color-mark); color: inherit; border-radius: calc(3px * var(--radius-scale)); padding: 0 1px; }
 [hidden] { display: none !important; }
 
 .icon {
@@ -233,7 +302,7 @@ mark { background: var(--color-mark); color: inherit; border-radius: 3px; paddin
 .search kbd {
   position: absolute; right: 0.6rem; top: 50%; translate: 0 -50%;
   font: 500 0.75rem var(--font-sans); color: var(--color-muted);
-  border: 1px solid var(--color-border); border-radius: 5px;
+  border: 1px solid var(--color-border); border-radius: calc(5px * var(--radius-scale));
   padding: 1px 7px; background: var(--color-bg);
 }
 
@@ -315,7 +384,7 @@ html.theme-dark .theme-toggle .to-dark { display: none; }
 
 .topic-mark {
   display: inline-grid; place-items: center; flex: none;
-  width: 20px; height: 20px; border-radius: 5px;
+  width: 20px; height: 20px; border-radius: calc(5px * var(--radius-scale));
   font: 700 0.7rem/1 var(--font-sans);
   color: var(--topic-color);
   background: color-mix(in srgb, var(--topic-color) 14%, transparent);
@@ -402,7 +471,7 @@ button.tab { cursor: pointer; }
 .breadcrumb a { color: var(--color-muted); }
 .breadcrumb a:hover { color: var(--color-text); }
 .breadcrumb-home { display: inline-flex; align-items: center; gap: 0.35rem; }
-.breadcrumb-home img { width: 1rem; height: 1rem; border-radius: 4px; }
+.breadcrumb-home img { width: 1rem; height: 1rem; border-radius: calc(4px * var(--radius-scale)); }
 .up-link { display: none; }
 
 /* The arrow to the level above, at the top of every page but home */
@@ -537,7 +606,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   display: block; width: 100%; min-height: 20rem;
   padding: 0.9rem 1rem;
   font: 1rem/1.65 var(--font-mono);
-  border-radius: 12px; resize: vertical;
+  border-radius: calc(12px * var(--radius-scale)); resize: vertical;
 }
 #topic-description { min-height: 8rem; font-family: var(--font-sans); }
 
@@ -548,21 +617,21 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 }
 .link-suggestions span { color: var(--color-muted); margin-right: 0.25rem; }
 .link-suggestions button {
-  min-height: 2.1rem; padding: 0.2rem 0.7rem; border-radius: 999px; cursor: pointer;
+  min-height: 2.1rem; padding: 0.2rem 0.7rem; border-radius: calc(999px * var(--radius-scale)); cursor: pointer;
   border: 1px solid var(--color-border); background: var(--color-soft); color: var(--color-link);
 }
 
 .hint { font-size: var(--text-small); color: var(--color-muted); margin-top: 0.6rem; }
 .hint code, .lead kbd, .steps code {
   font-size: 0.75rem; background: var(--color-soft);
-  border: 1px solid var(--color-hairline); border-radius: 4px; padding: 0 5px;
+  border: 1px solid var(--color-hairline); border-radius: calc(4px * var(--radius-scale)); padding: 0 5px;
 }
 
 /* Lists of notes */
 
 .note-list, .result-list {
   list-style: none; margin: 0; padding: 0;
-  border: 1px solid var(--color-hairline); border-radius: 12px;
+  border: 1px solid var(--color-hairline); border-radius: calc(12px * var(--radius-scale));
 }
 
 .note-item, .result {
@@ -584,7 +653,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .badge {
   display: inline-block; margin-left: 0.3rem;
   font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;
-  color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 999px;
+  color: var(--color-muted); border: 1px solid var(--color-border); border-radius: calc(999px * var(--radius-scale));
   padding: 0 0.5rem;
 }
 /* A note that needs a look, such as Fail2Ban on a day with unusual bans */
@@ -625,7 +694,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 
 .topic-matches {
   list-style: none; margin: 0 0 1.5rem; padding: 0;
-  border: 1px solid var(--color-hairline); border-radius: 12px;
+  border: 1px solid var(--color-hairline); border-radius: calc(12px * var(--radius-scale));
 }
 .topic-match + .topic-match { border-top: 1px solid var(--color-hairline); }
 .topic-match a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.4rem 1rem; color: var(--color-text); }
@@ -660,7 +729,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   position: sticky; top: var(--topbar-height); z-index: 3;
   display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
   margin: 0 0 0.75rem; padding: 0.6rem 0.75rem;
-  border: 1px solid var(--color-hairline); border-radius: 12px;
+  border: 1px solid var(--color-hairline); border-radius: calc(12px * var(--radius-scale));
   background: color-mix(in srgb, var(--color-soft) 92%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -684,7 +753,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 
 .pill, .filter-pills a {
   display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.25rem 0.7rem; border-radius: 999px;
+  padding: 0.25rem 0.7rem; border-radius: calc(999px * var(--radius-scale));
   background: var(--color-soft); border: 1px solid var(--color-hairline);
   font-size: 0.875rem; color: var(--color-text);
 }
@@ -700,7 +769,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .note-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--toc-gap); align-items: start; }
 .note-layout.has-toc { grid-template-columns: minmax(0, 1fr) var(--toc-width); }
 
-.markdown { font-size: calc(var(--text-reading) * var(--text-scale)); line-height: var(--leading); max-width: var(--note-width); overflow-wrap: anywhere; }
+.markdown { font-family: var(--font-reading); font-size: calc(var(--text-reading) * var(--text-scale)); line-height: var(--leading); max-width: var(--note-width); overflow-wrap: anywhere; }
 .markdown > :first-child { margin-top: 0; }
 .markdown h1, .markdown h2 {
   font: 600 1.3rem/var(--leading-tight) var(--font-heading);
@@ -725,7 +794,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   border: 1px solid var(--color-hairline); color: var(--color-muted);
 }
 .markdown blockquote > :last-child { margin-bottom: 0; }
-.markdown code { font-size: 0.88em; background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 1px 5px; border-radius: 5px; }
+.markdown code { font-size: 0.88em; background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 1px 5px; border-radius: calc(5px * var(--radius-scale)); }
 .markdown pre { background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 0.9rem 1rem; border-radius: var(--radius); overflow-x: auto; }
 .markdown pre code { background: none; border: 0; padding: 0; }
 .hl-comment { color: var(--code-comment); font-style: italic; }
@@ -806,7 +875,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .panel-thumb {
   float: right; width: 8.5rem; margin: 0.2rem 0 0.5rem 1rem;
   padding: 3px; border: 1px solid var(--color-panel-border);
-  background: var(--color-bg); border-radius: 3px;
+  background: var(--color-bg); border-radius: calc(3px * var(--radius-scale));
 }
 .panel-thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 
@@ -902,7 +971,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .photo-tiles a[data-photo-place] { position: relative; outline: 3px solid var(--color-link); outline-offset: 1px; }
 .photo-tiles a[data-photo-place]::after {
   content: attr(data-photo-place); position: absolute; top: 0.3rem; right: 0.3rem;
-  min-width: 1.5rem; padding: 0 0.35rem; border-radius: 999px; text-align: center;
+  min-width: 1.5rem; padding: 0 0.35rem; border-radius: calc(999px * var(--radius-scale)); text-align: center;
   background: var(--color-link); color: var(--color-on-link); font-size: var(--text-small); font-weight: 600; line-height: 1.5rem;
 }
 @media (max-width: 780px) {
@@ -962,7 +1031,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .link-notes { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 1.2rem 0 0.5rem; }
 .link-notes > a, .new-link-note summary {
   display: inline-flex; gap: 0.4rem; align-items: center; min-height: 2.25rem;
-  padding: 0.25rem 0.8rem; border-radius: 999px; border: 1px solid var(--color-border);
+  padding: 0.25rem 0.8rem; border-radius: calc(999px * var(--radius-scale)); border: 1px solid var(--color-border);
   font-size: 0.875rem; font-weight: 500; color: var(--color-text);
 }
 .link-notes > a:hover { border-color: var(--color-link); color: var(--color-link); text-decoration: none; }
@@ -975,7 +1044,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .new-link-note input[type="text"] { flex: 1 1 12rem; max-width: 20rem; }
 .section-hint { font-size: var(--text-small); color: var(--color-muted); }
 
-.link-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-hairline); border-radius: 12px; }
+.link-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-hairline); border-radius: calc(12px * var(--radius-scale)); }
 .link-card { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; border-top: 1px solid var(--color-hairline); }
 .link-card:first-child { border-top: 0; }
 .link-check-button {
@@ -988,13 +1057,13 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .link-check {
   flex: none; width: 1.35rem; height: 1.35rem; padding: 0;
   display: grid; place-content: center; cursor: pointer;
-  border: 1.5px solid var(--color-border); border-radius: 4px; background: var(--color-bg);
+  border: 1.5px solid var(--color-border); border-radius: calc(4px * var(--radius-scale)); background: var(--color-bg);
   color: var(--color-bg); font: 700 0.85rem/1 var(--font-sans);
 }
 .is-read .link-check { background: var(--color-link); border-color: var(--color-link); }
 .link-thumb {
   flex: none; width: 8.5rem; aspect-ratio: 3 / 2; object-fit: cover;
-  border-radius: 6px; border: 1px solid var(--color-hairline); background: var(--color-soft);
+  border-radius: calc(6px * var(--radius-scale)); border: 1px solid var(--color-hairline); background: var(--color-soft);
 }
 .link-thumb-empty { display: grid; place-content: center; color: var(--color-muted); font: 600 1.6rem var(--font-heading); }
 .link-body { min-width: 0; flex: 1; overflow-wrap: anywhere; }
@@ -1042,7 +1111,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 
 .date-badge {
   display: grid; place-content: center; flex: none;
-  width: 3.1rem; padding: 0.35rem 0; border-radius: 3px;
+  width: 3.1rem; padding: 0.35rem 0; border-radius: calc(3px * var(--radius-scale));
   background: var(--color-badge-navy); color: var(--color-on-badge);
   font: 500 0.68rem/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: 0.05em; text-align: center;
 }
@@ -1101,7 +1170,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .settings-table input[type="number"] { width: 4.5rem; }
 
 .layout-sketch {
-  display: grid; gap: 0.4rem; max-width: 44rem; margin: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; max-width: 44rem; margin: 0;
   padding: 0.8rem; border: 1px dashed var(--color-border); border-radius: var(--radius);
 }
 .layout-sketch figcaption { font-size: var(--text-small); color: var(--color-muted); }
@@ -1119,7 +1188,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .choice {
   display: inline-flex; align-items: center; gap: 0.45rem;
-  padding: 0.4rem 0.8rem; border: 1px solid var(--color-border); border-radius: 999px;
+  padding: 0.4rem 0.8rem; border: 1px solid var(--color-border); border-radius: calc(999px * var(--radius-scale));
   font-size: 0.9rem; cursor: pointer;
 }
 .choice:hover { border-color: var(--color-link); }
@@ -1152,7 +1221,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   max-width: var(--reading-width); padding: 0.75rem 1rem; font-size: 0.9rem;
   background: var(--color-blue-bg); border-radius: var(--radius);
 }
-.table-wrap { overflow-x: auto; border: 1px solid var(--color-hairline); border-radius: 12px; margin: 0.5rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--color-hairline); border-radius: calc(12px * var(--radius-scale)); margin: 0.5rem 0; }
 .tag-table { border-collapse: collapse; width: 100%; font-size: 0.925rem; }
 .tag-table th, .tag-table td { text-align: left; padding: 0.4rem 0.75rem; border-top: 1px solid var(--color-hairline); }
 .tag-table thead th { border-top: 0; background: var(--color-soft); font-size: var(--text-small); color: var(--color-muted); font-weight: 600; }
@@ -1181,16 +1250,16 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 }
 .editor-preview {
   min-height: 20rem; padding: 0.9rem 1rem;
-  border: 1px dashed var(--color-border); border-radius: 12px;
+  border: 1px dashed var(--color-border); border-radius: calc(12px * var(--radius-scale));
   cursor: text;
 }
 .editor-preview .page-title { margin-top: 0.25rem; }
 .preview-label {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  margin: 0 0 0.75rem; padding: 0.3rem 0.75rem 0.3rem 0.35rem; border-radius: 999px;
+  margin: 0 0 0.75rem; padding: 0.3rem 0.75rem 0.3rem 0.35rem; border-radius: calc(999px * var(--radius-scale));
   background: var(--color-blue-bg); color: var(--color-blue); font-size: var(--text-small);
 }
-.preview-label b { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--color-blue); color: var(--color-bg); font-weight: 600; }
+.preview-label b { padding: 0.1rem 0.55rem; border-radius: calc(999px * var(--radius-scale)); background: var(--color-blue); color: var(--color-bg); font-weight: 600; }
 .editor textarea.is-dropping { border-color: var(--color-link); box-shadow: 0 0 0 3px var(--color-link-bg); }
 
 /* Images in a note stay small enough to read around: a portrait photo at
@@ -1331,7 +1400,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .toc {
     position: static; order: -1; margin-bottom: 1.5rem;
     padding: 0.9rem 1rem; border: 1px solid var(--color-hairline);
-    border-radius: 12px; background: var(--color-soft);
+    border-radius: calc(12px * var(--radius-scale)); background: var(--color-soft);
   }
 }
 
@@ -1408,6 +1477,10 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .move-bar select, .move-bar input[type="text"] { max-width: none; }
   .link-card { gap: 0.7rem; padding: 0.85rem; }
   .link-thumb { width: 5rem; }
+  .settings-table :is(th, td) { padding-right: 0.5rem; }
+  .settings-table select { width: 7.5rem; }
+  .settings-table input[type="number"] { width: 3.5rem; }
+  .form input[type="file"] { width: 100%; min-width: 0; }
 
   /* With JavaScript the sidebar slides in from the left. */
   .js .sidebar {
@@ -1425,3 +1498,55 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .tree summary::before, .fab { transition: none; }
 }
+
+/* The style Veldgids, continued: what variables cannot do. */
+
+.style-veldgids body::before {
+  content: ""; position: fixed; z-index: 21; inset: 0 0 auto; height: 3px;
+  background: var(--accent);
+}
+.style-veldgids .logo b { font-weight: 800; font-stretch: 78%; letter-spacing: 0.02em; text-transform: uppercase; }
+.style-veldgids .page-title {
+  font-size: clamp(2.1rem, 5vw, 3.5rem); font-weight: 750; font-stretch: 75%;
+  line-height: 0.98; letter-spacing: -0.03em; text-transform: uppercase;
+  margin: 1.4rem 0 1.2rem;
+}
+/* Not in capitals: here you see what you type. */
+.style-veldgids input.title-input { font-weight: 750; font-stretch: 75%; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.style-veldgids :is(.sidebar-heading, .toc b, .panel h2) {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--color-text);
+}
+.style-veldgids .panel h2 { font-size: 0.8rem; }
+.style-veldgids .count { font-family: var(--font-mono); font-size: 0.75rem; }
+
+/* The page you are on: a bar in the accent colour */
+.style-veldgids :is(.menu, .tree, .sidebar-foot) a[aria-current="page"] {
+  background: var(--color-link-bg); color: var(--color-text); font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.style-veldgids .tree a { padding-left: 0.5rem; }
+.style-veldgids .topic-mark {
+  background: none; border: 1px solid var(--color-border);
+  color: var(--color-muted); font-family: var(--font-mono); font-weight: 500;
+}
+.style-veldgids :is(.panel, .dated-list) a:not(.button) { color: var(--color-text); font-weight: 600; }
+.style-veldgids :is(.panel, .dated-list) a:not(.button):hover { color: var(--color-link); }
+
+/* The text of a note */
+.style-veldgids .markdown :is(h1, h2) {
+  font: 700 1.5rem/1.15 var(--font-heading); font-stretch: 80%; letter-spacing: -0.01em;
+  border-bottom-color: var(--color-border);
+}
+.style-veldgids .markdown h3 { font-size: 1.25rem; }
+.style-veldgids .markdown :is(a, .link) { color: var(--color-text); text-decoration: underline 2px var(--accent); text-underline-offset: 0.2em; }
+.style-veldgids .markdown a:hover { color: var(--color-link); }
+.style-veldgids .markdown a[href^="/notes/new"] { color: var(--color-missing-link); text-decoration: underline dashed 1px; }
+.style-veldgids .markdown blockquote {
+  padding: 0.2rem 0 0.2rem 1.1rem; background: none; border: 0; border-left: 3px solid var(--accent);
+  color: var(--color-text); font-style: italic;
+}
+.style-veldgids .markdown table { font-family: var(--font-sans); }
+.style-veldgids .markdown th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.style-veldgids .toc { padding: 0.8rem; background: var(--color-soft); border: 1px solid var(--color-hairline); }
+.style-veldgids .toc a[aria-current="true"] { border-left-color: var(--accent); }
