@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+
+	"github.com/zmeel/notities/internal/markdown"
 )
 
 // Snippet markers surround matched words in SearchResult.Snippet.
@@ -28,13 +30,24 @@ const searchLimit = 100
 
 // Search finds notes whose title or content contains every word of the query.
 // Each word also matches longer words that start with it. With topicID set,
-// only that topic and its subtopics are searched.
+// only that topic and its subtopics are searched. A word with a "#" finds
+// the notes with that tag; when there are none it counts as a normal word,
+// so results also show while a tag is still being typed.
 func (s *Store) Search(ctx context.Context, query string, topicID int64) ([]SearchResult, error) {
 	match := matchExpression(query)
 	if match == "" {
 		return nil, nil
 	}
-	sql, args := searchQuery(match, topicID)
+	tags := markdown.Tags(query)
+	results, err := s.search(ctx, match, topicID, tags)
+	if err != nil || len(results) > 0 || len(tags) == 0 {
+		return results, err
+	}
+	return s.search(ctx, match, topicID, nil)
+}
+
+func (s *Store) search(ctx context.Context, match string, topicID int64, tags []string) ([]SearchResult, error) {
+	sql, args := searchQuery(match, topicID, tags)
 	rows, err := s.db.QueryContext(ctx, sql, args...)
 	if err != nil {
 		return nil, fmt.Errorf("search notes: %w", err)
@@ -57,7 +70,7 @@ func scanSearchResults(rows *sql.Rows) ([]SearchResult, error) {
 
 // searchQuery builds the SQL for Search. Titles weigh five times as much as
 // content in the ranking.
-func searchQuery(match string, topicID int64) (string, []any) {
+func searchQuery(match string, topicID int64, tags []string) (string, []any) {
 	query := `SELECT ` + qualifiedNoteColumns + `,
 			snippet(notes_fts, 1, char(1), char(2), '…', 20)
 		FROM notes_fts JOIN notes ON notes.id = notes_fts.rowid
@@ -71,8 +84,19 @@ func searchQuery(match string, topicID int64) (string, []any) {
 			SELECT id FROM subtree)`
 		args = append(args, topicID)
 	}
-	query += ` ORDER BY bm25(notes_fts, 5.0, 1.0) LIMIT ?`
-	return query, append(args, searchLimit)
+	tagFilter, tagArgs := withTags(tags)
+	query += tagFilter + ` ORDER BY bm25(notes_fts, 5.0, 1.0) LIMIT ?`
+	return query, append(append(args, tagArgs...), searchLimit)
+}
+
+// withTags is the part of the query that asks for every one of the tags.
+func withTags(tags []string) (string, []any) {
+	const hasTag = ` AND notes.id IN (SELECT note_id FROM note_tags WHERE tag = ? COLLATE NOCASE)`
+	args := make([]any, len(tags))
+	for i, tag := range tags {
+		args[i] = tag
+	}
+	return strings.Repeat(hasTag, len(tags)), args
 }
 
 // qualifiedNoteColumns is noteColumns with the table name, because the search

@@ -485,6 +485,7 @@ button.tab { cursor: pointer; }
 .up-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .status-line { margin: -0.5rem 0 1.4rem; display: flex; gap: 0.4rem; }
+.status-line .badge { margin-left: 0; }
 
 .section h2, .list-heading {
   font: 600 1.3rem/var(--leading-tight) var(--font-heading);
@@ -744,8 +745,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 /* Below the note cards of a topic the bar sits at the end of the page. */
 .note-cards + .move-bar { position: static; margin: 1rem 0 0; }
 
-.move-single { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1.25rem; font-size: 0.9rem; }
-.move-single label { color: var(--color-muted); }
+.move-single { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.9rem; }
+.move-single :is(select, input[type="text"]) { flex: 1 1 9rem; min-width: 0; max-width: 20rem; }
 
 /* Pills: links between notes, filters */
 
@@ -836,8 +837,36 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .toc a[aria-current="true"] { color: var(--color-link); border-left-color: var(--color-link); font-weight: 500; }
 .toc .toc-sub a { padding-left: 1.75rem; }
 
-.note-footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--color-hairline); }
-.note-facts { display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; align-items: center; margin: 0; font-size: var(--text-small); color: var(--color-muted); }
+/* The properties of a note, folded away below its title: a line per
+   property, with its name on the left. */
+.properties { max-width: var(--note-width); margin: 0 0 1.5rem; }
+.status-line:has(+ .properties) { margin-bottom: 0.6rem; }
+.properties > summary {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem;
+  border-bottom: 1px solid var(--color-border); cursor: pointer; list-style: none;
+  font-size: var(--text-small); font-weight: 600; color: var(--color-muted);
+}
+.properties > summary::-webkit-details-marker { display: none; }
+.properties > summary::before {
+  content: ""; border: 0.3rem solid transparent; border-left-color: currentColor; border-right-width: 0;
+  transition: rotate 0.15s;
+}
+.properties[open] > summary::before { rotate: 90deg; }
+.properties > summary:hover, .properties[open] > summary { color: var(--color-text); }
+.properties dl { margin: 0; font-size: 0.94rem; }
+.properties dl > div {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center;
+  min-height: 2.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--color-hairline);
+}
+.properties dt { font-size: var(--text-small); color: var(--color-muted); }
+.properties dd { margin: 0; min-width: 0; }
+.properties form { margin: 0; }
+.property-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.property-tag {
+  padding: 0.1rem 0.5rem; border-radius: calc(5px * var(--radius-scale));
+  background: var(--color-link-bg); font-size: var(--text-small); font-weight: 500; overflow-wrap: anywhere;
+}
+.property-delete { color: var(--color-danger); }
 
 /* Home page: coloured panels in rows, like the main page of a wiki. Rows
    wrap, so a missing panel or a narrow screen needs no extra rules. */
@@ -1087,8 +1116,6 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .link-more summary:hover { color: var(--color-text); }
 .link-more[open] { flex-basis: 100%; }
 .link-more[open] summary { margin-bottom: 0.5rem; }
-.move-note-details { margin-top: 1rem; font-size: 0.9rem; }
-.move-note-details summary { cursor: pointer; color: var(--color-muted); }
 .is-read .link-title { color: var(--color-muted); }
 .read-links { margin-top: 1.25rem; }
 .read-links summary { cursor: pointer; font-weight: 600; margin-bottom: 0.75rem; }
@@ -1341,12 +1368,6 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .file-picker label.button { cursor: pointer; color: var(--color-text); }
 .file-names { min-width: 0; font-size: var(--text-small); color: var(--color-muted); overflow-wrap: anywhere; }
 
-.add-file { margin: 1rem 0 0; font-size: 0.9rem; }
-.add-file summary { cursor: pointer; color: var(--color-muted); min-height: 2.75rem; display: flex; align-items: center; width: fit-content; }
-.add-file summary::-webkit-details-marker { display: none; }
-.add-file summary { list-style: none; }
-.add-file summary:hover { color: var(--color-text); }
-
 /* History */
 
 .version-list { list-style: none; margin: 1.5rem 0 1rem; padding: 0; max-width: var(--note-width); }
@@ -1471,12 +1492,17 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .link-move select, .link-move input[type="text"], .link-move .button { font-size: 1rem; min-height: 2.75rem; max-width: none; flex: 1 1 10rem; }
   .link-more summary { min-height: 2.75rem; display: flex; align-items: center; }
   .view > .breadcrumb { display: none; }
-  .tabs .tab-history:not([aria-current]) { display: none; } /* reachable via "Laatst bewerkt" */
+  .tabs .tab-history:not([aria-current]) { display: none; } /* in the menu behind "⋯" */
   .version-list li { grid-template-columns: 1fr auto; }
   .version-list .version-title { grid-column: 1 / -1; }
   .move-bar select, .move-bar input[type="text"] { max-width: none; }
   .link-card { gap: 0.7rem; padding: 0.85rem; }
   .link-thumb { width: 5rem; }
+  .properties > summary { min-height: 2.75rem; }
+  .properties dl > div { grid-template-columns: 6.8rem minmax(0, 1fr); gap: 0.6rem; min-height: 2.75rem; }
+  .properties dl > .property-move { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding-block: 0.5rem; }
+  .properties dd > a:not(.pill), .property-tag { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .move-single :is(select, input[type="text"]) { max-width: none; }
   .settings-table :is(th, td) { padding-right: 0.5rem; }
   .settings-table select { width: 7.5rem; }
   .settings-table input[type="number"] { width: 3.5rem; }
@@ -1496,7 +1522,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .tree summary::before, .fab { transition: none; }
+  .sidebar, .tree summary::before, .properties > summary::before, .fab { transition: none; }
 }
 
 /* The style Veldgids, continued: what variables cannot do. */
@@ -1550,3 +1576,5 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .style-veldgids .markdown th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .style-veldgids .toc { padding: 0.8rem; background: var(--color-soft); border: 1px solid var(--color-hairline); }
 .style-veldgids .toc a[aria-current="true"] { border-left-color: var(--accent); }
+.style-veldgids :is(.properties > summary, .properties dt) { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.style-veldgids .properties[open] > summary::before { border-left-color: var(--accent); }

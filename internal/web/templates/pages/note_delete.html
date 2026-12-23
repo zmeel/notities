@@ -1,0 +1,13 @@
+{{define "content"}}
+{{$n := .Data.Note}}
+<div class="tabs"><span class="tab" aria-current="page">Notitie verwijderen</span></div>
+<h1 class="page-title">Notitie verwijderen?</h1>
+<p class="lead"><strong>{{title $n}}</strong> wordt definitief verwijderd, met de bijlagen en de geschiedenis.
+  {{if not $n.Archived}}Archiveren kan ook: dan blijft de notitie vindbaar met zoeken.{{end}}</p>
+<div class="actions">
+  <form method="post" action="/notes/{{$n.ID}}/delete">
+    <button type="submit" class="button danger">Ja, verwijder deze notitie</button>
+  </form>
+  <a class="button" href="/notes/{{$n.ID}}">Annuleren</a>
+</div>
+{{end}}

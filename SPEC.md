@@ -202,7 +202,7 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   het onderwerp waar de gebruiker op dat moment is (niet in de editor). Bij naar
   beneden scrollen schuift hij weg, zodat hij niets bedekt; bij omhoog scrollen
   komt hij terug.
-- Notitie vastmaken, archiveren en verwijderen (met bevestiging). Vastmaken en
+- Notitie vastmaken, archiveren en verwijderen (met bevestiging op een eigen pagina). Vastmaken en
   archiveren zijn rustige knoppen met pictogram en tekst rechts naast de tabs,
   even hoog als de tabtekst. De knop noemt alleen de actie ("Losmaken",
   "Archiveren"); of de notitie vastgemaakt of gearchiveerd is, staat als label
@@ -268,6 +268,9 @@ Dit moet heel makkelijk zijn, want na de import moeten honderden notities een pl
   zwaarder dan inhoud.
 - Elk woord matcht ook als begin van een woord: "verbouw" vindt "verbouwing".
 - Hoofdletters en accenten maken niet uit.
+- Een woord met `#` vindt alleen notities met precies die tag: `#erik` vindt geen notitie
+  waarin alleen de naam Erik staat. Heeft geen notitie die tag (bijvoorbeeld omdat je nog
+  typt), dan telt het als gewoon woord.
 - Resultaten tonen: titel, onderwerp-pad, en een stukje tekst met de gevonden
   woorden gemarkeerd.
 - Filter "alleen in dit onderwerp" (inclusief subonderwerpen) wanneer je zoekt
@@ -479,7 +482,7 @@ Onderaan elke notitie staat welke notities ernaar linken.
 
 - Een notitie kan bestanden hebben: foto's, pdf's, wat dan ook. Toevoegen kan in het
   formulier (knop "Bijlagen kiezen"), door een bestand in de tekst te **plakken of te
-  slepen**, en onderaan een notitie ("+ Bijlage toevoegen", handig op de telefoon;
+  slepen**, en bij **Eigenschappen** van een notitie ("Bijlage toevoegen", handig op de telefoon;
   kiezen is meteen uploaden). In plaats van het bestandsveld van de browser staat er
   een eigen knop met de gekozen bestandsnamen, zodat alles Nederlands is.
 - Plakken of slepen zet op die plek `![naam](bijlage:naam)` in de tekst. Bij het
@@ -539,7 +542,8 @@ Onderaan elke notitie staat welke notities ernaar linken.
 - Wijzig je een notitie die minstens 10 minuten rust heeft gehad, dan wordt de oude
   tekst bewaard als versie. Zo geeft één schrijfsessie één versie. Afvinken telt ook
   als wijziging.
-- Tabblad **Geschiedenis** (op de telefoon via "Laatst bewerkt op …"): alle versies,
+- Tabblad **Geschiedenis** (op de telefoon achter **⋯**, en overal via de datum bij
+  Eigenschappen): alle versies,
   nieuwste eerst. Per versie zie je wat er sindsdien is veranderd (regels erbij en
   weg, met twee regels context) en hoe de notitie eruitzag.
 - **Terugzetten** maakt een versie weer de huidige tekst. De tekst die vervangen
@@ -696,8 +700,7 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   nooit vanzelf.
 - Het vakje heeft het woord "gelezen?" eronder. Verplaatsen zit achter een uitklapper
   "Verplaatsen…", zodat een kaart rustig blijft. Het verplaatsen van de linknotitie
-  zelf naar een ander onderwerp staat onderaan achter "Deze linknotitie naar een
-  ander onderwerp…".
+  zelf naar een ander onderwerp staat bij **Eigenschappen**, zoals bij elke notitie.
 - Afvinken, verplaatsen en verwijderen zijn geen bewerking: geen versie en
   `updated_at` blijft gelijk. Linknotities tellen niet mee bij Openstaande taken.
 - Op een onderwerppagina toont het blok van een linknotitie hoeveel links er te lezen
@@ -922,6 +925,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes` | Notitie aanmaken (met bestanden: `multipart/form-data`) |
 | `GET /notes/{id}/edit` | Notitie bewerken |
 | `POST /notes/{id}` | Notitie opslaan |
+| `GET /notes/{id}/delete` | Vragen of de notitie echt weg mag |
 | `POST /notes/{id}/delete` | Notitie verwijderen |
 | `POST /notes/{id}/pin` | Notitie vastmaken of losmaken |
 | `POST /notes/{id}/archive` | Notitie archiveren of terugzetten |
@@ -997,7 +1001,13 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 - **Kolommen**: een notitie in kolommen krijgt een dunne lijn tussen de kolommen; koppen
   blijven bij de tekst eronder en lijstpunten breken niet over twee kolommen.
 - **Notities**: bij twee of meer koppen verschijnt rechts een inhoudsopgave die
-  meeloopt met het lezen (op smallere schermen boven de tekst). Onderaan: onderwerp, datums, tags, verplaatsen en verwijderen.
+  meeloopt met het lezen (op smallere schermen boven de tekst).
+- **Eigenschappen**: onder de titel van een notitie staat één regel die openklapt, ook
+  zonder JavaScript, en altijd dicht begint. Daarin per regel: onderwerp (het hele pad),
+  verplaatsen, tags (een klik zoekt de notities met die tag), gewijzigd (link naar de
+  geschiedenis), gemaakt, bijlage toevoegen (niet bij een linknotitie) en verwijderen.
+  Binnen het blok klapt niets meer open. Onder de tekst staan alleen de bijlagen en
+  **Links naar deze notitie**, omdat die bij het lezen horen.
 - **Hoofdpagina**: vlakken in zachte kleuren (mint, beige, lavendel, olijf,
   lichtblauw) met korte vette koppen en een lijn eronder, zoals de voorpagina van
   een wiki. Datums staan in blokjes: donkerblauw voor recent
@@ -1135,6 +1145,9 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-21 | Meer foto's tegelijk kiezen in **Foto uit Photos** | Wens van de gebruiker. Een klik kiest in plaats van meteen toe te voegen; één foto kost daardoor een klik meer. De nummers laten de volgorde in de tekst zien. |
 | 2026-12-23 | Tweede stijl **Veldgids** als keuze bij Instellingen, voor alle apparaten | Wens van de gebruiker, naar het voorbeeld van een wiki die de gebruiker mooi vond. Het is een weergave-instelling zoals de andere (class op `<html>`), dus geen tweede stylesheet of andere templates. De lettertypes Bricolage Grotesque en Newsreader (OFL, samen 200 kB) zitten in de app. Alleen de vormgeving is nagevolgd, niet het logo of de genummerde lijsten. |
 | 2026-12-23 | Breedte van de tekst krijgt **Past bij de stijl** als standaard; een opgeslagen "Volle breedte" gaat daarnaar over (migratie 0012) | Veldgids leest prettiger in een smalle kolom, maar een eigen keuze moet voorgaan. "Volle breedte" was de oude standaard en werd bij elke keer opslaan bewaard, dus daaraan was geen keuze te zien. In de stijl Standaard is er geen verschil. |
+| 2026-12-23 | Uitklapbaar blok **Eigenschappen** onder de titel in plaats van de balk onder de notitie | Wens van de gebruiker. Alles over de notitie staat zo bij elkaar en is te vinden zonder te scrollen; dicht kost het één regel. Alleen het blok zelf klapt open. Bijlagen en links naar de notitie blijven onder de tekst: in een dicht blok zie je niet dat ze er zijn. |
+| 2026-12-23 | Verwijderen vraagt bevestiging op een eigen pagina | De knop staat nu tussen andere knoppen en verwijderen is definitief. Een venster van de browser werkt niet zonder JavaScript; een pagina wel. |
+| 2026-12-23 | Zoeken op `#tag` vindt alleen notities met die tag | Een tag bij Eigenschappen is een link naar zoeken, en die moet geen notities tonen waarin het woord toevallig staat. |
 
 ## 10. Open vragen
 

@@ -1,0 +1,61 @@
+{{/* What there is to know and do about a note besides its text, folded
+     away below the title. Only this block folds; all in it is at hand. */}}
+{{define "properties"}}
+{{$n := .Data.Note}}
+<details class="properties">
+  <summary>Eigenschappen</summary>
+  <dl>
+    <div>
+      <dt>Onderwerp</dt>
+      <dd>
+        {{with .Tree.PathName $n.TopicID}}
+          <a class="pill" href="/topics/{{$n.TopicID}}">{{template "topic-mark" (mark $.Tree $n.TopicID)}}{{.}}</a>
+        {{else}}
+          <a class="pill" href="/unsorted">Ongesorteerd</a>
+        {{end}}
+      </dd>
+    </div>
+    <div class="property-move">
+      <dt><label for="move-target">Verplaats naar</label></dt>
+      <dd>{{template "move-note" .}}</dd>
+    </div>
+    {{with $n.Tags}}
+      <div>
+        <dt>Tags</dt>
+        <dd class="property-tags">{{range .}}<a class="property-tag" href="/search?q=%23{{.}}" title="Alle notities met deze tag">#{{.}}</a>{{end}}</dd>
+      </div>
+    {{end}}
+    <div><dt>Gewijzigd</dt><dd><a href="/notes/{{$n.ID}}/history" title="Geschiedenis bekijken">{{datetime $n.UpdatedAt}}</a></dd></div>
+    <div><dt>Gemaakt</dt><dd>{{date $n.CreatedAt}}</dd></div>
+    {{if not .Data.Links}}<div><dt>Bijlagen</dt><dd>{{template "add-attachment" $n}}</dd></div>{{end}}
+    <div><dt>Verwijderen</dt><dd><a class="property-delete" href="/notes/{{$n.ID}}/delete">Notitie verwijderen…</a></dd></div>
+  </dl>
+</details>
+{{end}}
+
+{{define "move-note"}}
+{{$n := .Data.Note}}
+<form method="post" action="/notes/move" class="move-single">
+  <input type="hidden" name="id" value="{{$n.ID}}">
+  <input type="hidden" name="back" value="/notes/{{$n.ID}}">
+  <select id="move-target" name="target">
+    {{range topicOptions .Tree $n.TopicID 0 "Ongesorteerd"}}
+      <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+    {{end}}
+  </select>
+  <label for="move-new" class="visually-hidden">of een nieuw onderwerp</label>
+  <input id="move-new" type="text" name="new_topic" placeholder="of nieuw: Huis/Tuin">
+  <button type="submit" class="button">Verplaatsen</button>
+</form>
+{{end}}
+
+{{define "add-attachment"}}
+<form method="post" action="/notes/{{.ID}}/attachments" enctype="multipart/form-data" class="upload-form" data-auto-submit>
+  <span class="file-picker">
+    <input id="add-files" class="file-input" type="file" name="files" multiple required>
+    <label for="add-files" class="button">Bijlage toevoegen</label>
+    <span class="file-names" data-file-names></span>
+  </span>
+  <button type="submit" class="button primary upload-button">Toevoegen</button>
+</form>
+{{end}}

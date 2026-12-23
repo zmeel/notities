@@ -22,6 +22,7 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /notes/{id}", s.showNote)
 	mux.HandleFunc("GET /notes/{id}/edit", s.editNote)
 	mux.HandleFunc("POST /notes/{id}", s.updateNote)
+	mux.HandleFunc("GET /notes/{id}/delete", s.confirmDeleteNote)
 	mux.HandleFunc("POST /notes/{id}/delete", s.deleteNote)
 	mux.HandleFunc("POST /notes/{id}/pin", s.pinNote)
 	mux.HandleFunc("POST /notes/{id}/archive", s.archiveNote)

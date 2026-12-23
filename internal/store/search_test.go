@@ -69,3 +69,28 @@ func TestSearchFindsUpdatedContent(t *testing.T) {
 		t.Fatal("new content not found after update")
 	}
 }
+
+func TestSearchTags(t *testing.T) {
+	s, ctx := newTestStore(t), context.Background()
+	mustTaggedNote(t, s, "Fiets gestolen #werk", "werk")
+	mustTaggedNote(t, s, "Fiets gekocht #werk/reis", "werk/reis")
+	mustTaggedNote(t, s, "Morgen naar het werk")
+	cases := map[string]int{
+		"#werk": 1, "#WERK": 1, "#werk/reis": 1, "#werk fiets": 1,
+		"#werk morgen": 1, // no note with both, so all words count
+		"#wer":         3, // still being typed
+		"werk":         3,
+	}
+	for query, want := range cases {
+		if got, err := s.Search(ctx, query, 0); err != nil || len(got) != want {
+			t.Errorf("Search(%q) = %d notes, %v; want %d", query, len(got), err, want)
+		}
+	}
+}
+
+func mustTaggedNote(t *testing.T, s *Store, content string, tags ...string) {
+	t.Helper()
+	if _, err := s.CreateNote(t.Context(), NoteInput{Content: content, Tags: tags}); err != nil {
+		t.Fatal(err)
+	}
+}

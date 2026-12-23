@@ -24,7 +24,6 @@ func (s *Server) templateFuncs() template.FuncMap {
 		"markdown":     s.renderMarkdown,
 		"crumbs":       crumbs,
 		"mark":         newTopicMark,
-		"mainTopic":    mainTopic,
 		"minus":        func(a, b int) int { return a - b },
 		"treeData":     newTreeData,
 		"treeLink":     newTreeLink,

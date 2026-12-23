@@ -10,6 +10,8 @@
   </p>
 {{end}}
 
+{{template "properties" .}}
+
 {{if .Data.Links}}
   {{template "link-note" .Data.Links}}
 {{else}}
@@ -42,57 +44,6 @@
     </ul>
   </section>
 {{end}}
-
-<footer class="note-footer">
-  <p class="note-facts">
-    {{with mainTopic .Tree $n.TopicID}}
-      <a class="pill" href="/topics/{{.ID}}">{{template "topic-mark" (mark $.Tree .ID)}}{{.Name}}</a>
-    {{else}}
-      <a class="pill" href="/unsorted">Ongesorteerd</a>
-    {{end}}
-    <span>Laatst bewerkt op <a href="/notes/{{$n.ID}}/history" title="Geschiedenis bekijken">{{datetime $n.UpdatedAt}}</a></span>
-    <span>gemaakt op {{date $n.CreatedAt}}</span>
-    {{range $n.Tags}}<span class="tag">#{{.}}</span>{{end}}
-  </p>
-
-  {{if .Data.Links}}<details class="move-note-details"><summary>Deze linknotitie naar een ander onderwerp…</summary>{{end}}
-  <form method="post" action="/notes/move" class="move-single">
-    <input type="hidden" name="id" value="{{$n.ID}}">
-    <input type="hidden" name="back" value="/notes/{{$n.ID}}">
-    <label for="move-target">Verplaats naar</label>
-    <select id="move-target" name="target">
-      {{range topicOptions .Tree $n.TopicID 0 "Ongesorteerd"}}
-        <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
-      {{end}}
-    </select>
-    <label for="move-new" class="visually-hidden">of een nieuw onderwerp</label>
-    <input id="move-new" type="text" name="new_topic" placeholder="of nieuw: Huis/Tuin">
-    <button type="submit" class="button">Verplaatsen</button>
-  </form>
-  {{if .Data.Links}}</details>{{end}}
-
-  {{if not .Data.Links}}
-  <details class="add-file">
-    <summary>+ Bijlage toevoegen</summary>
-    <form method="post" action="/notes/{{$n.ID}}/attachments" enctype="multipart/form-data" class="upload-form" data-auto-submit>
-      <span class="file-picker">
-        <input id="add-files" class="file-input" type="file" name="files" multiple required>
-        <label for="add-files" class="button">Bestanden kiezen</label>
-        <span class="file-names" data-file-names>Nog niets gekozen</span>
-      </span>
-      <button type="submit" class="button primary upload-button">Toevoegen</button>
-    </form>
-  </details>
-  {{end}}
-
-  <details class="danger-zone">
-    <summary>Notitie verwijderen…</summary>
-    <form method="post" action="/notes/{{$n.ID}}/delete">
-      <p>De notitie wordt definitief verwijderd. Archiveren kan ook: dan blijft ze vindbaar met zoeken.</p>
-      <button type="submit" class="button danger">Ja, verwijder deze notitie</button>
-    </form>
-  </details>
-</footer>
 {{end}}
 
 {{/* One attachment: a preview, its name and size, and ways to move or delete it. */}}
