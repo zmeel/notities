@@ -224,14 +224,17 @@ gebruiker zijn Memos-notities kan importeren en indelen.
 - Afvinklijstjes zijn in de weergave direct aan te vinken.
   Het vakje hangt in de kantlijn, zodat tekst en een plaatje direct onder een
   afvinkregel gewoon doorlopen.
-- Per notitie in te stellen onder **Weergave van deze notitie**: **Kolommen** (1, 2 of 3). Met meer
+- Per notitie in te stellen bij **Eigenschappen** onder **Weergave**: **Kolommen** (1, 2 of 3). Met meer
   kolommen loopt de tekst door zoals in een krant. Een kolom wordt nooit smaller dan
   ca. 17 rem; is daar geen plaats voor, dan komen er minder kolommen (op de telefoon één).
-- Per notitie in te stellen onder **Weergave van deze notitie** (uitklapblok in de
-  editor): regelafstand, tekstgrootte, breedte van de tekst en grootte van foto's. Elk staat op
+- Ook bij **Weergave**: regelafstand, tekstgrootte, breedte van de tekst en grootte van foto's. Elk staat op
   "Standaard (…)" en volgt dan Instellingen. Kiest een notitie een eigen breedte, dan
   geldt voor die notitie ook de volle paginabreedte, zodat alleen de notitie bepaalt
   hoe breed ze is.
+- Een keuze bij Weergave is meteen te zien en wordt meteen bewaard, zonder de pagina te
+  herladen; zonder JavaScript is er een knop **Toepassen**. Het telt niet als bewerken:
+  geen versie en `updated_at` blijft gelijk. De editor heeft deze keuzes niet, en een
+  linknotitie toont ze niet (een eerder gekozen weergave blijft daar gelden).
 
 #### 4.3 Verplaatsen
 
@@ -494,7 +497,7 @@ Onderaan elke notitie staat welke notities ernaar linken.
   regel vormen een rij, met zo veel naast elkaar als er passen. Een lege regel ertussen
   begint een nieuwe rij.
 - Hoe groot ze worden kies je met **Grootte van foto's** bij Instellingen, en per
-  notitie onder **Weergave van deze notitie**:
+  notitie onder **Weergave** bij Eigenschappen:
 
   | Keuze | Losse afbeelding (max. hoogte) | Rij (hoogte) | Rij op de telefoon |
   |---|---|---|---|
@@ -936,6 +939,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /notes/{id}/delete` | Notitie verwijderen |
 | `POST /notes/{id}/pin` | Notitie vastmaken of losmaken |
 | `POST /notes/{id}/archive` | Notitie archiveren of terugzetten |
+| `POST /notes/{id}/look` | Weergave van een notitie: kolommen, regelafstand, tekstgrootte, breedte en grootte van foto's |
 | `POST /notes/{id}/task` | Afvinkvakje omzetten (volgnummer van het vakje in het formulier) |
 | `POST /notes/move` | Eén of meer notities verplaatsen |
 | `POST /notes/restore` | Eén of meer notities uit het archief halen |
@@ -1011,7 +1015,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   meeloopt met het lezen (op smallere schermen boven de tekst).
 - **Eigenschappen**: onder de titel van een notitie staat één regel die openklapt, ook
   zonder JavaScript, en altijd dicht begint. Daarin per regel: onderwerp (het hele pad),
-  verplaatsen, tags (een klik zoekt de notities met die tag), gewijzigd (link naar de
+  verplaatsen, tags (een klik zoekt de notities met die tag), weergave (zie 4.2), gewijzigd (link naar de
   geschiedenis), gemaakt, bijlage toevoegen (niet bij een linknotitie) en verwijderen.
   Een regel met alleen tags staat daarom niet in de getoonde tekst (ook niet in het
   voorbeeld van de editor en op kaarten); een tag in een zin, lijst of codeblok wel. De
@@ -1160,6 +1164,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-23 | Zoeken op `#tag` vindt alleen notities met die tag | Een tag bij Eigenschappen is een link naar zoeken, en die moet geen notities tonen waarin het woord toevallig staat. |
 | 2026-12-23 | Regels met alleen tags worden niet getoond bij het lezen | Wens van de gebruiker. Tags op of boven de titelregel vielen al weg en tags eronder niet, dus de ene notitie toonde ze en de andere niet. Nu staan losse tags altijd alleen bij Eigenschappen. Een tag in een zin blijft staan, anders klopt de zin niet. |
 | 2026-12-23 | Tags van een link staan achteraan zijn regel in de linknotitie | Wens van de gebruiker (`#lekker` bij een recept). Zo blijft de tekst van de notitie de enige bron: geen extra tabel, en de tags gaan mee bij verplaatsen, exporteren en bewerken. Zoeken op een tag toont de links zelf, want een linknotitie met veel links zegt te weinig. |
+| 2026-12-24 | Weergave van een notitie staat bij **Eigenschappen** in plaats van in de editor | Wens van de gebruiker. Daar zie je het effect meteen op de notitie zelf, zonder eerst te bewerken. De server geeft de classes voor `<html>` terug, zodat de regels voor eigen keuzes en Instellingen op één plek staan. |
 
 ## 10. Open vragen
 

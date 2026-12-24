@@ -589,17 +589,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .editor-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; }
 .editor-row label { color: var(--color-muted); }
 .editor-row select { flex: 1; max-width: 20rem; }
-.editor-row #note-columns { flex: none; width: auto; }
 .editor-actions { display: flex; gap: 1rem; align-items: center; margin-left: auto; }
 .preview-button.is-on { color: var(--color-link); border-color: var(--color-link); background: var(--color-link-bg); }
-
-.note-look { margin: 0.75rem 0; font-size: 0.9rem; }
-.note-look summary { cursor: pointer; color: var(--color-muted); }
-.note-look summary:hover { color: var(--color-text); }
-.note-look .hint { margin: 0.5rem 0; }
-.note-look-fields { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-.note-look-fields p { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
-.note-look-fields label { color: var(--color-muted); }
 
 .editor > label[for="topic-description"] { display: block; margin: 0.5rem 0 0.3rem; font-weight: 600; }
 
@@ -867,6 +858,16 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   background: var(--color-link-bg); font-size: var(--text-small); font-weight: 500; overflow-wrap: anywhere;
 }
 .property-delete { color: var(--color-danger); }
+.properties dl > .property-look { align-items: start; }
+.property-look dt { padding-top: 0.35rem; }
+.note-look { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.6rem 1rem; padding-block: 0.35rem; font-size: 0.9rem; }
+.note-look p { margin: 0; }
+.note-look label { display: block; margin-bottom: 0.2rem; font-size: var(--text-small); color: var(--color-muted); }
+.note-look select { width: 100%; }
+.look-submit { justify-self: start; align-self: end; }
+.js .look-submit { display: none; } /* a choice applies at once */
+.look-problem { grid-column: 1 / -1; color: var(--color-danger); }
+.look-problem:empty { display: none; }
 
 /* Home page: coloured panels in rows, like the main page of a wiki. Rows
    wrap, so a missing panel or a narrow screen needs no extra rules. */
@@ -1505,6 +1506,11 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .properties dl > .property-move { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding-block: 0.5rem; }
   .properties dd > a:not(.pill), .property-tag { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .move-single :is(select, input[type="text"]) { max-width: none; }
+  .properties dl > .property-look { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding-block: 0.5rem; }
+  .property-look dt { padding-top: 0; }
+  .note-look { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding-block: 0; }
+  .note-look p { display: grid; grid-template-columns: 6.8rem minmax(0, 1fr); gap: 0.6rem; align-items: center; }
+  .note-look label { margin: 0; }
   .settings-table :is(th, td) { padding-right: 0.5rem; }
   .settings-table select { width: 7.5rem; }
   .settings-table input[type="number"] { width: 3.5rem; }

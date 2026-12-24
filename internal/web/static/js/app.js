@@ -260,6 +260,39 @@ async function saveTask(url, box, index) {
   }
 }
 
+// A choice under "Weergave" shows at once. Saving waits for the choice
+// before it, so the last one always wins.
+function setupNoteLook() {
+  const form = document.querySelector("[data-note-look]");
+  if (!form) return;
+  let saving = Promise.resolve();
+  form.addEventListener("change", () => { saving = saving.then(() => saveNoteLook(form)); });
+}
+
+async function saveNoteLook(form) {
+  const body = new URLSearchParams(new FormData(form));
+  body.set("live", "1");
+  const response = await fetch(form.action, { method: "POST", body }).catch(() => null);
+  const saved = response?.ok && !response.redirected; // a redirect leads to the login page
+  form.querySelector("[data-look-problem]").textContent =
+    saved ? "" : "Niet bewaard. Controleer de verbinding en kies opnieuw.";
+  if (saved) showNoteLook(await response.text(), Number(body.get("columns")));
+}
+
+// showNoteLook replaces the look classes on <html>, such as "size-normal" by
+// "size-large", and leaves other classes alone.
+function showNoteLook(classes, columns) {
+  const root = document.documentElement.classList;
+  for (const name of classes.split(" ")) {
+    const kind = name.slice(0, name.indexOf("-") + 1);
+    root.remove(...[...root].filter((other) => other.startsWith(kind)));
+    root.add(name);
+  }
+  const text = document.querySelector("[data-task-url]").classList;
+  text.remove("columns-2", "columns-3");
+  if (columns > 1) text.add("columns-" + columns);
+}
+
 // Builds a table of contents for longer notes, next to the text.
 function setupTableOfContents() {
   const toc = document.querySelector("[data-toc]");
@@ -868,6 +901,7 @@ setupMoveForms();
 setupLiveSearch();
 setupQuickSearch();
 setupTasks();
+setupNoteLook();
 setupTableOfContents();
 setupAutogrow();
 setupLinkSuggestions();

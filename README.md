@@ -329,16 +329,16 @@ langzaam vol.
   en de grootte van foto's.
 - Met **Stijl** bij **Instellingen** kies je het uiterlijk van de hele app: Standaard, of
   Veldgids met crème papier, grote smalle titels en een schreefletter voor de tekst.
-- Wil je één notitie anders, open dan bij het bewerken **Weergave van deze notitie**:
+- Wil je één notitie anders, open dan **Eigenschappen** en kies bij **Weergave**:
   daar kies je voor die notitie een eigen regelafstand, tekstgrootte, breedte en
   grootte van foto's.
 - Met de knop rechtsboven (maan of zon) wissel je tussen licht en donker. Die keuze
   geldt alleen op dat apparaat; bij **Instellingen** zet je hem terug op "Zoals het
   apparaat".
 - Een notitie kan in twee of drie kolommen staan, zoals een krant: kies
-  **Kolommen** bij het bewerken. Op een smal scherm wordt dat vanzelf één kolom.
+  **Kolommen** bij **Eigenschappen**. Op een smal scherm wordt dat vanzelf één kolom.
 - **Eigenschappen** (klik op de regel onder de titel van een notitie): het onderwerp, de
-  tags en de datums, en daar verplaats je de notitie, voeg je een bijlage toe of
+  tags, de weergave en de datums, en daar verplaats je de notitie, voeg je een bijlage toe of
   verwijder je haar. Een klik op een tag zoekt alle notities met die tag.
   Een regel met alleen tags zie je daarom niet in de tekst, wel bij het bewerken.
 - **Geschiedenis** (tabblad bij een notitie, of de datum bij Eigenschappen):

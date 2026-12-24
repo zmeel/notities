@@ -27,6 +27,7 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /notes/{id}/pin", s.pinNote)
 	mux.HandleFunc("POST /notes/{id}/archive", s.archiveNote)
 	mux.HandleFunc("POST /notes/{id}/task", s.toggleTask)
+	mux.HandleFunc("POST /notes/{id}/look", s.setNoteLook)
 }
 
 type noteData struct {
@@ -37,6 +38,7 @@ type noteData struct {
 	Attachments []store.Attachment // the files below the note
 	InText      []store.Attachment // pictures the text already shows, folded away
 	Links       *linkView          // only for a link note
+	Look        *noteLookForm      // not for a link note
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -63,11 +65,13 @@ func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error
 	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
 	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
 	data.Attachments, data.InText = splitInText(note.Content, attachments)
-	var linksErr error
+	var kindErr error
 	if note.Kind == store.KindLinks {
-		data.Links, linksErr = s.linkView(ctx, note)
+		data.Links, kindErr = s.linkView(ctx, note)
+	} else {
+		data.Look, kindErr = s.noteLookForm(ctx, note)
 	}
-	return data, errors.Join(err, backlinksErr, attachmentsErr, linksErr)
+	return data, errors.Join(err, backlinksErr, attachmentsErr, kindErr)
 }
 
 // splitInText separates the pictures that the text shows from the other
@@ -107,28 +111,8 @@ func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
 // noteForm is the data of the editor. PreviewDelay is in milliseconds; 0
 // means no automatic preview.
 type noteForm struct {
-	Note          store.Note
-	PreviewDelay  int
-	ColumnChoices []int
-	Looks         []noteLookChoice
-	OwnLook       bool // the note overrides at least one look setting
-}
-
-// noteLookChoice is a look setting in the editor. Chosen is the note's own
-// value, or "" to follow the settings page, whose choice is Global.
-type noteLookChoice struct {
-	lookSetting
-	Chosen, Global string
-}
-
-func noteLookChoices(global look, note store.Note) []noteLookChoice {
-	overrides := parseNoteLook(note.Look)
-	var choices []noteLookChoice
-	for _, class := range noteLookClasses() {
-		setting, _ := noteLookSetting(class)
-		choices = append(choices, noteLookChoice{setting, overrides[class], global.label(setting)})
-	}
-	return choices
+	Note         store.Note
+	PreviewDelay int
 }
 
 func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title string, note store.Note) {
@@ -137,8 +121,7 @@ func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title st
 		s.fail(w, r, err)
 		return
 	}
-	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000, ColumnChoices: columnChoices(),
-		Looks: noteLookChoices(settings.Look, note), OwnLook: note.Look != ""}
+	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000}
 	s.renderInTopic(w, r, "note_form", title, note.TopicID, form)
 }
 
@@ -157,41 +140,14 @@ func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, noteURL(id))
 }
 
-// storeNewNote creates the note from the form with its files and columns.
+// storeNewNote creates the note from the form with its files.
 func (s *Server) storeNewNote(r *http.Request) (int64, error) {
 	in := noteInput(r)
 	id, err := s.store.CreateNote(r.Context(), in)
 	if err != nil {
 		return 0, err
 	}
-	if err := s.attachUploads(r, id, in); err != nil {
-		return 0, err
-	}
-	return id, s.saveNoteLook(r, id, store.Note{Columns: 1})
-}
-
-// saveNoteLook stores the columns and the look chosen in the editor, when
-// they differ from what the note had.
-func (s *Server) saveNoteLook(r *http.Request, id int64, before store.Note) error {
-	if columns := formColumns(r); columns != before.Columns {
-		if err := s.store.SetColumns(r.Context(), id, columns); err != nil {
-			return err
-		}
-	}
-	if own := noteLookFromForm(r).noteString(); own != before.Look {
-		return s.store.SetLook(r.Context(), id, own)
-	}
-	return nil
-}
-
-// noteLookFromForm reads the look-<class> fields of the editor; an empty
-// or unknown value follows the settings page.
-func noteLookFromForm(r *http.Request) look {
-	var pairs []string
-	for _, class := range noteLookClasses() {
-		pairs = append(pairs, class+"="+r.FormValue("look-"+class))
-	}
-	return parseNoteLook(strings.Join(pairs, " "))
+	return id, s.attachUploads(r, id, in)
 }
 
 // attachUploads stores the files sent with a new note and links them in
@@ -216,25 +172,6 @@ func noteInput(r *http.Request) store.NoteInput {
 		Content: content,
 		Tags:    markdown.Tags(content),
 	}
-}
-
-// formColumns reads the number of columns from the note form. Anything
-// that is not a valid number means one column.
-func formColumns(r *http.Request) int {
-	columns, err := strconv.Atoi(r.FormValue("columns"))
-	if err != nil || columns < 1 || columns > store.MaxColumns {
-		return 1
-	}
-	return columns
-}
-
-// columnChoices lists the numbers of columns the editor offers.
-func columnChoices() []int {
-	choices := make([]int, store.MaxColumns)
-	for i := range choices {
-		choices[i] = i + 1
-	}
-	return choices
 }
 
 func (s *Server) editNote(w http.ResponseWriter, r *http.Request) {
@@ -274,9 +211,6 @@ func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) 
 	}
 	in.Content = content
 	if err := s.store.UpdateNote(r.Context(), note.ID, in); err != nil {
-		return err
-	}
-	if err := s.saveNoteLook(r, note.ID, note); err != nil {
 		return err
 	}
 	if in.TopicID != note.TopicID {

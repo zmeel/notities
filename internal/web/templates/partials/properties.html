@@ -25,6 +25,9 @@
         <dd class="property-tags">{{range .}}<a class="property-tag" href="/search?q=%23{{.}}" title="Alle notities met deze tag">#{{.}}</a>{{end}}</dd>
       </div>
     {{end}}
+    {{with .Data.Look}}
+      <div class="property-look"><dt>Weergave</dt><dd>{{template "note-look" $.Data}}</dd></div>
+    {{end}}
     <div><dt>Gewijzigd</dt><dd><a href="/notes/{{$n.ID}}/history" title="Geschiedenis bekijken">{{datetime $n.UpdatedAt}}</a></dd></div>
     <div><dt>Gemaakt</dt><dd>{{date $n.CreatedAt}}</dd></div>
     {{if not .Data.Links}}<div><dt>Bijlagen</dt><dd>{{template "add-attachment" $n}}</dd></div>{{end}}
@@ -57,5 +60,33 @@
     <span class="file-names" data-file-names></span>
   </span>
   <button type="submit" class="button primary upload-button">Toevoegen</button>
+</form>
+{{end}}
+
+{{/* How this note looks. A choice applies at once; the button is there for
+     when JavaScript does not work. */}}
+{{define "note-look"}}
+{{$n := .Note}}
+<form method="post" action="/notes/{{$n.ID}}/look" class="note-look" data-note-look>
+  <p>
+    <label for="note-columns">Kolommen</label>
+    <select id="note-columns" name="columns" autocomplete="off">
+      {{range .Look.ColumnChoices}}
+        <option value="{{.}}"{{if eq . $n.Columns}} selected{{end}}>{{if eq . 1}}1 kolom{{else}}{{.}} kolommen{{end}}</option>
+      {{end}}
+    </select>
+  </p>
+  {{range .Look.Looks}}
+    {{$look := .}}
+    <p>
+      <label for="look-{{.Class}}">{{.Name}}</label>
+      <select id="look-{{.Class}}" name="look-{{.Class}}" autocomplete="off">
+        <option value=""{{if not .Chosen}} selected{{end}}>Standaard ({{.Global}})</option>
+        {{range .Options}}<option value="{{.Value}}"{{if eq .Value $look.Chosen}} selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </p>
+  {{end}}
+  <button type="submit" class="button look-submit">Toepassen</button>
+  <span class="look-problem" data-look-problem role="status"></span>
 </form>
 {{end}}
