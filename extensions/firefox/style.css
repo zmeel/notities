@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #17191d);
+  --text: light-dark(#1d2127, #e6e8eb);
+  --muted: light-dark(#5b6470, #a0a8b3);
+  --border: light-dark(#cdd3da, #444b55);
+  --accent: light-dark(#2f5bd3, #3f6be0);
+  --on-accent: #ffffff;
+  --link: light-dark(#2f5bd3, #8fb0ff);
+  --done-bg: light-dark(#e8f5ec, #1b3325);
+  --error-bg: light-dark(#fdecec, #41201f);
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+.popup { width: 21rem; padding: 0.9rem; }
+.options { max-width: 36rem; margin: 0 auto; padding: 2rem 1rem; }
+
+h1 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.5rem; }
+h1 img { width: 2rem; height: 2rem; }
+h2 { margin: 2rem 0 0.5rem; font-size: 1.05rem; }
+ul { margin: 0; padding-left: 1.2rem; }
+
+.page { margin: 0 0 0.8rem; }
+.page b, .page span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page span, .hint { color: var(--muted); font-size: 0.85rem; }
+
+label { display: block; margin-bottom: 0.2rem; font-weight: 600; font-size: 0.85rem; }
+input {
+  width: 100%; margin-bottom: 0.7rem; padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: inherit; font: inherit;
+}
+input:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+button {
+  padding: 0.5rem 0.9rem; border: 0; border-radius: var(--radius);
+  background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+.popup form button { width: 100%; }
+.link { margin-top: 0.6rem; padding: 0; background: none; color: var(--link); font-size: 0.85rem; font-weight: 400; }
+
+#message { margin: 0.7rem 0 0; overflow-wrap: anywhere; }
+#message:is(.done, .error) { padding: 0.5rem 0.7rem; border-radius: var(--radius); }
+#message.done { background: var(--done-bg); }
+#message.error { background: var(--error-bg); }

@@ -142,12 +142,49 @@ Notities haalt voor het voorbeeld alleen pagina's op het openbare internet op. A
 in je thuisnetwerk (de NAS, je router, `192.168.…`, `localhost`) worden nooit
 opgehaald, ook niet via een doorverwijzing; zo'n link wordt bewaard met alleen het adres.
 
+## Links bewaren vanuit Firefox
+
+Met de extensie in [`extensions/firefox`](extensions/firefox) stuur je links vanaf je
+computer naar **Nieuwe links**:
+
+- **De pagina die je bekijkt:** klik op het Notities-icoon in de werkbalk. Je kunt er een
+  opmerking en tags bij zetten, zoals `#lekker`.
+- **Een link op een pagina:** klik er met rechts op en kies **Link bewaren in Notities**.
+
+De extensie werkt op de computer met Firefox 140 of nieuwer, niet op de iPhone.
+
+Firefox installeert alleen extensies die Mozilla heeft ondertekend. Dat is gratis en de
+extensie komt niet in de openbare winkel. Je hebt er een Mozilla-account voor nodig:
+
+1. Maak een zip van de extensie:
+
+   ```sh
+   cd extensions/firefox
+   zip -r ~/Desktop/notities-firefox.zip .
+   ```
+
+2. Ga naar <https://addons.mozilla.org/developers/>, kies **Submit a New Add-on** en dan
+   **On your own**. Upload de zip.
+3. Download na de controle het ondertekende bestand (`.xpi`) en open het in Firefox.
+4. De instellingen gaan vanzelf open. Vul het https-adres van Notities in en het
+   links-token (`NOTITIES_LINKS_TOKEN`), en klik op **Bewaren en testen**. Firefox vraagt
+   toestemming voor dat ene adres.
+
+Eerst proberen kan zonder ondertekenen: open `about:debugging#/runtime/this-firefox`, klik op
+**Load Temporary Add-on** en kies `manifest.json`. Na het afsluiten van Firefox is de
+extensie weer weg.
+
+Voor een nieuwe versie verhoog je `version` in `manifest.json` en upload je de zip opnieuw
+bij dezelfde extensie. Het token staat leesbaar in je Firefox-profiel; gebruik de extensie
+dus alleen op je eigen computer. Staat Cloudflare Access voor Notities, dan is dezelfde
+uitzondering voor `/api/links` nodig als bij de iPhone.
+
 ## API voor andere apps
 
 Andere apps, zoals Move en Stap, kunnen een regel toevoegen aan een notitie,
 bijvoorbeeld elke inlogpoging. Elke gebruiker van de API krijgt een eigen token:
 
-- `NOTITIES_LINKS_TOKEN`: alleen voor de iPhone-opdracht (`/api/links`).
+- `NOTITIES_LINKS_TOKEN`: voor de iPhone-opdracht en de Firefox-extensie (`/api/links`).
 - `NOTITIES_LOG_TOKENS`: voor `/api/log`, één token per app, gescheiden door komma's.
 
 Lekt een token uit, dan opent het alleen die ene functie, en vervang je alleen dat

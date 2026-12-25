@@ -718,6 +718,15 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   (ongetekend; de gebruiker tekent hem op een Mac met `shortcuts sign`). Bij het
   importeren vraagt Opdrachten om het adres en het token. De opdracht toont `message`
   uit het antwoord; daarom staat bij een fout de reden ook in `message`.
+- De **Firefox-extensie** staat in `extensions/firefox` (Manifest V3, geen buildstap, geen
+  packages). De knop in de werkbalk bewaart de pagina in dit tabblad, met een opmerking en
+  tags; de tags gaan achteraan `comment` mee, dus de API is gelijk aan die van de iPhone.
+  Een link op een pagina gaat via het rechtermuismenu en geeft een melding. Het adres (alleen
+  https) en het token staan in de opslag van de extensie. Die krijgt alleen toegang tot het
+  adres van Notities, en ziet een pagina pas als je op de knop klikt. Het testen van de
+  instellingen stuurt een lege link: met een goed token antwoordt Notities `400` en
+  bewaart ze niets. Het versturen gebeurt op de achtergrond, dus ook als je het paneel
+  meteen sluit.
 
 ### Fase 4: onderhoud
 
@@ -900,7 +909,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /settings`, `POST /settings` | Instellingen bekijken en opslaan |
 | `POST /settings/reset` | Instellingen terug naar de standaard |
 | `POST /api/log` | Regel toevoegen aan een notitie, voor andere apps (token, geen sessie) |
-| `POST /api/links` | Link bewaren in "Nieuwe links", voor de iPhone-opdracht (token, geen sessie) |
+| `POST /api/links` | Link bewaren in "Nieuwe links", voor de iPhone-opdracht en de Firefox-extensie (token, geen sessie) |
 | `GET /links` | Naar de linknotitie "Nieuwe links" |
 | `POST /links/new` | Nieuwe linknotitie maken |
 | `GET /links/image/{sha256}` | Afbeelding van een linkvoorbeeld |
@@ -1165,6 +1174,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-23 | Regels met alleen tags worden niet getoond bij het lezen | Wens van de gebruiker. Tags op of boven de titelregel vielen al weg en tags eronder niet, dus de ene notitie toonde ze en de andere niet. Nu staan losse tags altijd alleen bij Eigenschappen. Een tag in een zin blijft staan, anders klopt de zin niet. |
 | 2026-12-23 | Tags van een link staan achteraan zijn regel in de linknotitie | Wens van de gebruiker (`#lekker` bij een recept). Zo blijft de tekst van de notitie de enige bron: geen extra tabel, en de tags gaan mee bij verplaatsen, exporteren en bewerken. Zoeken op een tag toont de links zelf, want een linknotitie met veel links zegt te weinig. |
 | 2026-12-24 | Weergave van een notitie staat bij **Eigenschappen** in plaats van in de editor | Wens van de gebruiker. Daar zie je het effect meteen op de notitie zelf, zonder eerst te bewerken. De server geeft de classes voor `<html>` terug, zodat de regels voor eigen keuzes en Instellingen op één plek staan. |
+| 2026-12-25 | Eigen Firefox-extensie voor links, in deze repo | Wens van de gebruiker. Ze gebruikt de bestaande `/api/links`, dus de server verandert niet. De gebruiker laat haar zelf ondertekenen bij Mozilla ("On your own"), omdat Firefox niets anders blijvend installeert en ze niet in de openbare winkel hoeft. |
 
 ## 10. Open vragen
 

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Bewaar in Notities</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <form id="link-form" hidden>
+    <p class="page"><b id="page-title"></b><span id="page-address"></span></p>
+    <label for="comment">Opmerking</label>
+    <input id="comment" type="text" maxlength="300" placeholder="Mag leeg blijven" autocomplete="off">
+    <label for="tags">Tags</label>
+    <input id="tags" type="text" maxlength="150" placeholder="#lekker #snel" autocomplete="off" autocapitalize="none">
+    <button type="submit">Bewaar in Notities</button>
+  </form>
+  <p id="message" role="status" hidden></p>
+  <button id="open-settings" type="button" class="link">Instellingen</button>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bewaar in Notities: instellingen</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body class="options">
+  <h1><img src="icon.svg" alt="">Bewaar in Notities</h1>
+  <form id="settings-form">
+    <label for="address">Adres van Notities</label>
+    <input id="address" type="text" inputmode="url" required placeholder="https://notities.example.nl" autocomplete="off" spellcheck="false">
+    <label for="token">Links-token</label>
+    <input id="token" type="password" required autocomplete="off">
+    <p class="hint">Dit is <code>NOTITIES_LINKS_TOKEN</code> uit <code>.env</code> op je NAS, hetzelfde token als op je iPhone.
+      Het blijft in deze browser.</p>
+    <button type="submit">Bewaren en testen</button>
+  </form>
+  <p id="message" role="status" hidden></p>
+  <h2>Zo werkt het</h2>
+  <ul>
+    <li><b>De pagina die je bekijkt:</b> klik op het Notities-icoon in de werkbalk. Een opmerking en tags mogen erbij.</li>
+    <li><b>Een link op een pagina:</b> klik er met rechts op en kies <i>Link bewaren in Notities</i>.</li>
+  </ul>
+  <p class="hint">De links komen in Notities bij <i>Nieuwe links</i>.</p>
+</body>
+</html>

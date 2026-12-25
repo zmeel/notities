@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Bewaar in Notities",
+  "version": "1.0",
+  "description": "Stuurt de pagina die je bekijkt, of een link, naar je eigen Notities.",
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
+  "action": {
+    "default_title": "Bewaar in Notities",
+    "default_icon": "icon.svg",
+    "default_popup": "popup.html",
+    "default_area": "navbar"
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "background": { "scripts": ["background.js"], "type": "module" },
+  "permissions": ["activeTab", "menus", "notifications", "storage"],
+  "optional_host_permissions": ["https://*/*"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{96cd2b18-1c93-4908-b1ca-69fb0a9e21d8}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["browsingActivity"] }
+    }
+  }
+}
