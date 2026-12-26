@@ -20,7 +20,12 @@ type monthView struct {
 	Earlier   []monthRow // before today, only in the current month
 	Rows      []monthRow
 	Calendars []calendarName // empty when there is only one
+	New       string         // the address of the form for a new appointment; empty: no server
+
+	path trail
 }
+
+func (v *monthView) crumbs() trail { return v.path }
 
 type monthLink struct{ Label, URL string }
 
@@ -34,7 +39,8 @@ type monthDay struct {
 	Today   bool
 	ID      string // of its first line in the list; empty when there is none
 	Items   []dayItem
-	More    int // how many do not fit
+	More    int    // how many do not fit
+	New     string // the address of the form for a new appointment, on an empty day
 }
 
 type dayItem struct{ Time, Title, Color string }
@@ -49,6 +55,7 @@ type monthRow struct {
 	Description string
 	Color       string
 	Calendar    string // empty when there is only one
+	Edit        string // the address of the form to change it; empty when that is not possible here
 	Repeats     bool
 	Unknown     bool // it repeats, but Notities cannot tell when
 	Today       bool
@@ -81,14 +88,40 @@ func (s *Server) monthView(ctx context.Context, month calendar.Month) (*monthVie
 	view := &monthView{Title: month.Title(), Write: monthURL(month) + "/write",
 		Previous: monthLink{before.Name(), monthURL(before)}, Next: monthLink{after.Name(), monthURL(after)}}
 	view.Weeks = monthWeeks(month, entries, names, today)
+	view.addNew(month, today, s.cfg.Calendar != nil)
 	view.addRows(entries, month, names, today)
-	for _, c := range calendars {
-		if len(calendars) > 1 {
-			view.Calendars = append(view.Calendars, names[c.ID])
-		}
-	}
+	view.addLegend(calendars, names)
 	return view, err
 }
+
+func (v *monthView) addLegend(calendars []store.Calendar, names map[int64]calendarName) {
+	for _, c := range calendars {
+		if len(calendars) > 1 {
+			v.Calendars = append(v.Calendars, names[c.ID])
+		}
+	}
+}
+
+// addNew adds the links to make an appointment: on every empty day, and one
+// above the list for today or the first of the month.
+func (v *monthView) addNew(month calendar.Month, today time.Time, canWrite bool) {
+	if !canWrite {
+		return
+	}
+	v.New = newEventURL(month.Start())
+	if calendar.MonthOf(today) == month {
+		v.New = newEventURL(today)
+	}
+	for _, week := range v.Weeks {
+		for i, day := range week {
+			if !day.Outside && day.ID == "" {
+				week[i].New = newEventURL(month.Start().AddDate(0, 0, day.Day-1))
+			}
+		}
+	}
+}
+
+func newEventURL(day time.Time) string { return "/events/new?day=" + day.Format("2006-01-02") }
 
 func startOfDay(t time.Time) time.Time {
 	t = t.Local()
@@ -140,19 +173,27 @@ func newMonthRow(e calendar.Entry, first time.Time, names map[int64]calendarName
 	row := monthRow{Day: dayName(first), When: "hele dag", Title: e.Title, Place: strings.ReplaceAll(e.Place, "\n", ", "),
 		Description: e.Description, Color: names[e.Calendar.ID].Color, Calendar: names[e.Calendar.ID].Name,
 		Repeats: e.Repeats, Unknown: e.Unknown}
+	if !e.Repeats && !e.Guests {
+		row.Edit = eventURL(e.EventID)
+	}
 	if row.Title == "" {
 		row.Title = "Afspraak zonder naam"
 	}
 	if last := lastDayOf(e); last.After(first) {
-		row.Day += " – " + dayName(last)
-		if last.Month() != first.Month() {
-			row.Day += " " + shortMonths[last.Month()-1]
-		}
+		row.Day += " – " + lastDayName(last, first)
 	}
 	if !e.AllDay {
 		row.When = clockTimes(e)
 	}
 	return row
+}
+
+// lastDayName leaves out the month when it is that of the first day.
+func lastDayName(last, first time.Time) string {
+	if last.Month() == first.Month() {
+		return dayName(last)
+	}
+	return dayName(last) + " " + shortMonths[last.Month()-1]
 }
 
 func clockTimes(e calendar.Entry) string {

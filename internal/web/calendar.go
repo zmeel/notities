@@ -14,6 +14,7 @@ import (
 )
 
 func (s *Server) calendarRoutes(mux *http.ServeMux) {
+	s.eventRoutes(mux)
 	mux.HandleFunc("POST /calendar/sync", s.syncCalendar)
 	mux.HandleFunc("GET /calendar", s.thisMonth)
 	mux.HandleFunc("GET /calendar/{month}", s.showMonth)
@@ -54,11 +55,14 @@ func (s *Server) showMonth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	view, err := s.monthView(r.Context(), month)
-	if err != nil {
+	tree, treeErr := s.store.Tree(r.Context())
+	if err = errors.Join(err, treeErr); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.renderInTopic(w, r, "month", month.Title(), s.cfg.Calendar.Status().TopicID, view)
+	topicID := s.cfg.Calendar.Status().TopicID
+	view.path = topicCrumbs(tree, topicID)
+	s.renderInTopic(w, r, "month", month.Title(), topicID, view)
 }
 
 // writeMonth opens the editor. A month without a note gets one when the text

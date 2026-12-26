@@ -466,7 +466,8 @@ er iets mis, dan staat daar ook waarom.
 ## Kalender uit Synology Calendar
 
 Notities toont de afspraken uit Synology Calendar, met per maand één notitie voor je eigen
-tekst, taken, tags en bijlagen. Notities leest alleen: aan je kalender verandert niets.
+tekst, taken, tags en bijlagen. Je kunt afspraken hier ook maken, wijzigen en verwijderen.
+Synology blijft de bron: je iPhone krijgt de wijzigingen vanzelf.
 
 1. Open Synology Calendar, klik bij een kalender op het pijltje of **⋮** en kies
    **CalDAV-account**. Kopieer het adres. Eindigt het op `/caldav/`, zet er dan de naam van je
@@ -480,7 +481,8 @@ tekst, taken, tags en bijlagen. Notities leest alleen: aan je kalender verandert
    Naam, wachtwoord en `CERT_CHECK` zijn dezelfde als bij de contacten. Gebruik je die niet, of
    heb je voor de kalender een andere gebruiker, zet dan ook `NOTITIES_CALENDAR_USER`,
    `NOTITIES_CALENDAR_PASSWORD` en zo nodig `NOTITIES_CALENDAR_CERT_CHECK=off` erbij.
-   Een aparte DSM-gebruiker met weinig rechten is het veiligst.
+   Een aparte DSM-gebruiker met weinig rechten is het veiligst. Om te bewerken moet die in de
+   kalender mogen schrijven.
 3. Start opnieuw: `sudo docker compose up -d`.
 
 De maanden staan daarna in het onderwerp **Kalender**, dat Notities zelf maakt. Elk kwartier
@@ -489,6 +491,14 @@ daar ook waarom.
 
 - Deze maand en de volgende krijgen vanzelf een notitie. Door andere maanden kun je bladeren;
   die krijgen pas een notitie als je er iets schrijft.
+- **Nieuwe afspraak** staat boven elke maand. In het overzicht kun je ook op een lege dag
+  klikken. Een afspraak wijzig of verwijder je door er in de lijst op te klikken.
+- Herhalende afspraken en afspraken met genodigden wijzig je in Synology of op je telefoon. Ook
+  een herinnering instellen, of een afspraak naar een andere kalender verplaatsen, doe je daar.
+- Is een afspraak intussen ergens anders gewijzigd, dan slaat Notities niets op en zie je eerst
+  de nieuwste gegevens.
+- Vóór elke wijziging bewaart Notities hoe de afspraak was. Bij **Eerdere wijzigingen** in het
+  onderwerp Kalender zet je dat terug, ook na verwijderen.
 - Zoeken vindt ook afspraken, op naam, plaats en omschrijving.
 - Herhalende afspraken staan op elke dag dat ze zijn. Een paar zeldzame herhalingen, zoals
   "in week 14", kent Notities niet; dat staat er dan bij.

@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Eerdere wijzigingen</span></div>
+<h1 class="page-title">Eerdere wijzigingen</h1>
+<p class="lead">Zo waren afspraken vlak voordat je ze in Notities wijzigde of verwijderde. Notities bewaart de laatste 100.</p>
+{{range .Data.Changes}}
+<details class="contact-version">
+  <summary>{{with .Fields}}{{(index . 0).Value}}{{else}}Afspraak{{end}} <span class="version-ago">{{if .Deleted}}verwijderd{{else}}gewijzigd{{end}} {{ago .SavedAt}}</span></summary>
+  <dl class="contact-details">{{range .Fields}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+  <form method="post" action="/events/changes/{{.ID}}/restore">
+    <button type="submit" class="button">Terugzetten in Synology</button>
+  </form>
+</details>
+{{else}}
+<p class="empty">Je hebt in Notities nog geen afspraken gewijzigd of verwijderd.</p>
+{{end}}
+{{end}}

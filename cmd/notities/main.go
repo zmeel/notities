@@ -30,17 +30,10 @@ import (
 	"github.com/zmeel/notities/internal/web"
 )
 
-const (
-	shutdownTimeout = 10 * time.Second
-	probeWait       = 2 * time.Second // for a server that handles changes a little later
-)
+const shutdownTimeout = 10 * time.Second
 
 func main() {
-	work := run
-	if len(os.Args) > 1 && os.Args[1] == "kalender-proef" {
-		work = probeCalendar
-	}
-	if err := work(); err != nil {
+	if err := run(); err != nil {
 		slog.Error("notities stopped", "error", err)
 		os.Exit(1)
 	}
@@ -68,21 +61,6 @@ type f2bConfig struct {
 type vulnConfig struct {
 	sources     []vulns.Source
 	githubToken string
-}
-
-// probeCalendar reports how the server with calendars handles changes.
-func probeCalendar() error {
-	_, client, err := loadDAV()
-	if err != nil {
-		return err
-	}
-	if client == nil {
-		return errors.New("NOTITIES_CALENDAR_URL is not set")
-	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	probe := dav.Probe{Client: client, Out: os.Stdout, Wait: probeWait}
-	return probe.Run(ctx)
 }
 
 func run() error {

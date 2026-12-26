@@ -19,7 +19,7 @@
   {{else if eq $n.Kind "month"}}
   <h1 class="page-title">{{$n.Title}}</h1>
   <input type="hidden" name="title" value="{{$n.Title}}">
-  <p class="hint contact-hint">Deze tekst en tags blijven in Notities. De afspraken komen uit Synology Calendar en wijzig je daar.</p>
+  <p class="hint contact-hint">Deze tekst en tags blijven in Notities. Een afspraak wijzig je door er in de maand op te klikken.</p>
   {{else}}
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"

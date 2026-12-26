@@ -2,16 +2,11 @@ package contacts
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"errors"
-	"fmt"
 	"log/slog"
 	"path"
 	"reflect"
-	"regexp"
 	"slices"
-	"time"
 
 	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
@@ -96,23 +91,11 @@ func (s *Syncer) refresh(ctx context.Context, href string) {
 	}
 }
 
-// readBack saves a contact as the server has it after a change; before that
-// it had the ETag old. The change is done by then. So when the server does
-// not show it yet, what was sent is saved, without an ETag: then the next
-// sync reads it again.
+// readBack saves a contact as the server has it after a change.
 func (s *Syncer) readBack(ctx context.Context, href, old, sent string) error {
-	card := dav.Item{Href: href, Data: sent}
-	for try := range readBackTries {
-		if try > 0 {
-			time.Sleep(s.pause)
-		}
-		cards, err := s.source.Cards(ctx, bookOf(href), []string{href})
-		if err == nil && len(cards) == 1 && cards[0].ETag != old {
-			card = cards[0]
-			break
-		}
-		slog.Info("the server does not show a changed contact yet", "attempt", try+1, "error", err)
-	}
+	card := dav.ReadBack(dav.Item{Href: href, Data: sent}, old, s.pause, func() ([]dav.Item, error) {
+		return s.source.Cards(ctx, bookOf(href), []string{href})
+	})
 	if err := s.saveCards(ctx, s.Status().TopicID, []dav.Item{card}); err != nil {
 		return errors.Join(ErrNotCopied, err)
 	}
@@ -120,7 +103,7 @@ func (s *Syncer) readBack(ctx context.Context, href, old, sent string) error {
 }
 
 // Create adds a contact to an address book and returns the id of its note.
-// The uid, made with NewUID, belongs to the form: sending the same form again
+// The uid, made with dav.NewUID, belongs to the form: sending the same form again
 // never makes a second contact. When it has other details by then, nothing is
 // written, and the error is ErrExists next to the id of the first.
 func (s *Syncer) Create(ctx context.Context, book, uid string, form Form) (int64, error) {
@@ -146,7 +129,7 @@ func (s *Syncer) Create(ctx context.Context, book, uid string, form Form) (int64
 
 // checkPlace makes sure that a new contact ends up in an address book.
 func (s *Syncer) checkPlace(book, uid string) error {
-	if !uidShape.MatchString(uid) {
+	if !dav.IsUID(uid) {
 		return errUID
 	}
 	if !slices.ContainsFunc(s.Status().Books, func(b dav.Book) bool { return b.Href == book }) {
@@ -190,17 +173,6 @@ func (s *Syncer) create(ctx context.Context, href, data string) error {
 		return err
 	}
 	return s.readBack(ctx, href, "", data)
-}
-
-var uidShape = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
-
-// NewUID makes a random id for a contact, in the usual form of a UUID.
-func NewUID() string {
-	b := make([]byte, 16)
-	_, _ = rand.Read(b) // never fails, see crypto/rand
-	b[6], b[8] = b[6]&0x0f|0x40, b[8]&0x3f|0x80
-	id := hex.EncodeToString(b)
-	return fmt.Sprintf("%s-%s-%s-%s-%s", id[:8], id[8:12], id[12:16], id[16:20], id[20:])
 }
 
 // Delete removes a contact from the server. The note goes to the archive,

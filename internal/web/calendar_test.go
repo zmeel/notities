@@ -25,23 +25,57 @@ func (f fakeCalendar) ETags(_ context.Context, calendar string) (map[string]stri
 	tags := map[string]string{}
 	for href := range f {
 		if strings.HasPrefix(href, calendar) {
-			tags[href] = "1"
+			tags[href] = f.full(href)
 		}
 	}
 	return tags, nil
 }
 
+// full is an appointment as the server sends it. Its ETag is the same text.
+func (f fakeCalendar) full(href string) string {
+	if strings.HasPrefix(f[href], "BEGIN:") {
+		return f[href] // written by Notities
+	}
+	return "BEGIN:VCALENDAR\nBEGIN:VEVENT\n" + f[href] + "\nEND:VEVENT\nEND:VCALENDAR"
+}
+
 func (f fakeCalendar) Events(_ context.Context, _ string, hrefs []string) ([]dav.Item, error) {
 	var items []dav.Item
 	for _, href := range hrefs {
-		items = append(items, dav.Item{Href: href, Data: "BEGIN:VCALENDAR\nBEGIN:VEVENT\n" + f[href] + "\nEND:VEVENT\nEND:VCALENDAR"})
+		if _, there := f[href]; there {
+			items = append(items, dav.Item{Href: href, ETag: f.full(href), Data: f.full(href)})
+		}
 	}
 	return items, nil
+}
+
+func (f fakeCalendar) Create(_ context.Context, href, data string) error {
+	f[href] = data
+	return nil
+}
+
+func (f fakeCalendar) Replace(_ context.Context, href, etag, data string) error {
+	if f.full(href) != etag {
+		return dav.ErrChanged
+	}
+	f[href] = data
+	return nil
+}
+
+func (f fakeCalendar) Delete(_ context.Context, href, _ string) error {
+	delete(f, href)
+	return nil
 }
 
 // withCalendar logs in to an app that synced a calendar with appointments in
 // March 2031, far enough away to never be the current month.
 func withCalendar(t *testing.T) *testApp {
+	t.Helper()
+	app, _ := withCalendarSource(t)
+	return app
+}
+
+func withCalendarSource(t *testing.T) (*testApp, fakeCalendar) {
 	t.Helper()
 	source := fakeCalendar{
 		"/home/1.ics": "SUMMARY:Tandarts <b>\nLOCATION:Dorpsstraat 1\nDTSTART:20310305T100000\nDTEND:20310305T103000\nDESCRIPTION:Pas mee",
@@ -53,7 +87,7 @@ func withCalendar(t *testing.T) *testApp {
 		if err := cfg.Calendar.Sync(context.Background()); err != nil {
 			t.Fatal(err)
 		}
-	})
+	}), source
 }
 
 func TestMonthPage(t *testing.T) {
@@ -84,7 +118,7 @@ func TestLookingAtAMonthMakesNoNote(t *testing.T) {
 func TestWritingInAMonth(t *testing.T) {
 	app := withCalendar(t)
 	status, body := app.get("/calendar/2031-03/write")
-	expectPage(t, status, body, http.StatusOK, `action="/calendar/2031-03"`, "wijzig je daar")
+	expectPage(t, status, body, http.StatusOK, `action="/calendar/2031-03"`, "in de maand op te klikken")
 	for _, text := range []string{"Taart bestellen\n\n#feest", "En slingers"} {
 		status, body = app.post("/calendar/2031-03", url.Values{"content": {text}, "title": {"Anders"}, "topic": {"1"}})
 		expectPage(t, status, body, http.StatusOK, "Maart 2031", "Taart bestellen", "Tandarts")

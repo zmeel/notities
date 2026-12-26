@@ -51,7 +51,7 @@ services:
       NOTITIES_CONTACTS_USER: ${NOTITIES_CONTACTS_USER:-}
       NOTITIES_CONTACTS_PASSWORD: ${NOTITIES_CONTACTS_PASSWORD:-}
       NOTITIES_CONTACTS_CERT_CHECK: ${NOTITIES_CONTACTS_CERT_CHECK:-on}
-      # Appointments of Synology Calendar, only read: on when NOTITIES_CALENDAR_URL (the
+      # Appointments of Synology Calendar: on when NOTITIES_CALENDAR_URL (the
       # CalDAV address, with the IP address of the NAS) is set in .env. What is empty
       # here is the same as for the contacts.
       NOTITIES_CALENDAR_URL: ${NOTITIES_CALENDAR_URL:-}

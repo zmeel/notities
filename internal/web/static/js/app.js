@@ -907,8 +907,28 @@ function setupOpenOnHash() {
   window.addEventListener("hashchange", open);
 }
 
+// setupEventForm moves the end of an appointment along when its start
+// changes, so it keeps taking as long as it did.
+function setupEventForm() {
+  const form = document.querySelector("[data-event-form]");
+  if (!form) return;
+  const field = (name) => form.elements[name];
+  // Read as UTC: this only counts on the clock, whatever the time zone.
+  const read = (part) => Date.parse(`${field(part + "-day").value}T${field(part + "-time").value || "00:00"}Z`);
+  let start = read("start");
+  form.addEventListener("change", (event) => {
+    if (!event.target.name.startsWith("start-")) return;
+    const moved = read("start") - start;
+    const end = read("end") + moved;
+    if (Number.isNaN(end)) return;
+    start += moved;
+    [field("end-day").value, field("end-time").value] = new Date(end).toISOString().slice(0, 16).split("T");
+  });
+}
+
 setupSearchShortcut();
 setupOpenOnHash();
+setupEventForm();
 setupMenu();
 setupFlash();
 setupMoveForms();

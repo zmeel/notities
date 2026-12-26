@@ -1,7 +1,7 @@
 // Package dav reads and writes contacts on a CardDAV server such as Synology
-// Contacts, and reads appointments on a CalDAV server such as Synology
-// Calendar. A change always names the version it is based on, so the server
-// refuses it when the contact changed in the meantime.
+// Contacts, and appointments on a CalDAV server such as Synology Calendar. A
+// change always names the version it is based on, so the server refuses it
+// when the contact or appointment changed in the meantime.
 package dav
 
 import (
@@ -28,9 +28,9 @@ var (
 	ErrRedirect = errors.New("the server sends this address on to another one")
 	ErrNoBooks  = errors.New("no address book found at this address")
 	ErrNoEvents = errors.New("no calendar found at this address")
-	ErrChanged  = errors.New("the contact changed on the server in the meantime")
-	ErrGone     = errors.New("the contact is no longer on the server")
-	ErrReadOnly = errors.New("the server does not let this user change the address book")
+	ErrChanged  = errors.New("this changed on the server in the meantime")
+	ErrGone     = errors.New("this is no longer on the server")
+	ErrReadOnly = errors.New("the server does not let this user change anything here")
 )
 
 // Client talks to one server.

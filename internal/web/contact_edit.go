@@ -173,7 +173,7 @@ func addEntry(r *http.Request, form *contacts.Form) bool {
 }
 
 func (s *Server) newContact(w http.ResponseWriter, r *http.Request) {
-	s.showContactForm(w, r, contactForm{UID: contacts.NewUID(), Form: withRoom(contacts.Form{})})
+	s.showContactForm(w, r, contactForm{UID: dav.NewUID(), Form: withRoom(contacts.Form{})})
 }
 
 // showContactForm shows the form, with the address books for a new contact.

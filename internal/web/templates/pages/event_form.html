@@ -1,0 +1,53 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="tabs"><span class="tab" aria-current="page">{{if $d.ID}}Afspraak bewerken{{else}}Nieuwe afspraak{{end}}</span></div>
+<h1 class="page-title">{{if $d.ID}}Afspraak bewerken{{else}}Nieuwe afspraak{{end}}</h1>
+
+{{with $d.Problem}}<p class="contact-problem" role="alert">{{.}}</p>{{end}}
+{{with $d.Typed}}
+<section class="contact-typed">
+  <h2>Dit had je ingevuld</h2>
+  <dl class="contact-details">{{range .}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+</section>
+{{end}}
+
+<form method="post" action="{{$d.Action}}" class="contact-form" autocomplete="off" data-event-form>
+  <input type="hidden" name="fingerprint" value="{{$d.Fingerprint}}">
+  {{with $d.UID}}<input type="hidden" name="uid" value="{{.}}">{{end}}
+  {{with $d.Form}}
+  <p class="contact-field"><label for="e-title">Naam</label><input id="e-title" type="text" name="title" value="{{.Title}}" required{{if not $d.ID}} autofocus{{end}}></p>
+  {{if gt (len $d.Calendars) 1}}
+  <p class="contact-field"><label for="e-calendar">Kalender</label>
+    <select id="e-calendar" name="calendar">{{range $d.Calendars}}<option value="{{.Href}}"{{if eq .Href $d.Calendar.Href}} selected{{end}}>{{or .Name "Kalender"}}</option>{{end}}</select></p>
+  {{else}}{{range $d.Calendars}}<input type="hidden" name="calendar" value="{{.Href}}">{{end}}{{end}}
+  <p class="contact-field"><label for="e-allday">Hele dag</label><span class="event-check"><input id="e-allday" type="checkbox" name="allday" value="1"{{if .AllDay}} checked{{end}}></span></p>
+  <fieldset class="contact-field">
+    <legend>Begin</legend>
+    <div class="event-moment">
+      <input type="date" name="start-day" value="{{.StartDay}}" aria-label="Datum van het begin" required>
+      <input type="time" name="start-time" value="{{or .StartTime "10:00"}}" aria-label="Tijd van het begin">
+    </div>
+  </fieldset>
+  <fieldset class="contact-field">
+    <legend>Einde</legend>
+    <div class="event-moment">
+      <input type="date" name="end-day" value="{{.EndDay}}" aria-label="Datum van het einde">
+      <input type="time" name="end-time" value="{{or .EndTime "11:00"}}" aria-label="Tijd van het einde">
+    </div>
+  </fieldset>
+  <p class="contact-field"><label for="e-place">Plaats</label><input id="e-place" type="text" name="place" value="{{.Place}}"></p>
+  <p class="contact-field"><label for="e-description">Omschrijving</label><textarea id="e-description" name="description" rows="4">{{.Description}}</textarea></p>
+  {{end}}
+  <p class="hint">Opslaan wijzigt je kalender in Synology, en daarna op de apparaten die daarmee synchroniseren.{{if $d.ID}} Deze afspraak staat in de kalender {{or $d.Calendar.Name "Kalender"}}.{{end}}</p>
+  <div class="contact-form-bar">
+    <button type="submit" class="button primary">Opslaan</button>
+    <a href="{{$d.Back}}">Annuleren</a>
+  </div>
+</form>
+{{if $d.ID}}
+<form method="post" action="{{$d.Action}}/delete" class="event-delete" data-confirm="Deze afspraak verwijderen uit Synology?">
+  <input type="hidden" name="fingerprint" value="{{$d.Fingerprint}}">
+  <button type="submit" class="link-button">Afspraak verwijderen</button>
+</form>
+{{end}}
+{{end}}

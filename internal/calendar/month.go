@@ -61,6 +61,7 @@ func (m Month) Add(months int) Month { return MonthOf(m.Start().AddDate(0, month
 type Entry struct {
 	ical.Occurrence
 	Calendar store.Calendar
+	EventID  int64
 }
 
 // night is how long an appointment with a time can take and still belong to
@@ -97,7 +98,7 @@ func times(reader *ical.Reader, event store.CalendarEvent, from, to time.Time) [
 	}
 	entries := make([]Entry, len(occurrences))
 	for i, o := range occurrences {
-		entries[i] = Entry{o, event.Calendar}
+		entries[i] = Entry{o, event.Calendar, event.ID}
 	}
 	return entries
 }

@@ -1,5 +1,5 @@
-// Package calendar copies the appointments of a CalDAV server, and says what
-// there is to do in a month. It never changes anything on the server.
+// Package calendar copies the appointments of a CalDAV server, says what
+// there is to do in a month, and writes changes to the server.
 package calendar
 
 import (
@@ -28,6 +28,9 @@ type Source interface {
 	Calendars(ctx context.Context) ([]dav.Calendar, error)
 	ETags(ctx context.Context, calendar string) (map[string]string, error)
 	Events(ctx context.Context, calendar string, hrefs []string) ([]dav.Item, error)
+	Create(ctx context.Context, href, data string) error
+	Replace(ctx context.Context, href, etag, data string) error
+	Delete(ctx context.Context, href, etag string) error
 }
 
 // Status is how the last sync went.
@@ -37,20 +40,21 @@ type Status struct {
 	Err     error     // why the latest one failed; nil when it worked
 }
 
-// Syncer copies the appointments of a server.
+// Syncer copies the appointments of a server, and writes changes to it.
 type Syncer struct {
 	store  *store.Store
 	source Source
 	now    func() time.Time
+	pause  time.Duration // between attempts to read a change back
 
-	running sync.Mutex // one sync at a time
+	running sync.Mutex // one sync or change at a time
 	lock    sync.Mutex // guards status
 	status  Status
 }
 
 // NewSyncer prepares a sync from source to st.
 func NewSyncer(st *store.Store, source Source) *Syncer {
-	return &Syncer{store: st, source: source, now: time.Now}
+	return &Syncer{store: st, source: source, now: time.Now, pause: dav.ReadBackPause}
 }
 
 // Status returns how the last sync went.

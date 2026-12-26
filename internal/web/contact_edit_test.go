@@ -129,7 +129,7 @@ func TestNewContact(t *testing.T) {
 	if len(book) != 2 {
 		t.Errorf("%d contacts on the server, want 2", len(book))
 	}
-	status, body = app.post("/contacts", url.Values{"book": {"/book/"}, "uid": {contacts.NewUID()}})
+	status, body = app.post("/contacts", url.Values{"book": {"/book/"}, "uid": {dav.NewUID()}})
 	expectPage(t, status, body, http.StatusOK, "Vul een naam, een bedrijf of een nummer in.")
 }
 

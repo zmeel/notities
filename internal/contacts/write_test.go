@@ -88,11 +88,11 @@ func eva() Form { return Form{Given: "Eva", Family: "Verzonnen"} }
 
 func TestCreateContact(t *testing.T) {
 	test := newSyncTest(t)
-	id, err := test.syncer.Create(context.Background(), "/book/", NewUID(), eva())
+	id, err := test.syncer.Create(context.Background(), "/book/", dav.NewUID(), eva())
 	if err != nil || test.note("Eva Verzonnen", false).ID != id {
 		t.Errorf("new contact %d, %v", id, err)
 	}
-	if _, err := test.syncer.Create(context.Background(), "/elders/", NewUID(), eva()); !errors.Is(err, dav.ErrNoBooks) {
+	if _, err := test.syncer.Create(context.Background(), "/elders/", dav.NewUID(), eva()); !errors.Is(err, dav.ErrNoBooks) {
 		t.Errorf("error = %v for an unknown address book", err)
 	}
 	if _, err := test.syncer.Create(context.Background(), "/book/", "../elders/x", eva()); err == nil {
@@ -115,7 +115,7 @@ func TestCreateOnASlowServer(t *testing.T) {
 	for _, lag := range []int{1, 100} {
 		test := newSyncTest(t)
 		test.source.lag = lag
-		id, err := test.syncer.Create(context.Background(), "/book/", NewUID(), eva())
+		id, err := test.syncer.Create(context.Background(), "/book/", dav.NewUID(), eva())
 		if err != nil || test.note("Eva Verzonnen", false).ID != id {
 			t.Errorf("lag %d: new contact %d, %v", lag, id, err)
 		}
@@ -135,7 +135,7 @@ func TestSaveOnASlowServer(t *testing.T) {
 }
 
 func TestCreateTwiceMakesOneContact(t *testing.T) {
-	test, uid := newSyncTest(t), NewUID()
+	test, uid := newSyncTest(t), dav.NewUID()
 	first, err := test.syncer.Create(context.Background(), "/book/", uid, eva())
 	if err != nil {
 		t.Fatal(err)
@@ -153,7 +153,7 @@ func TestCreateTwiceMakesOneContact(t *testing.T) {
 
 // After an answer that got lost, the contact is on the server but not here.
 func TestCreateAfterALostAnswer(t *testing.T) {
-	test, uid := newSyncTest(t), NewUID()
+	test, uid := newSyncTest(t), dav.NewUID()
 	test.source.refuse = errors.New("no answer")
 	if _, err := test.syncer.Create(context.Background(), "/book/", uid, eva()); err == nil {
 		t.Fatal("no error without an answer")

@@ -146,6 +146,9 @@ Een kopie van de kalenders op de CalDAV-server (zie 4.31). `calendars`: `href`, 
 `calendar_fts` is de zoekindex. `calendar_months`: `note_id` en `month` ("2026-12") van de
 notities van soort `month`.
 
+`calendar_versions` is hoe een afspraak was vlak voor een wijziging door Notities: `calendar` en
+`href` (adressen op de server), `ics` (met bijlagen), `deleted` en `saved_at`.
+
 ### settings
 
 | Kolom | Type | Toelichting |
@@ -966,7 +969,7 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 #### 4.31 Kalender
 
 - Staat `NOTITIES_CALENDAR_URL` ingesteld, dan haalt Notities bij het starten en daarna elk
-  kwartier de gewijzigde afspraken op via CalDAV. Notities leest alleen. Weigert de server het
+  kwartier de gewijzigde afspraken op via CalDAV. Weigert de server het
   wachtwoord, dan probeert Notities het pas weer na **Nu bijwerken**.
 - Het adres mag van één kalender zijn of van het account; dan komen alle kalenders mee.
   Takenlijsten worden overgeslagen.
@@ -985,6 +988,17 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   alleen de eerste keer er, met een uitleg.
 - Zoeken vindt afspraken op naam, plaats en omschrijving, en toont de eerstvolgende keer of
   anders de laatste. De export zet de afspraken boven de eigen tekst.
+- **Bewerken**: een afspraak maken, wijzigen en verwijderen gaat meteen naar de server. Het
+  formulier heeft naam, kalender (alleen bij een nieuwe), hele dag, begin, einde, plaats en
+  omschrijving. Alleen de regels die veranderen worden herschreven; de tijdzone, herinneringen
+  en onbekende velden blijven staan.
+- Elke wijziging noemt de versie waarop die is gebaseerd. Is de afspraak intussen veranderd, dan
+  wordt er niets opgeslagen of verwijderd, en ziet de gebruiker de nieuwste gegevens naast wat
+  was ingevuld. Een nieuw formulier heeft een vast kenmerk: twee keer versturen maakt één
+  afspraak.
+- Herhalende afspraken en afspraken met genodigden zijn hier niet te wijzigen of te verwijderen.
+- Vóór elke wijziging en verwijdering bewaart Notities de afspraak in `calendar_versions` (de
+  laatste 100). Op **Eerdere wijzigingen** is die terug te zetten.
 
 ### Later
 
@@ -1023,6 +1037,10 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /calendar/{jjjj-mm}` | Een maand; bestaat de notitie, dan daarheen |
 | `GET /calendar/{jjjj-mm}/write`, `POST /calendar/{jjjj-mm}` | Eigen tekst schrijven bij een maand zonder notitie |
 | `POST /calendar/sync` | Afspraken nu bijwerken met Synology Calendar |
+| `GET /events/new`, `POST /events` | Nieuwe afspraak; `?day=jjjj-mm-dd` kiest de dag |
+| `GET /events/{id}`, `POST /events/{id}` | Afspraak bewerken |
+| `POST /events/{id}/delete` | Afspraak verwijderen uit Synology |
+| `GET /events/changes`, `POST /events/changes/{id}/restore` | Eerdere wijzigingen bekijken en terugzetten |
 | `GET /contacts/new`, `POST /contacts` | Nieuw contact |
 | `GET /notes/{id}/contact`, `POST /notes/{id}/contact` | Gegevens van een contact bewerken in Synology |
 | `POST /notes/{id}/contact/restore` | Eerdere gegevens van een contact terugzetten in Synology |
@@ -1285,6 +1303,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Contacten bewerken, maken en verwijderen vanuit Notities | Wens van de gebruiker; lezen werkte. Een fout komt ook op de telefoon terecht. Daarom veranderen alleen de regels die de gebruiker wijzigt, wint een nieuwere versie op de server altijd, en is elke wijziging en verwijdering terug te zetten. |
 | 2026-12-26 | Kalender uit Synology Calendar, één notitie per maand, eerst alleen lezen | Wens van de gebruiker. Synology blijft de bron, net als bij de contacten. Alleen lezen kan in de kalender niets stukmaken; bewerken komt pas als lezen goed werkt. |
 | 2026-12-26 | Herhalende afspraken rekent Notities zelf uit | Of Synology dat zelf kan doen is niet zeker, en zo komt er geen externe package bij. De uitkomst is met 15.000 willekeurige regels vergeleken met python-dateutil. |
+| 2026-12-26 | Afspraken maken, wijzigen en verwijderen vanuit Notities, behalve herhalende en die met genodigden | Wens van de gebruiker. Eerst is op de NAS gemeten dat Synology Calendar een wijziging op zijn plek laat en een verouderde versie weigert. Bij een herhaling is er te kiezen tussen één keer en de hele reeks, en een wijziging bij genodigden kan mail versturen; dat blijft in Synology. |
 
 ## 10. Open vragen
 

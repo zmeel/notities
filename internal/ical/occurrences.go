@@ -16,6 +16,7 @@ type Occurrence struct {
 	AllDay      bool
 	Repeats     bool
 	Unknown     bool // it repeats in a way that cannot be worked out: this is only the first time
+	Guests      bool // other people were invited
 }
 
 // event is an appointment, or a changed time of a repeating one.
@@ -54,7 +55,7 @@ func (e event) occurrence(start time.Time, local *time.Location) Occurrence {
 	o := Occurrence{
 		Title: e.text("SUMMARY"), Place: e.text("LOCATION"), Description: e.text("DESCRIPTION"),
 		Start: start.In(local), End: e.length.after(e.start, start).In(local), AllDay: e.start.allDay,
-		Repeats: e.rule != nil || e.isChange || len(e.all("RDATE")) > 0, Unknown: e.unknown,
+		Repeats: e.repeats(), Unknown: e.unknown, Guests: e.hasGuests(),
 	}
 	return o
 }

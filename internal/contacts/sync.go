@@ -20,8 +20,6 @@ const (
 	interval     = 15 * time.Minute
 	batchSize    = 25 // contacts per request; each can carry a photo
 
-	readBackTries = 4 // a server can take a moment before it shows a change
-	readBackPause = 700 * time.Millisecond
 )
 
 // errEmpty stops a sync: a server that suddenly has no contacts at all more
@@ -64,7 +62,7 @@ type Syncer struct {
 
 // NewSyncer prepares a sync from source to the notes in st.
 func NewSyncer(st *store.Store, source Source) *Syncer {
-	return &Syncer{store: st, source: source, now: time.Now, pause: readBackPause}
+	return &Syncer{store: st, source: source, now: time.Now, pause: dav.ReadBackPause}
 }
 
 // Status returns how the last sync went.

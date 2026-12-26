@@ -17,6 +17,8 @@ type fakeSource struct {
 	events  map[string]string
 	fetched int
 	err     error
+	late    int   // how many times a change is not visible yet
+	refuse  error // what a change gets as an answer
 }
 
 func (f *fakeSource) Calendars(context.Context) ([]dav.Calendar, error) {
@@ -32,12 +34,49 @@ func (f *fakeSource) ETags(context.Context, string) (map[string]string, error) {
 }
 
 func (f *fakeSource) Events(_ context.Context, _ string, hrefs []string) ([]dav.Item, error) {
+	if f.late > 0 {
+		f.late--
+		return nil, nil
+	}
 	var items []dav.Item
 	for _, href := range hrefs {
-		f.fetched++
-		items = append(items, dav.Item{Href: href, Data: f.events[href]})
+		if data, ok := f.events[href]; ok {
+			f.fetched++
+			items = append(items, dav.Item{Href: href, ETag: data, Data: data})
+		}
 	}
 	return items, nil
+}
+
+func (f *fakeSource) Create(_ context.Context, href, data string) error {
+	if _, there := f.events[href]; there {
+		return dav.ErrChanged
+	}
+	return f.write(href, data)
+}
+
+func (f *fakeSource) Replace(_ context.Context, href, etag, data string) error {
+	if f.events[href] != etag {
+		return dav.ErrChanged
+	}
+	return f.write(href, data)
+}
+
+func (f *fakeSource) write(href, data string) error {
+	if f.refuse == nil {
+		f.events[href] = data
+	}
+	return f.refuse
+}
+
+func (f *fakeSource) Delete(_ context.Context, href, etag string) error {
+	if f.events[href] != etag {
+		return dav.ErrChanged
+	}
+	if f.refuse == nil {
+		delete(f.events, href)
+	}
+	return f.refuse
 }
 
 func event(title, lines string) string {
@@ -65,6 +104,7 @@ func newSyncTest(t *testing.T) syncTest {
 		"/home/3.ics": event("Vakantie", "DTSTART;VALUE=DATE:20261230\nDTEND;VALUE=DATE:20270103"),
 	}}
 	test := syncTest{T: t, source: source, syncer: NewSyncer(st, source), store: st}
+	test.syncer.pause = 0
 	test.syncer.now = func() time.Time { return time.Date(2026, 12, 28, 12, 0, 0, 0, time.Local) }
 	test.sync()
 	return test

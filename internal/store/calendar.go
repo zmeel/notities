@@ -18,6 +18,7 @@ type Calendar struct {
 // CalendarEvent is an appointment as the server has it. One that repeats is
 // one event.
 type CalendarEvent struct {
+	ID       int64
 	Calendar Calendar
 	Href     string
 	ETag     string // changes with every change on the server
@@ -97,7 +98,7 @@ func (s *Store) DropEvents(ctx context.Context, hrefs []string) error {
 	})
 }
 
-const eventQuery = `SELECT calendars.id, calendars.href, calendars.name, calendars.color,
+const eventQuery = `SELECT e.id, calendars.id, calendars.href, calendars.name, calendars.color,
 	e.href, e.etag, e.ics, e.search, e.first_at, COALESCE(e.last_at, 0)
 	FROM calendar_events AS e JOIN calendars ON calendars.id = e.calendar_id `
 
@@ -118,6 +119,27 @@ func (s *Store) SearchEvents(ctx context.Context, query string, limit int) ([]Ca
 		WHERE calendar_fts MATCH ? ORDER BY bm25(calendar_fts), e.first_at DESC LIMIT ?`, match, limit)
 }
 
+// Event returns one appointment, or ErrNotFound.
+func (s *Store) Event(ctx context.Context, id int64) (CalendarEvent, error) {
+	return first(s.events(ctx, eventQuery+`WHERE e.id = ?`, id))
+}
+
+// EventByHref returns the appointment at an address on the server, or
+// ErrNotFound.
+func (s *Store) EventByHref(ctx context.Context, href string) (CalendarEvent, error) {
+	return first(s.events(ctx, eventQuery+`WHERE e.href = ?`, href))
+}
+
+func first(events []CalendarEvent, err error) (CalendarEvent, error) {
+	if err == nil && len(events) == 0 {
+		err = ErrNotFound
+	}
+	if err != nil {
+		return CalendarEvent{}, err
+	}
+	return events[0], nil
+}
+
 func (s *Store) events(ctx context.Context, query string, args ...any) ([]CalendarEvent, error) {
 	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
@@ -129,7 +151,7 @@ func (s *Store) events(ctx context.Context, query string, args ...any) ([]Calend
 		var e CalendarEvent
 		var first, last int64
 		c := &e.Calendar
-		if err := rows.Scan(&c.ID, &c.Href, &c.Name, &c.Color, &e.Href, &e.ETag, &e.ICS, &e.Search, &first, &last); err != nil {
+		if err := rows.Scan(&e.ID, &c.ID, &c.Href, &c.Name, &c.Color, &e.Href, &e.ETag, &e.ICS, &e.Search, &first, &last); err != nil {
 			return nil, fmt.Errorf("scan appointment: %w", err)
 		}
 		e.First, e.Last = unix(first), unix(last)

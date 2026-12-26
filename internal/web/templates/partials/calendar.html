@@ -5,17 +5,20 @@
   <a href="/calendar">Vandaag</a>
   <a href="{{.Next.URL}}" rel="next">{{.Next.Label}} ›</a>
 </nav>
-{{with .Calendars}}
-<ul class="calendar-legend" aria-label="Kalenders">
-  {{range .}}<li class="{{.Color}}"><span class="calendar-dot" aria-hidden="true"></span>{{.Name}}</li>{{end}}
-</ul>
-{{end}}
+<div class="calendar-bar">
+  {{with .Calendars}}
+  <ul class="calendar-legend" aria-label="Kalenders">
+    {{range .}}<li class="{{.Color}}"><span class="calendar-dot" aria-hidden="true"></span>{{.Name}}</li>{{end}}
+  </ul>
+  {{end}}
+  {{with .New}}<a class="button" href="{{.}}">Nieuwe afspraak</a>{{end}}
+</div>
 <table class="month-grid" aria-label="{{.Title}}">
   <thead><tr>{{range weekDays}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
   <tbody>
     {{range .Weeks}}<tr>
       {{range .}}<td{{if .Outside}} class="outside"{{else if .Today}} class="today" aria-current="date"{{end}}>
-        {{if .ID}}<a class="month-day" href="#{{.ID}}">{{template "month-day" .}}</a>{{else}}<span class="month-day">{{template "month-day" .}}</span>{{end}}
+        {{if .ID}}<a class="month-day" href="#{{.ID}}">{{template "month-day" .}}</a>{{else if .New}}<a class="month-day" href="{{.New}}"><span class="visually-hidden">Nieuwe afspraak op</span> {{template "month-day" .}}</a>{{else}}<span class="month-day">{{template "month-day" .}}</span>{{end}}
       </td>{{end}}
     </tr>{{end}}
   </tbody>
@@ -44,7 +47,7 @@
   <span class="event-day">{{.Day}}</span>
   <span class="event-time">{{.When}}</span>
   <div class="event-body">
-    <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span>{{.Title}}{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}</span>
+    <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span>{{if .Edit}}<a href="{{.Edit}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}{{if .Repeats}} <span class="event-place">· herhaalt</span>{{end}}</span>
     {{with .Calendar}}<span class="visually-hidden">Kalender: {{.}}</span>{{end}}
     {{if .Unknown}}<p class="hint">Herhaalt op een manier die Notities niet kent. Alleen de eerste keer staat hier.</p>{{end}}
     {{with .Description}}<details class="event-more"><summary>Omschrijving</summary><p>{{.}}</p></details>{{end}}
@@ -57,7 +60,8 @@
 <section class="section calendar-year">
   <form method="post" action="/calendar/sync" class="contact-sync">
     {{with .Problem}}<p class="contact-problem" role="status">{{.}}</p>{{end}}
-    <p class="hint">{{if .Last.IsZero}}Nog niet bijgewerkt met Synology{{else}}Bijgewerkt met Synology: {{datetime .Last}}{{end}} · <button type="submit" class="link-button">Nu bijwerken</button></p>
+    <a class="button" href="/events/new">Nieuwe afspraak</a>
+    <p class="hint">{{if .Last.IsZero}}Nog niet bijgewerkt met Synology{{else}}Bijgewerkt met Synology: {{datetime .Last}}{{end}} · <button type="submit" class="link-button">Nu bijwerken</button> · <a href="/events/changes">Eerdere wijzigingen</a></p>
   </form>
   <nav class="month-nav" aria-label="Jaren">
     <a href="?year={{.PreviousYear}}" rel="prev">‹ {{.PreviousYear}}</a>
