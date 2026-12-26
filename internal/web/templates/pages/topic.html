@@ -34,8 +34,9 @@
 {{end}}
 
 {{with .Data.Contacts}}{{template "contact-list" .}}{{end}}
+{{with .Data.Calendar}}{{template "calendar-year" .}}{{end}}
 
-{{if or .Data.Cards (not .Data.Contacts)}}
+{{if or .Data.Cards (not (or .Data.Contacts .Data.Calendar))}}
 <section class="section">
   <h2>{{if $children}}Notities in {{.Data.Topic.Name}}{{else}}Notities{{end}}</h2>
   {{if .Data.Cards}}

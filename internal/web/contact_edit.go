@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/zmeel/notities/internal/carddav"
 	"github.com/zmeel/notities/internal/contacts"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -39,8 +39,8 @@ type contactForm struct {
 	Note        store.Note
 	Fingerprint string // of the details the form was made from
 	Form        contacts.Form
-	UID         string         // of a new contact, so sending the form twice makes one
-	Books       []carddav.Book // for a new contact
+	UID         string     // of a new contact, so sending the form twice makes one
+	Books       []dav.Book // for a new contact
 	Book        string
 	Problem     string
 	Typed       []contacts.Field // what was filled in when someone else was first
@@ -263,7 +263,7 @@ func (s *Server) updateContact(w http.ResponseWriter, r *http.Request) {
 func (s *Server) saveContact(w http.ResponseWriter, r *http.Request, page contactForm) {
 	err := s.cfg.Contacts.Save(r.Context(), page.Note.ID, page.Fingerprint, page.Form)
 	switch {
-	case errors.Is(err, carddav.ErrChanged):
+	case errors.Is(err, dav.ErrChanged):
 		s.showNewerContact(w, r, page.Note.ID, page.Form, err)
 	case err != nil:
 		page.Problem = writeProblem(err)
@@ -328,12 +328,12 @@ func serverProblem(err error) string {
 		return "Dit contact was al gemaakt. Er is niets gewijzigd. Hieronder staat het zoals het in Synology staat; wijzig het hier."
 	case errors.Is(err, contacts.ErrNotCopied):
 		return "De wijziging staat in Synology, maar Notities kon die niet overnemen. Klik bij Contacten op Nu bijwerken."
-	case errors.Is(err, carddav.ErrChanged):
+	case errors.Is(err, dav.ErrChanged):
 		return "Er is niets opgeslagen: dit contact is intussen ergens anders gewijzigd. Hieronder staan de nieuwste gegevens."
-	case errors.Is(err, carddav.ErrGone):
+	case errors.Is(err, dav.ErrGone):
 		return "Dit contact staat niet meer in Synology. Klik bij Contacten op Nu bijwerken."
-	case errors.Is(err, carddav.ErrReadOnly):
+	case errors.Is(err, dav.ErrReadOnly):
 		return "Synology laat deze gebruiker het adresboek alleen lezen. Er is niets gewijzigd."
 	}
-	return "Opslaan is niet gelukt. " + syncProblem(err)
+	return "Opslaan is niet gelukt. " + syncProblem(err, "NOTITIES_CONTACTS")
 }

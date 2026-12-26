@@ -1,4 +1,4 @@
-package carddav
+package dav
 
 import (
 	"context"

@@ -180,26 +180,6 @@ func dropContact(ctx context.Context, q querier, href string) error {
 	return err
 }
 
-// MoveUnsortedContacts puts the contacts without a topic in this one.
-func (s *Store) MoveUnsortedContacts(ctx context.Context, topicID int64) error {
-	const update = `UPDATE notes SET topic_id = ? WHERE topic_id IS NULL AND kind = '` + KindContact + `'`
-	if _, err := s.db.ExecContext(ctx, update, topicID); err != nil {
-		return fmt.Errorf("move contacts to topic %d: %w", topicID, err)
-	}
-	return nil
-}
-
-// keepContactName replaces the title in the input by the name of a contact:
-// that comes from the server and cannot change here.
-func keepContactName(ctx context.Context, q querier, id int64, in *NoteInput) error {
-	const query = `SELECT title FROM notes WHERE id = ? AND kind = '` + KindContact + `'`
-	err := q.QueryRowContext(ctx, query, id).Scan(&in.Title)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("load the name of contact %d: %w", id, err)
-	}
-	return nil
-}
-
 // contactIndex holds the details of contacts.
 func contactIndex() searchIndex { return searchIndex{"contacts_fts", 0, "1.0, 1.0"} }
 

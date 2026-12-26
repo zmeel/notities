@@ -40,6 +40,7 @@ type noteData struct {
 	Links       *linkView          // only for a link note
 	Look        *noteLookForm      // not for a link note
 	Contact     *contactView       // only for a contact
+	Month       *monthView         // only for a month of the calendar
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -75,10 +76,14 @@ func (s *Server) addKindView(ctx context.Context, data *noteData) (err error) {
 		data.Links, err = s.linkView(ctx, data.Note)
 		return err
 	}
-	if data.Note.Kind == store.KindContact {
-		if data.Contact, err = s.contactView(ctx, data.Note.ID); err != nil {
-			return err
-		}
+	switch data.Note.Kind {
+	case store.KindContact:
+		data.Contact, err = s.contactView(ctx, data.Note.ID)
+	case store.KindMonth:
+		data.Month, err = s.monthViewOf(ctx, data.Note.ID)
+	}
+	if err != nil {
+		return err
 	}
 	data.Look, err = s.noteLookForm(ctx, data.Note)
 	return err
@@ -118,21 +123,48 @@ func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
 	s.renderNoteForm(w, r, "Nieuwe notitie", note)
 }
 
+// Action is where the form is sent.
+func (f noteForm) Action() string {
+	switch {
+	case f.Note.ID != 0:
+		return noteURL(f.Note.ID)
+	case f.Month != "":
+		return "/calendar/" + f.Month
+	}
+	return "/notes"
+}
+
+// Back is where the link to cancel goes.
+func (f noteForm) Back() string {
+	switch {
+	case f.Note.ID != 0 || f.Month != "":
+		return f.Action()
+	case f.Note.TopicID != 0:
+		return topicURL(f.Note.TopicID)
+	}
+	return "/"
+}
+
 // noteForm is the data of the editor. PreviewDelay is in milliseconds; 0
 // means no automatic preview.
 type noteForm struct {
 	Note         store.Note
+	Month        string // for a new note of a month, such as "2026-12"
 	PreviewDelay int
 }
 
 func (s *Server) renderNoteForm(w http.ResponseWriter, r *http.Request, title string, note store.Note) {
+	s.showNoteForm(w, r, title, noteForm{Note: note})
+}
+
+func (s *Server) showNoteForm(w http.ResponseWriter, r *http.Request, title string, form noteForm) {
 	settings, err := s.loadSettings(r.Context())
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	form := noteForm{Note: note, PreviewDelay: settings.PreviewSeconds * 1000}
-	s.renderInTopic(w, r, "note_form", title, note.TopicID, form)
+	form.PreviewDelay = settings.PreviewSeconds * 1000
+	s.renderInTopic(w, r, "note_form", title, form.Note.TopicID, form)
 }
 
 func (s *Server) createNote(w http.ResponseWriter, r *http.Request) {

@@ -51,6 +51,13 @@ services:
       NOTITIES_CONTACTS_USER: ${NOTITIES_CONTACTS_USER:-}
       NOTITIES_CONTACTS_PASSWORD: ${NOTITIES_CONTACTS_PASSWORD:-}
       NOTITIES_CONTACTS_CERT_CHECK: ${NOTITIES_CONTACTS_CERT_CHECK:-on}
+      # Appointments of Synology Calendar, only read: on when NOTITIES_CALENDAR_URL (the
+      # CalDAV address, with the IP address of the NAS) is set in .env. What is empty
+      # here is the same as for the contacts.
+      NOTITIES_CALENDAR_URL: ${NOTITIES_CALENDAR_URL:-}
+      NOTITIES_CALENDAR_USER: ${NOTITIES_CALENDAR_USER:-}
+      NOTITIES_CALENDAR_PASSWORD: ${NOTITIES_CALENDAR_PASSWORD:-}
+      NOTITIES_CALENDAR_CERT_CHECK: ${NOTITIES_CALENDAR_CERT_CHECK:-}
       # Without HTTPS in front (only for testing on your own network):
       # NOTITIES_SECURE_COOKIE: "false"
     volumes:

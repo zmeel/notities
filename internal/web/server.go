@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/zmeel/notities/internal/calendar"
 	"github.com/zmeel/notities/internal/contacts"
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/linkpreview"
@@ -37,6 +38,10 @@ type Config struct {
 	// Contacts copies the contacts of a server such as Synology Contacts
 	// into notes; nil turns it off.
 	Contacts *contacts.Syncer
+
+	// Calendar copies the appointments of a server such as Synology Calendar;
+	// nil turns it off.
+	Calendar *calendar.Syncer
 
 	// LinkClient fetches the pages behind saved links. Nil means a client
 	// that only reaches public addresses; tests set one that reaches their

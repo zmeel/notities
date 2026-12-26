@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -29,7 +29,7 @@ func (s *Server) contactSync(topicID int64) *contactSync {
 	if status.TopicID != topicID {
 		return nil
 	}
-	return &contactSync{Last: status.Last, Problem: syncProblem(status.Err)}
+	return &contactSync{Last: status.Last, Problem: syncProblem(status.Err, "NOTITIES_CONTACTS")}
 }
 
 // syncContacts fetches the changes from the server now.
@@ -47,21 +47,29 @@ func (s *Server) syncContacts(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, topicURL(s.cfg.Contacts.Status().TopicID))
 }
 
-// syncProblem explains in plain words why the last sync failed.
-func syncProblem(err error) string {
+// syncProblem explains in plain words why the last sync failed. The settings
+// of this link start with env.
+func syncProblem(err error, env string) string {
+	if err == nil {
+		return ""
+	}
+	return explainProblem(err, env)
+}
+
+func explainProblem(err error, env string) string {
 	var certificate *tls.CertificateVerificationError
 	var network net.Error
 	switch {
-	case err == nil:
-		return ""
-	case errors.Is(err, carddav.ErrLogin):
+	case errors.Is(err, dav.ErrLogin):
 		return "Synology weigert de naam of het wachtwoord. Controleer die in .env. Notities probeert het pas weer als je op Nu bijwerken klikt, zodat de NAS het adres niet blokkeert."
-	case errors.Is(err, carddav.ErrRedirect):
+	case errors.Is(err, dav.ErrRedirect):
 		return "De NAS stuurt dit adres door, bijvoorbeeld van http naar https. Zet het nieuwe adres in .env."
-	case errors.Is(err, carddav.ErrNoBooks):
+	case errors.Is(err, dav.ErrNoBooks):
 		return "Op dit CardDAV-adres staat geen adresboek. Kopieer het adres opnieuw uit Synology Contacts."
+	case errors.Is(err, dav.ErrNoEvents):
+		return "Op dit CalDAV-adres staat geen kalender. Kopieer het adres opnieuw uit Synology Calendar."
 	case errors.As(err, &certificate):
-		return "Het certificaat van de NAS klopt niet voor dit adres. Zet NOTITIES_CONTACTS_CERT_CHECK=off in .env als het adres in je eigen netwerk staat."
+		return "Het certificaat van de NAS klopt niet voor dit adres. Zet " + env + "_CERT_CHECK=off in .env als het adres in je eigen netwerk staat."
 	case errors.As(err, &network):
 		return "De NAS antwoordt niet op dit adres. Gebruik in .env het IP-adres van de NAS, niet je domeinnaam, en controleer of de firewall van DSM het toelaat."
 	}

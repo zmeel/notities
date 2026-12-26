@@ -6,12 +6,11 @@ import (
 	"log/slog"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -32,11 +31,11 @@ var errEmpty = errors.New("the server has no contacts any more; nothing is chang
 // errGroup says that a card is a list of contacts, not someone.
 var errGroup = errors.New("this card is a group")
 
-// Source is the server with the contacts; carddav.Client is one.
+// Source is the server with the contacts; dav.Client is one.
 type Source interface {
-	AddressBooks(ctx context.Context) ([]carddav.Book, error)
+	AddressBooks(ctx context.Context) ([]dav.Book, error)
 	ETags(ctx context.Context, book string) (map[string]string, error)
-	Cards(ctx context.Context, book string, hrefs []string) ([]carddav.Card, error)
+	Cards(ctx context.Context, book string, hrefs []string) ([]dav.Item, error)
 	Create(ctx context.Context, href, data string) error
 	Replace(ctx context.Context, href, etag, data string) error
 	Delete(ctx context.Context, href, etag string) error
@@ -44,7 +43,7 @@ type Source interface {
 
 // Status is how the last sync went.
 type Status struct {
-	Books   []carddav.Book
+	Books   []dav.Book
 	TopicID int64     // the topic with the contacts; 0 before the first sync
 	Last    time.Time // the last sync that worked; zero when none did
 	Err     error     // why the latest one failed; nil when it worked
@@ -80,7 +79,7 @@ func (s *Syncer) Status() Status {
 // trying.
 func (s *Syncer) Run(ctx context.Context) {
 	for {
-		if !errors.Is(s.Status().Err, carddav.ErrLogin) {
+		if !errors.Is(s.Status().Err, dav.ErrLogin) {
 			if err := s.Sync(ctx); err != nil && ctx.Err() == nil {
 				slog.Error("sync contacts", "error", err)
 			}
@@ -97,7 +96,7 @@ func (s *Syncer) Run(ctx context.Context) {
 func (s *Syncer) Sync(ctx context.Context) error {
 	s.running.Lock()
 	defer s.running.Unlock()
-	topicID, err := s.topic(ctx)
+	topicID, err := s.store.OwnTopic(ctx, topicName, settingTopic, store.KindContact)
 	if err == nil {
 		err = s.copyChanges(ctx, topicID)
 	}
@@ -108,29 +107,6 @@ func (s *Syncer) Sync(ctx context.Context) error {
 		s.status.Last = s.now()
 	}
 	return err
-}
-
-// topic returns the topic for new contacts, and makes it when it is not
-// there. The user can rename or move it. When it was deleted, its contacts
-// ended up without a topic; they come back to the new one.
-func (s *Syncer) topic(ctx context.Context) (int64, error) {
-	settings, err := s.store.Settings(ctx)
-	if err != nil {
-		return 0, err
-	}
-	if id, err := strconv.ParseInt(settings[settingTopic], 10, 64); err == nil {
-		if _, err := s.store.Topic(ctx, id); !errors.Is(err, store.ErrNotFound) {
-			return id, err
-		}
-	}
-	id, err := s.store.EnsureTopicPath(ctx, []string{topicName})
-	if err != nil {
-		return 0, err
-	}
-	if err := s.store.MoveUnsortedContacts(ctx, id); err != nil {
-		return 0, err
-	}
-	return id, s.store.SaveSettings(ctx, map[string]string{settingTopic: strconv.FormatInt(id, 10)})
 }
 
 // changes is what one sync keeps track of.
@@ -164,7 +140,7 @@ func (s *Syncer) copyChanges(ctx context.Context, topicID int64) error {
 }
 
 // books finds the address books, and remembers them for new contacts.
-func (s *Syncer) books(ctx context.Context) ([]carddav.Book, error) {
+func (s *Syncer) books(ctx context.Context) ([]dav.Book, error) {
 	books, err := s.source.AddressBooks(ctx)
 	if err != nil {
 		return nil, err
@@ -209,7 +185,7 @@ func (s *Syncer) copyCards(ctx context.Context, c changes, book string, hrefs []
 }
 
 // saveCards stores contacts of the server; new ones get a note in the topic.
-func (s *Syncer) saveCards(ctx context.Context, topicID int64, cards []carddav.Card) error {
+func (s *Syncer) saveCards(ctx context.Context, topicID int64, cards []dav.Item) error {
 	contacts := make([]store.Contact, 0, len(cards))
 	for _, card := range cards {
 		contact, err := s.contact(card)
@@ -224,7 +200,7 @@ func (s *Syncer) saveCards(ctx context.Context, topicID int64, cards []carddav.C
 }
 
 // contact turns a card of the server into what the database keeps.
-func (s *Syncer) contact(card carddav.Card) (store.Contact, error) {
+func (s *Syncer) contact(card dav.Item) (store.Contact, error) {
 	if isGroup(card.Data) {
 		return store.Contact{}, errGroup
 	}

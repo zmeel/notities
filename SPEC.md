@@ -138,6 +138,14 @@ de zoekindex.
 Hoe een contact op de server was vlak voor een wijziging door Notities: `id`, `note_id`,
 `vcard` (met foto) en `saved_at`.
 
+### calendars, calendar_events en calendar_months
+
+Een kopie van de kalenders op de CalDAV-server (zie 4.31). `calendars`: `href`, `name` en
+`color`. `calendar_events`: `calendar_id`, `href`, `etag`, `ics` (zonder bijlagen), `search`,
+`first_at` en `last_at` (leeg = loopt door); een herhalende afspraak is één rij.
+`calendar_fts` is de zoekindex. `calendar_months`: `note_id` en `month` ("2026-12") van de
+notities van soort `month`.
+
 ### settings
 
 | Kolom | Type | Toelichting |
@@ -955,6 +963,29 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Doorverwijzingen worden niet gevolgd, en het wachtwoord gaat alleen naar het ingestelde
   adres.
 
+#### 4.31 Kalender
+
+- Staat `NOTITIES_CALENDAR_URL` ingesteld, dan haalt Notities bij het starten en daarna elk
+  kwartier de gewijzigde afspraken op via CalDAV. Notities leest alleen. Weigert de server het
+  wachtwoord, dan probeert Notities het pas weer na **Nu bijwerken**.
+- Het adres mag van één kalender zijn of van het account; dan komen alle kalenders mee.
+  Takenlijsten worden overgeslagen.
+- Het onderwerp **Kalender** maakt Notities zelf. Het toont een jaar met twaalf maanden, het
+  aantal afspraken per maand, en of er eigen tekst bij staat.
+- Een maand heeft één notitie, met een vaste titel zoals "December 2026". Deze maand en de
+  volgende krijgen er vanzelf een. Een andere maand is te bekijken zonder notitie; die ontstaat
+  pas als de gebruiker er iets schrijft. Lege maanden staan niet bij de recente notities.
+- De pagina van een maand toont een overzicht met een vak per dag (alleen op een breed scherm)
+  en een lijst met dag, tijd, naam, plaats en uitklapbare omschrijving. In de huidige maand zijn
+  de voorbije dagen ingeklapt. Een afspraak tot na middernacht hoort bij de dag waarop die begint.
+- Elke kalender krijgt een van acht vaste kleuren: de vrije kleur die het meest lijkt op die in
+  Synology. Zo is alles leesbaar in licht en donker.
+- Herhalingen rekent Notities zelf uit: per dag, week, maand of jaar, met uitzonderingen en
+  verplaatste keren. Herhaling op weeknummer of dag van het jaar kent Notities niet; dan staat
+  alleen de eerste keer er, met een uitleg.
+- Zoeken vindt afspraken op naam, plaats en omschrijving, en toont de eerstvolgende keer of
+  anders de laatste. De export zet de afspraken boven de eigen tekst.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -988,6 +1019,10 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /topics/{id}` | Onderwerp opslaan |
 | `POST /topics/{id}/delete` | Onderwerp verwijderen |
 | `POST /contacts/sync` | Contacten nu bijwerken met Synology Contacts |
+| `GET /calendar` | Naar de huidige maand |
+| `GET /calendar/{jjjj-mm}` | Een maand; bestaat de notitie, dan daarheen |
+| `GET /calendar/{jjjj-mm}/write`, `POST /calendar/{jjjj-mm}` | Eigen tekst schrijven bij een maand zonder notitie |
+| `POST /calendar/sync` | Afspraken nu bijwerken met Synology Calendar |
 | `GET /contacts/new`, `POST /contacts` | Nieuw contact |
 | `GET /notes/{id}/contact`, `POST /notes/{id}/contact` | Gegevens van een contact bewerken in Synology |
 | `POST /notes/{id}/contact/restore` | Eerdere gegevens van een contact terugzetten in Synology |
@@ -1049,6 +1084,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_CONTACTS_URL` | (leeg) | CardDAV-adres van Synology Contacts. Leeg = geen contacten (zie 4.30) |
 | `NOTITIES_CONTACTS_USER`, `NOTITIES_CONTACTS_PASSWORD` | (leeg) | Naam en wachtwoord voor dat adres |
 | `NOTITIES_CONTACTS_CERT_CHECK` | `on` | `off` = het certificaat van de server niet controleren |
+| `NOTITIES_CALENDAR_URL` | (leeg) | CalDAV-adres van Synology Calendar. Leeg = geen kalender (zie 4.31) |
+| `NOTITIES_CALENDAR_USER`, `NOTITIES_CALENDAR_PASSWORD`, `NOTITIES_CALENDAR_CERT_CHECK` | als bij de contacten | Alleen als ze anders zijn |
 | `NOTITIES_FAIL2BAN` | (leeg) | De database van Fail2Ban (in `compose.yaml` `/fail2ban/fail2ban.sqlite3`, gekoppeld vanuit `NOTITIES_FAIL2BAN_DIR`). Leeg = geen samenvatting (zie 4.29) |
 | `NOTITIES_FAIL2BAN_WATCH` | (leeg) | Jails waar één ban onder **Opvallend** komt in de notitie Fail2Ban, gescheiden door komma's |
 | `NOTITIES_PHOTOS` | (leeg) | Map met de foto's van Synology Photos (in `compose.yaml` `/photos`, gekoppeld vanuit `NOTITIES_PHOTOS_DIR`). Leeg = uit |
@@ -1246,6 +1283,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Contacten uit Synology Contacts, eerst alleen lezen | Wens van de gebruiker, die in Synology weinig kan bewerken. De iPhone synchroniseert met Synology, dus dat blijft de bron. Een fout bij het schrijven zou ook op de telefoon terechtkomen; daarom komt bewerken pas als lezen goed werkt. |
 | 2026-12-26 | Eigen kleine CardDAV-client en vCard-lezer | Alleen lezen vraagt weinig code, en zo komt er geen externe package bij. |
 | 2026-12-26 | Contacten bewerken, maken en verwijderen vanuit Notities | Wens van de gebruiker; lezen werkte. Een fout komt ook op de telefoon terecht. Daarom veranderen alleen de regels die de gebruiker wijzigt, wint een nieuwere versie op de server altijd, en is elke wijziging en verwijdering terug te zetten. |
+| 2026-12-26 | Kalender uit Synology Calendar, één notitie per maand, eerst alleen lezen | Wens van de gebruiker. Synology blijft de bron, net als bij de contacten. Alleen lezen kan in de kalender niets stukmaken; bewerken komt pas als lezen goed werkt. |
+| 2026-12-26 | Herhalende afspraken rekent Notities zelf uit | Of Synology dat zelf kan doen is niet zeker, en zo komt er geen externe package bij. De uitkomst is met 15.000 willekeurige regels vergeleken met python-dateutil. |
 
 ## 10. Open vragen
 

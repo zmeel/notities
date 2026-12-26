@@ -13,7 +13,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -28,7 +28,7 @@ var (
 
 // Save writes the form to the server. The form was made from the vCard with
 // this fingerprint; when the contact has changed since, nothing is written,
-// the newest details are saved here and the error is carddav.ErrChanged.
+// the newest details are saved here and the error is dav.ErrChanged.
 func (s *Syncer) Save(ctx context.Context, noteID int64, fingerprint string, form Form) error {
 	s.running.Lock()
 	defer s.running.Unlock()
@@ -38,7 +38,7 @@ func (s *Syncer) Save(ctx context.Context, noteID int64, fingerprint string, for
 	}
 	if Fingerprint(current.Data) != fingerprint {
 		s.refresh(ctx, contact.Href)
-		return carddav.ErrChanged
+		return dav.ErrChanged
 	}
 	changed, err := Edit(current.Data, form)
 	if err != nil {
@@ -48,20 +48,20 @@ func (s *Syncer) Save(ctx context.Context, noteID int64, fingerprint string, for
 }
 
 // current returns a contact as it is on the server right now.
-func (s *Syncer) current(ctx context.Context, noteID int64) (store.Contact, carddav.Card, error) {
+func (s *Syncer) current(ctx context.Context, noteID int64) (store.Contact, dav.Item, error) {
 	contact, err := s.store.Contact(ctx, noteID)
 	if err != nil {
-		return contact, carddav.Card{}, err
+		return contact, dav.Item{}, err
 	}
 	if contact.Gone {
-		return contact, carddav.Card{}, carddav.ErrGone
+		return contact, dav.Item{}, dav.ErrGone
 	}
 	cards, err := s.source.Cards(ctx, bookOf(contact.Href), []string{contact.Href})
 	if err != nil {
-		return contact, carddav.Card{}, err
+		return contact, dav.Item{}, err
 	}
 	if len(cards) == 0 {
-		return contact, carddav.Card{}, carddav.ErrGone
+		return contact, dav.Item{}, dav.ErrGone
 	}
 	return contact, cards[0], nil
 }
@@ -70,7 +70,7 @@ func (s *Syncer) current(ctx context.Context, noteID int64) (store.Contact, card
 func bookOf(href string) string { return path.Dir(href) + "/" }
 
 // replace writes a changed contact, after keeping how it was.
-func (s *Syncer) replace(ctx context.Context, contact store.Contact, current carddav.Card, changed string) error {
+func (s *Syncer) replace(ctx context.Context, contact store.Contact, current dav.Item, changed string) error {
 	same, err := parseCard(current.Data)
 	if err != nil || same.String() == changed {
 		return err
@@ -101,7 +101,7 @@ func (s *Syncer) refresh(ctx context.Context, href string) {
 // not show it yet, what was sent is saved, without an ETag: then the next
 // sync reads it again.
 func (s *Syncer) readBack(ctx context.Context, href, old, sent string) error {
-	card := carddav.Card{Href: href, Data: sent}
+	card := dav.Item{Href: href, Data: sent}
 	for try := range readBackTries {
 		if try > 0 {
 			time.Sleep(s.pause)
@@ -113,7 +113,7 @@ func (s *Syncer) readBack(ctx context.Context, href, old, sent string) error {
 		}
 		slog.Info("the server does not show a changed contact yet", "attempt", try+1, "error", err)
 	}
-	if err := s.saveCards(ctx, s.Status().TopicID, []carddav.Card{card}); err != nil {
+	if err := s.saveCards(ctx, s.Status().TopicID, []dav.Item{card}); err != nil {
 		return errors.Join(ErrNotCopied, err)
 	}
 	return nil
@@ -149,8 +149,8 @@ func (s *Syncer) checkPlace(book, uid string) error {
 	if !uidShape.MatchString(uid) {
 		return errUID
 	}
-	if !slices.ContainsFunc(s.Status().Books, func(b carddav.Book) bool { return b.Href == book }) {
-		return carddav.ErrNoBooks
+	if !slices.ContainsFunc(s.Status().Books, func(b dav.Book) bool { return b.Href == book }) {
+		return dav.ErrNoBooks
 	}
 	return nil
 }

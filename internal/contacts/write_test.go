@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -73,7 +73,7 @@ func TestSaveNeverOverwritesANewerVersion(t *testing.T) {
 	newer := vcard("Anna Bedacht", "TEL;TYPE=CELL:06 99\n")
 	test.source.cards[annaHref] = newer
 	form.JobTitle = "Bakker"
-	if err := test.syncer.Save(context.Background(), id, base, form); !errors.Is(err, carddav.ErrChanged) {
+	if err := test.syncer.Save(context.Background(), id, base, form); !errors.Is(err, dav.ErrChanged) {
 		t.Errorf("error = %v, want ErrChanged", err)
 	}
 	if test.source.cards[annaHref] != newer {
@@ -92,7 +92,7 @@ func TestCreateContact(t *testing.T) {
 	if err != nil || test.note("Eva Verzonnen", false).ID != id {
 		t.Errorf("new contact %d, %v", id, err)
 	}
-	if _, err := test.syncer.Create(context.Background(), "/elders/", NewUID(), eva()); !errors.Is(err, carddav.ErrNoBooks) {
+	if _, err := test.syncer.Create(context.Background(), "/elders/", NewUID(), eva()); !errors.Is(err, dav.ErrNoBooks) {
 		t.Errorf("error = %v for an unknown address book", err)
 	}
 	if _, err := test.syncer.Create(context.Background(), "/book/", "../elders/x", eva()); err == nil {
@@ -186,9 +186,9 @@ func TestDeleteCanBeUndone(t *testing.T) {
 func TestRefusedChangeLeavesTheNote(t *testing.T) {
 	test := newSyncTest(t)
 	id, base, form := test.editAnna()
-	test.source.refuse = carddav.ErrReadOnly
+	test.source.refuse = dav.ErrReadOnly
 	form.Given = "Anders"
-	if err := test.syncer.Save(context.Background(), id, base, form); !errors.Is(err, carddav.ErrReadOnly) {
+	if err := test.syncer.Save(context.Background(), id, base, form); !errors.Is(err, dav.ErrReadOnly) {
 		t.Errorf("error = %v, want ErrReadOnly", err)
 	}
 	if test.note("Anna Bedacht", false).ID != id {

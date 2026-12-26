@@ -33,14 +33,14 @@ func (s *Server) exportNotes(w http.ResponseWriter, r *http.Request) {
 func (s *Server) exportArchive(ctx context.Context) (export.Archive, error) {
 	tree, err := s.store.Tree(ctx)
 	notes, notesErr := s.store.AllNotes(ctx)
-	contactsErr := s.writeOutContacts(ctx, notes)
+	ownErr := errors.Join(s.writeOutContacts(ctx, notes), s.writeOutMonths(ctx, notes))
 	attachments, attachmentsErr := s.store.AllAttachments(ctx)
 	open := func(hash string) (io.ReadCloser, error) { return s.files.Open(hash) }
 	archive := export.Archive{Tree: tree, Notes: notes, Attachments: attachments, Open: open}
 	if s.photos != nil {
 		archive.OpenPhoto = s.openOriginal
 	}
-	return archive, errors.Join(err, notesErr, contactsErr, attachmentsErr)
+	return archive, errors.Join(err, notesErr, ownErr, attachmentsErr)
 }
 
 // openOriginal opens a photo as it was taken, for the export.

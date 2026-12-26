@@ -24,7 +24,7 @@ type Note struct {
 	Tags      []string
 	Columns   int    // 1 to MaxColumns; text in more columns reads like a newspaper
 	Look      string // overrides of the look settings, such as "leading=loose"; the web package reads it
-	Kind      string // "" for an ordinary note, KindLinks or KindContact
+	Kind      string // "" for an ordinary note, KindLinks, KindContact or KindMonth
 }
 
 // MaxColumns is the most columns a note can be shown in.
@@ -144,7 +144,7 @@ func (s *Store) UpdateNote(ctx context.Context, id int64, in NoteInput) error {
 func (s *Store) updateNote(ctx context.Context, id int64, in NoteInput, alwaysKeepVersion bool) error {
 	in.Title = strings.TrimSpace(in.Title)
 	return s.inTx(ctx, func(tx *sql.Tx) error {
-		if err := keepContactName(ctx, tx, id, &in); err != nil {
+		if err := keepTitle(ctx, tx, id, &in); err != nil {
 			return err
 		}
 		if err := keepVersion(ctx, tx, id, in, alwaysKeepVersion); err != nil {

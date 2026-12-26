@@ -1,0 +1,85 @@
+{{/* The appointments of a month: a grid of days on a wide screen, and a list. */}}
+{{define "month-details"}}
+<nav class="month-nav" aria-label="Maanden">
+  <a href="{{.Previous.URL}}" rel="prev">‹ {{.Previous.Label}}</a>
+  <a href="/calendar">Vandaag</a>
+  <a href="{{.Next.URL}}" rel="next">{{.Next.Label}} ›</a>
+</nav>
+{{with .Calendars}}
+<ul class="calendar-legend" aria-label="Kalenders">
+  {{range .}}<li class="{{.Color}}"><span class="calendar-dot" aria-hidden="true"></span>{{.Name}}</li>{{end}}
+</ul>
+{{end}}
+<table class="month-grid" aria-label="{{.Title}}">
+  <thead><tr>{{range weekDays}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+  <tbody>
+    {{range .Weeks}}<tr>
+      {{range .}}<td{{if .Outside}} class="outside"{{else if .Today}} class="today" aria-current="date"{{end}}>
+        {{if .ID}}<a class="month-day" href="#{{.ID}}">{{template "month-day" .}}</a>{{else}}<span class="month-day">{{template "month-day" .}}</span>{{end}}
+      </td>{{end}}
+    </tr>{{end}}
+  </tbody>
+</table>
+<section class="section month-list" aria-label="Afspraken">
+  {{with .Earlier}}
+  <details class="month-earlier" data-open-on-hash>
+    <summary>Eerder deze maand <span class="count">{{len .}}</span></summary>
+    <ul class="event-list">{{range .}}{{template "month-row" .}}{{end}}</ul>
+  </details>
+  {{end}}
+  {{with .Rows}}
+  <ul class="event-list">{{range .}}{{template "month-row" .}}{{end}}</ul>
+  {{else}}
+  <p class="empty">{{if .Earlier}}Geen afspraken meer deze maand.{{else}}Geen afspraken in deze maand.{{end}}</p>
+  {{end}}
+</section>
+{{end}}
+
+{{define "month-day"}}<span class="day-number">{{.Day}}</span>
+{{range .Items}}<span class="day-item {{.Color}}">{{with .Time}}<b>{{.}}</b> {{end}}{{.Title}}</span>{{end}}
+{{with .More}}<span class="day-more">+{{.}}</span>{{end}}{{end}}
+
+{{define "month-row"}}
+<li class="{{.Color}}{{if .Today}} today{{end}}"{{with .ID}} id="{{.}}"{{end}}>
+  <span class="event-day">{{.Day}}</span>
+  <span class="event-time">{{.When}}</span>
+  <div class="event-body">
+    <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span>{{.Title}}{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}</span>
+    {{with .Calendar}}<span class="visually-hidden">Kalender: {{.}}</span>{{end}}
+    {{if .Unknown}}<p class="hint">Herhaalt op een manier die Notities niet kent. Alleen de eerste keer staat hier.</p>{{end}}
+    {{with .Description}}<details class="event-more"><summary>Omschrijving</summary><p>{{.}}</p></details>{{end}}
+  </div>
+</li>
+{{end}}
+
+{{/* The months of a year, in the topic of the calendar. */}}
+{{define "calendar-year"}}
+<section class="section calendar-year">
+  <form method="post" action="/calendar/sync" class="contact-sync">
+    {{with .Problem}}<p class="contact-problem" role="status">{{.}}</p>{{end}}
+    <p class="hint">{{if .Last.IsZero}}Nog niet bijgewerkt met Synology{{else}}Bijgewerkt met Synology: {{datetime .Last}}{{end}} · <button type="submit" class="link-button">Nu bijwerken</button></p>
+  </form>
+  <nav class="month-nav" aria-label="Jaren">
+    <a href="?year={{.PreviousYear}}" rel="prev">‹ {{.PreviousYear}}</a>
+    <h2>{{.Year}}</h2>
+    <a href="?year={{.NextYear}}" rel="next">{{.NextYear}} ›</a>
+  </nav>
+  <ul class="year-months">
+    {{range .Months}}
+      <li><a href="{{.URL}}"{{if .Current}} aria-current="date"{{end}}>
+        <span class="year-month">{{.Name}}</span>
+        <span class="count">{{if .Count}}{{.Count}} {{if eq .Count 1}}afspraak{{else}}afspraken{{end}}{{else}}geen afspraken{{end}}{{if .Written}} · met tekst{{end}}</span>
+      </a></li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+
+{{/* An appointment in the search results. */}}
+{{define "event-match"}}
+<li class="{{.Color}}"><a href="{{.URL}}">
+  <span class="calendar-dot" aria-hidden="true"></span>
+  <span class="event-title">{{.Title}}{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}</span>
+  <span class="count">{{.Date}}, {{.When}}{{if .Repeats}} · herhaalt{{end}}</span>
+</a></li>
+{{end}}

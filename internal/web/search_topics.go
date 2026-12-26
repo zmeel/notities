@@ -10,8 +10,10 @@ import (
 // Limits for the search page and the quick results under the search field.
 const (
 	maxTopicMatches = 5
+	maxEventMatches = 10
 	quickTopics     = 3
 	quickLinks      = 3
+	quickEvents     = 3
 	quickNotes      = 6
 )
 

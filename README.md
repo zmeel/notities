@@ -463,6 +463,37 @@ er iets mis, dan staat daar ook waarom.
   DSM-gebruiker zonder beheerrechten, met wie je het adresboek deelt. Om te bewerken moet
   die ook mogen schrijven.
 
+## Kalender uit Synology Calendar
+
+Notities toont de afspraken uit Synology Calendar, met per maand één notitie voor je eigen
+tekst, taken, tags en bijlagen. Notities leest alleen: aan je kalender verandert niets.
+
+1. Open Synology Calendar, klik bij een kalender op het pijltje of **⋮** en kies
+   **CalDAV-account**. Kopieer het adres dat eindigt op je gebruikersnaam; daarmee komen al je
+   kalenders mee. Een adres van één kalender mag ook.
+2. Zet het in `.env`, met het IP-adres van de NAS in plaats van je domeinnaam:
+
+   ```sh
+   NOTITIES_CALENDAR_URL='https://192.168.1.10:5001/caldav/<gebruiker>/'
+   ```
+
+   Naam, wachtwoord en `CERT_CHECK` zijn dezelfde als bij de contacten. Gebruik je die niet, of
+   heb je voor de kalender een andere gebruiker, zet dan ook `NOTITIES_CALENDAR_USER`,
+   `NOTITIES_CALENDAR_PASSWORD` en zo nodig `NOTITIES_CALENDAR_CERT_CHECK=off` erbij.
+3. Start opnieuw: `sudo docker compose up -d`.
+
+De maanden staan daarna in het onderwerp **Kalender**, dat Notities zelf maakt. Elk kwartier
+haalt Notities de wijzigingen op, of meteen met **Nu bijwerken**. Gaat er iets mis, dan staat
+daar ook waarom.
+
+- Deze maand en de volgende krijgen vanzelf een notitie. Door andere maanden kun je bladeren;
+  die krijgen pas een notitie als je er iets schrijft.
+- Zoeken vindt ook afspraken, op naam, plaats en omschrijving.
+- Herhalende afspraken staan op elke dag dat ze zijn. Een paar zeldzame herhalingen, zoals
+  "in week 14", kent Notities niet; dat staat er dan bij.
+- Taken uit Synology Calendar, herinneringen en uitnodigingen toont Notities niet.
+- De afspraken staan ook in de back-ups, en in de export bij de maanden met een notitie.
+
 ## Fail2Ban
 
 Draait Fail2Ban op de NAS, dan schrijft Notities elke ochtend om 06:00 een samenvatting
@@ -551,6 +582,8 @@ golangci-lint run
 | `NOTITIES_CONTACTS_USER` | leeg | De DSM-gebruiker voor de contacten |
 | `NOTITIES_CONTACTS_PASSWORD` | leeg | Het wachtwoord van die gebruiker |
 | `NOTITIES_CONTACTS_CERT_CHECK` | `on` | `off` = accepteer het certificaat dat de NAS zelf maakte; alleen voor een adres in je eigen netwerk |
+| `NOTITIES_CALENDAR_URL` | leeg | Het CalDAV-adres van Synology Calendar; leeg = geen kalender |
+| `NOTITIES_CALENDAR_USER`, `NOTITIES_CALENDAR_PASSWORD`, `NOTITIES_CALENDAR_CERT_CHECK` | zoals bij de contacten | Alleen nodig als ze anders zijn dan bij de contacten |
 | `NOTITIES_FAIL2BAN_DIR` | leeg | Alleen in `.env`: de map met `fail2ban.sqlite3` van Fail2Ban; leeg = geen samenvatting |
 | `NOTITIES_FAIL2BAN_WATCH` | leeg | Jails waar één ban al onder **Opvallend** komt in de notitie Fail2Ban, gescheiden door komma's |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

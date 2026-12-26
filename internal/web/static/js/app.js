@@ -894,7 +894,21 @@ async function loadPhotoFolder(body, url, keepScroll = false) {
   writeStorage(PHOTO_FOLDER_KEY, url.split("?")[0]);
 }
 
+// A link to a day can point into a folded list, which then has to open first.
+function setupOpenOnHash() {
+  const open = () => {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const details = target?.closest("[data-open-on-hash]");
+    if (!details || details.open) return;
+    details.open = true;
+    target.scrollIntoView();
+  };
+  open();
+  window.addEventListener("hashchange", open);
+}
+
 setupSearchShortcut();
+setupOpenOnHash();
 setupMenu();
 setupFlash();
 setupMoveForms();

@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="tabs"><span class="tab" aria-current="page">Maand</span></div>
+<h1 class="page-title">{{.Data.Title}}</h1>
+{{template "month-details" .Data}}
+<p class="empty">Nog geen eigen tekst. <a href="{{.Data.Write}}">Schrijf iets over {{.Data.Title}}</a>.</p>
+{{end}}

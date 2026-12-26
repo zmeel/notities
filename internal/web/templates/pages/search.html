@@ -19,7 +19,11 @@
     <h2 class="list-heading">Links</h2>
     <ul class="link-list">{{range .}}{{template "link-match" .}}{{end}}</ul>
   {{end}}
-  {{if or .Data.Topics .Data.Links}}<h2 class="list-heading">Notities</h2>{{end}}
+  {{with .Data.Events}}
+    <h2 class="list-heading">Kalender</h2>
+    <ul class="event-matches">{{range .}}{{template "event-match" .}}{{end}}</ul>
+  {{end}}
+  {{if or .Data.Topics .Data.Links .Data.Events}}<h2 class="list-heading">Notities</h2>{{end}}
   {{if or .Data.Results .Data.TopicID}}
   <nav class="filter-pills" aria-label="Zoeken in">
     <a href="/search?q={{.Data.Query}}"{{if not .Data.TopicID}} aria-current="page"{{end}}>Alles</a>
@@ -57,6 +61,8 @@
     </form>
   {{else if .Data.Links}}
     <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de links hierboven.</p>
+  {{else if .Data.Events}}
+    <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de afspraken hierboven.</p>
   {{else if .Data.Topics}}
     <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de onderwerpen hierboven.</p>
   {{else}}
@@ -91,13 +97,18 @@
       <span class="quick-title">{{.Link.Title}} ↗</span><span class="quick-meta">link in {{title .Note}}</span>
     </a>
   {{end}}
+  {{range .Data.Events}}
+    <a class="quick-item {{.Color}}" role="option" href="{{.URL}}">
+      <span class="calendar-dot" aria-hidden="true"></span><span class="quick-title">{{.Title}}</span><span class="quick-meta">{{.Date}}</span>
+    </a>
+  {{end}}
   {{range .Data.Results}}
     <a class="quick-item" role="option" href="/notes/{{.ID}}">
       {{template "topic-mark" (mark $.Tree .TopicID)}}<span class="quick-title">{{title .Note}}</span>
       <span class="quick-meta">{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</span>
     </a>
   {{end}}
-  {{if not (or .Data.Topics .Data.Links .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
+  {{if not (or .Data.Topics .Data.Links .Data.Events .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
   <a class="quick-item quick-all" role="option" href="/search?q={{.Data.Query}}">Alle resultaten voor “{{.Data.Query}}” →</a>
 </div>
 {{end}}

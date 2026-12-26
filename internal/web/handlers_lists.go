@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"net/http"
 	"net/url"
 	"strings"
@@ -40,6 +41,7 @@ type searchData struct {
 	TopicID int64
 	Results []store.SearchResult
 	Links   []linkMatch        // links with the tags in the query
+	Events  []eventMatch       // appointments in the calendar
 	Topics  []*store.TopicNode // topics whose name matches the query
 	Roots   []*store.TopicNode // main topics with results, for the filter
 	Back    string
@@ -56,17 +58,25 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		tree, err = s.store.Tree(r.Context())
 	}
-	var links []linkMatch
+	data := searchData{Query: query, TopicID: topicID, Results: results, Back: searchURL(r.URL.Query())}
 	if err == nil {
-		links, err = s.matchingLinks(r.Context(), tree, query, topicID)
+		err = s.addMatches(r.Context(), tree, &data)
 	}
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	data := searchData{Query: query, TopicID: topicID, Results: results, Links: links, Back: searchURL(r.URL.Query()),
-		Topics: matchingTopics(tree, query, maxTopicMatches), Roots: resultRoots(tree, results)}
 	s.showSearch(w, r, tree, data)
+}
+
+// addMatches adds what else matches the search besides notes.
+func (s *Server) addMatches(ctx context.Context, tree *store.Tree, data *searchData) (err error) {
+	data.Topics, data.Roots = matchingTopics(tree, data.Query, maxTopicMatches), resultRoots(tree, data.Results)
+	if data.Links, err = s.matchingLinks(ctx, tree, data.Query, data.TopicID); err != nil {
+		return err
+	}
+	data.Events, err = s.matchingEvents(ctx, data.Query, data.TopicID)
+	return err
 }
 
 // showSearch picks the full page, the result list or the quick list.
@@ -75,6 +85,7 @@ func (s *Server) showSearch(w http.ResponseWriter, r *http.Request, tree *store.
 	case r.URL.Query().Get("quick") == "1":
 		data.Topics = data.Topics[:min(quickTopics, len(data.Topics))]
 		data.Links = data.Links[:min(quickLinks, len(data.Links))]
+		data.Events = data.Events[:min(quickEvents, len(data.Events))]
 		data.Results = data.Results[:min(quickNotes, len(data.Results))]
 		s.execute(w, r, "search", "quick", &page{LoggedIn: true, Tree: tree, Data: data}, http.StatusOK)
 	case r.URL.Query().Get("partial") == "1":

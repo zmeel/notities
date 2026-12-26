@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -103,12 +103,12 @@ func TestSyncProblemNamesTheCertificate(t *testing.T) {
 	server := httptest.NewTLSServer(http.NotFoundHandler())
 	defer server.Close()
 	for check, want := range map[bool]string{true: "CERT_CHECK=off", false: "logboek"} {
-		client, err := carddav.New(server.URL, "sanne", "geheim", check)
+		client, err := dav.New(server.URL, "sanne", "geheim", check)
 		if err != nil {
 			t.Fatal(err)
 		}
 		_, err = client.AddressBooks(context.Background())
-		if got := syncProblem(err); !strings.Contains(got, want) {
+		if got := syncProblem(err, "NOTITIES_CONTACTS"); !strings.Contains(got, want) {
 			t.Errorf("check %v: %q does not contain %q", check, got, want)
 		}
 	}

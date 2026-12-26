@@ -20,8 +20,9 @@ import (
 	"unicode"
 
 	"github.com/zmeel/notities/internal/backup"
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/calendar"
 	"github.com/zmeel/notities/internal/contacts"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/fail2ban"
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/store"
@@ -40,13 +41,14 @@ func main() {
 
 // config is everything read from the environment.
 type config struct {
-	addr    string
-	data    string
-	backups int
-	vulns   *vulnConfig // nil: no daily vulnerability check
-	f2b     f2bConfig
-	carddav *carddav.Client // nil: no link with Synology Contacts
-	web     web.Config
+	addr     string
+	data     string
+	backups  int
+	vulns    *vulnConfig // nil: no daily vulnerability check
+	f2b      f2bConfig
+	contacts *dav.Client // nil: no link with Synology Contacts
+	calendar *dav.Client // nil: no link with Synology Calendar
+	web      web.Config
 }
 
 // f2bConfig is what the daily summary of Fail2Ban needs.
@@ -73,7 +75,7 @@ func run() error {
 		return err
 	}
 	defer st.Close()
-	cfg.web.Contacts = startJobs(ctx, st, cfg)
+	startJobs(ctx, st, &cfg)
 	handler, err := web.New(cfg.web, st)
 	if err != nil {
 		return err
@@ -94,29 +96,38 @@ func loadConfig() (config, error) {
 		return config{}, err
 	}
 	vulnCfg, vulnErr := loadVulnConfig()
-	dav, davErr := loadCardDAV()
+	card, cal, davErr := loadDAV()
 	if err := errors.Join(vulnErr, davErr); err != nil {
 		return config{}, err
 	}
 	f2b := f2bConfig{os.Getenv("NOTITIES_FAIL2BAN"), strings.FieldsFunc(os.Getenv("NOTITIES_FAIL2BAN_WATCH"), isListSeparator)}
 	addr := envOr("NOTITIES_ADDR", ":8080")
-	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, f2b: f2b, carddav: dav, web: webCfg}, nil
+	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, f2b: f2b, contacts: card, calendar: cal, web: webCfg}, nil
 }
 
-// loadCardDAV reads where the contacts are; without an address there is no
-// link with Synology Contacts.
-func loadCardDAV() (*carddav.Client, error) {
-	address := os.Getenv("NOTITIES_CONTACTS_URL")
+// loadDAV reads where the contacts and the calendar are. The calendar uses
+// the user and password of the contacts, unless it has its own.
+func loadDAV() (card, cal *dav.Client, err error) {
+	card, cardErr := loadDAVClient("NOTITIES_CONTACTS", "")
+	cal, calErr := loadDAVClient("NOTITIES_CALENDAR", "NOTITIES_CONTACTS")
+	return card, cal, errors.Join(cardErr, calErr)
+}
+
+// loadDAVClient reads the variables that start with name; without an address
+// there is no link. What is missing comes from the variables of fallback.
+func loadDAVClient(name, fallback string) (*dav.Client, error) {
+	address := os.Getenv(name + "_URL")
 	if address == "" {
 		return nil, nil
 	}
-	check := envOr("NOTITIES_CONTACTS_CERT_CHECK", "on")
+	env := func(part string) string { return cmp.Or(os.Getenv(name+part), os.Getenv(fallback+part)) }
+	check := cmp.Or(env("_CERT_CHECK"), "on")
 	if check != "on" && check != "off" {
-		return nil, errors.New("NOTITIES_CONTACTS_CERT_CHECK must be on or off")
+		return nil, errors.New(name + "_CERT_CHECK must be on or off")
 	}
-	client, err := carddav.New(address, os.Getenv("NOTITIES_CONTACTS_USER"), os.Getenv("NOTITIES_CONTACTS_PASSWORD"), check == "on")
+	client, err := dav.New(address, env("_USER"), env("_PASSWORD"), check == "on")
 	if err != nil {
-		return nil, fmt.Errorf("NOTITIES_CONTACTS_URL, _USER and _PASSWORD: %w", err)
+		return nil, fmt.Errorf("%s_URL, _USER and _PASSWORD: %w", name, err)
 	}
 	return client, nil
 }
@@ -244,23 +255,20 @@ func openStore(ctx context.Context, data, password string) (*store.Store, error)
 	return st, nil
 }
 
-// startJobs starts the work Notities does by itself, until ctx ends. It
-// returns the job that copies contacts, which the user can also start.
-func startJobs(ctx context.Context, st *store.Store, cfg config) *contacts.Syncer {
-	startBackups(ctx, st, cfg)
+// startJobs starts the work Notities does by itself, until ctx ends. What
+// the user can also start, goes into the settings of the web server.
+func startJobs(ctx context.Context, st *store.Store, cfg *config) {
+	startBackups(ctx, st, *cfg)
 	startVulnChecks(ctx, st, cfg.vulns)
 	startFail2banSummaries(ctx, st, cfg.f2b)
-	return startContacts(ctx, st, cfg.carddav)
-}
-
-// startContacts keeps the contacts up to date until ctx ends.
-func startContacts(ctx context.Context, st *store.Store, client *carddav.Client) *contacts.Syncer {
-	if client == nil {
-		return nil
+	if cfg.contacts != nil {
+		cfg.web.Contacts = contacts.NewSyncer(st, cfg.contacts)
+		go cfg.web.Contacts.Run(ctx)
 	}
-	syncer := contacts.NewSyncer(st, client)
-	go syncer.Run(ctx)
-	return syncer
+	if cfg.calendar != nil {
+		cfg.web.Calendar = calendar.NewSyncer(st, cfg.calendar)
+		go cfg.web.Calendar.Run(ctx)
+	}
 }
 
 // startBackups keeps daily copies of the database in data/backups until ctx

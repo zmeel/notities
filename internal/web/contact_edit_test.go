@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zmeel/notities/internal/carddav"
 	"github.com/zmeel/notities/internal/contacts"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -17,17 +17,17 @@ import (
 // vCard.
 type fakeBook map[string]string
 
-func (b fakeBook) AddressBooks(context.Context) ([]carddav.Book, error) {
-	return []carddav.Book{{Href: "/book/"}}, nil
+func (b fakeBook) AddressBooks(context.Context) ([]dav.Book, error) {
+	return []dav.Book{{Href: "/book/"}}, nil
 }
 
 func (b fakeBook) ETags(context.Context, string) (map[string]string, error) { return b, nil }
 
-func (b fakeBook) Cards(_ context.Context, _ string, hrefs []string) ([]carddav.Card, error) {
-	var cards []carddav.Card
+func (b fakeBook) Cards(_ context.Context, _ string, hrefs []string) ([]dav.Item, error) {
+	var cards []dav.Item
 	for _, href := range hrefs {
 		if data, ok := b[href]; ok {
-			cards = append(cards, carddav.Card{Href: href, ETag: data, Data: data})
+			cards = append(cards, dav.Item{Href: href, ETag: data, Data: data})
 		}
 	}
 	return cards, nil

@@ -68,6 +68,7 @@ func noteFuncs() template.FuncMap {
 		"fileURL":      attachmentURL,
 		"fileKind":     fileKind,
 		"isImage":      isImage,
+		"weekDays":     func() []string { return slices.Concat(shortDays[1:], shortDays[:1]) },
 		"noteTabs":     newNoteTabs,
 		"versionTitle": func(v store.Version) string { return markdown.DisplayTitle(v.Title, v.Content) },
 	}

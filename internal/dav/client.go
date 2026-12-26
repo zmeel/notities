@@ -1,7 +1,8 @@
-// Package carddav reads and writes contacts on a CardDAV server such as
-// Synology Contacts. A change always names the version it is based on, so
-// the server refuses it when the contact changed in the meantime.
-package carddav
+// Package dav reads and writes contacts on a CardDAV server such as Synology
+// Contacts, and reads appointments on a CalDAV server such as Synology
+// Calendar. A change always names the version it is based on, so the server
+// refuses it when the contact changed in the meantime.
+package dav
 
 import (
 	"context"
@@ -26,12 +27,13 @@ var (
 	ErrLogin    = errors.New("the server refuses the user name or password")
 	ErrRedirect = errors.New("the server sends this address on to another one")
 	ErrNoBooks  = errors.New("no address book found at this address")
+	ErrNoEvents = errors.New("no calendar found at this address")
 	ErrChanged  = errors.New("the contact changed on the server in the meantime")
 	ErrGone     = errors.New("the contact is no longer on the server")
 	ErrReadOnly = errors.New("the server does not let this user change the address book")
 )
 
-// Client talks to one CardDAV server.
+// Client talks to one server.
 type Client struct {
 	http     *http.Client
 	base     *url.URL
@@ -39,7 +41,7 @@ type Client struct {
 	password string
 }
 
-// New prepares a client for the CardDAV address of an address book or an
+// New prepares a client for the address of an address book, a calendar or an
 // account. With checkCertificate false it accepts the certificate a NAS made
 // itself.
 func New(address, user, password string, checkCertificate bool) (*Client, error) {
@@ -69,7 +71,7 @@ func newHTTPClient(checkCertificate bool) *http.Client {
 // propfind asks for properties of the address in href; depth "1" also asks
 // for those of everything directly in it.
 func (c *Client) propfind(ctx context.Context, href, depth, props string) ([]response, error) {
-	body := `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:c="` + cardNamespace +
+	body := `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:c="` + cardNamespace + `" xmlns:cal="` + calNamespace +
 		`"><d:prop>` + props + `</d:prop></d:propfind>`
 	return c.send(ctx, "PROPFIND", href, depth, body)
 }

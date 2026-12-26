@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
 )
 
@@ -31,8 +31,8 @@ func (f *fakeSource) change() {
 	f.before, f.late = maps.Clone(f.cards), f.lag
 }
 
-func (f *fakeSource) AddressBooks(context.Context) ([]carddav.Book, error) {
-	return []carddav.Book{{Href: "/book/", Name: "Privé"}}, f.err
+func (f *fakeSource) AddressBooks(context.Context) ([]dav.Book, error) {
+	return []dav.Book{{Href: "/book/", Name: "Privé"}}, f.err
 }
 
 func (f *fakeSource) ETags(context.Context, string) (map[string]string, error) {
@@ -43,16 +43,16 @@ func (f *fakeSource) ETags(context.Context, string) (map[string]string, error) {
 	return tags, nil
 }
 
-func (f *fakeSource) Cards(_ context.Context, _ string, hrefs []string) ([]carddav.Card, error) {
+func (f *fakeSource) Cards(_ context.Context, _ string, hrefs []string) ([]dav.Item, error) {
 	from := f.cards
 	if f.late > 0 {
 		from = f.before
 		f.late--
 	}
-	var cards []carddav.Card
+	var cards []dav.Item
 	for _, href := range hrefs {
 		if data, ok := from[href]; ok {
-			cards = append(cards, carddav.Card{Href: href, ETag: data, Data: data})
+			cards = append(cards, dav.Item{Href: href, ETag: data, Data: data})
 		}
 	}
 	f.fetched += len(cards)
@@ -61,7 +61,7 @@ func (f *fakeSource) Cards(_ context.Context, _ string, hrefs []string) ([]cardd
 
 func (f *fakeSource) Create(_ context.Context, href, data string) error {
 	if _, ok := f.cards[href]; ok {
-		return carddav.ErrChanged
+		return dav.ErrChanged
 	}
 	f.change()
 	f.cards[href] = data
@@ -70,7 +70,7 @@ func (f *fakeSource) Create(_ context.Context, href, data string) error {
 
 func (f *fakeSource) Replace(_ context.Context, href, etag, data string) error {
 	if f.refuse != nil || f.cards[href] != etag {
-		return cmp.Or(f.refuse, carddav.ErrChanged)
+		return cmp.Or(f.refuse, dav.ErrChanged)
 	}
 	f.change()
 	f.cards[href] = data
@@ -80,7 +80,7 @@ func (f *fakeSource) Replace(_ context.Context, href, etag, data string) error {
 
 func (f *fakeSource) Delete(_ context.Context, href, etag string) error {
 	if f.cards[href] != etag {
-		return carddav.ErrChanged
+		return dav.ErrChanged
 	}
 	delete(f.cards, href)
 	return nil

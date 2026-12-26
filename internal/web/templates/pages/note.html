@@ -12,10 +12,11 @@
 
 {{template "properties" .}}
 {{with .Data.Contact}}{{template "contact-details" .}}{{end}}
+{{with .Data.Month}}{{template "month-details" .}}{{end}}
 
 {{if .Data.Links}}
   {{template "link-note" .Data.Links}}
-{{else if and .Data.Contact (not .Data.HTML) (not .Data.Attachments)}}
+{{else if and (or .Data.Contact .Data.Month) (not .Data.HTML) (not .Data.Attachments)}}
   <p class="empty">Nog geen eigen tekst. <a href="/notes/{{$n.ID}}/edit">Schrijf iets over {{.Data.Title}}</a>.</p>
 {{else}}
 <div class="note-layout" data-note-layout>
