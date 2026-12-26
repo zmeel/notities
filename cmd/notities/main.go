@@ -29,17 +29,10 @@ import (
 	"github.com/zmeel/notities/internal/web"
 )
 
-const (
-	shutdownTimeout = 10 * time.Second
-	probeWait       = 2 * time.Second // for a server that handles changes a little later
-)
+const shutdownTimeout = 10 * time.Second
 
 func main() {
-	work := run
-	if len(os.Args) > 1 && os.Args[1] == "contacten-proef" {
-		work = probeContacts
-	}
-	if err := work(); err != nil {
+	if err := run(); err != nil {
 		slog.Error("notities stopped", "error", err)
 		os.Exit(1)
 	}
@@ -66,20 +59,6 @@ type f2bConfig struct {
 type vulnConfig struct {
 	sources     []vulns.Source
 	githubToken string
-}
-
-// probeContacts reports how the server with contacts handles changes. The
-// optional argument is a name to look up.
-func probeContacts() error {
-	client, err := loadCardDAV()
-	if err != nil {
-		return err
-	}
-	if client == nil {
-		return errors.New("NOTITIES_CONTACTS_URL is not set")
-	}
-	probe := carddav.Probe{Client: client, Out: os.Stdout, Wait: probeWait}
-	return probe.Run(context.Background(), strings.Join(os.Args[2:], " "))
 }
 
 func run() error {
