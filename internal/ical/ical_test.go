@@ -138,3 +138,24 @@ func TestSummaryKnowsTheEnd(t *testing.T) {
 		}
 	}
 }
+
+func TestPlannedOn(t *testing.T) {
+	const weekly = "DTSTART;TZID=Europe/Amsterdam:20261201T100000\nRRULE:FREQ=WEEKLY"
+	moved := "RECURRENCE-ID;TZID=Europe/Amsterdam:20261208T100000\nDTSTART;TZID=Europe/Amsterdam:20270109T140000"
+	gone := "RECURRENCE-ID:20261215T090000Z\nDTSTART;TZID=Europe/Amsterdam:20261215T100000\nSTATUS:CANCELLED"
+	series, single := calendar(weekly, moved, gone), calendar("DTSTART:20261228T100000")
+	zone := amsterdam(t)
+	for _, test := range []struct{ data, day, want string }{
+		{series, "1201", "20261201T1000"}, {series, "1208", "20270109T1400"}, {series, "1215", ""}, {series, "1223", ""},
+		{single, "1228", "20261228T1000"}, {single, "0101", "20261228T1000"},
+	} {
+		day, _ := time.ParseInLocation("0102 2006", test.day+" 2026", zone)
+		o, ok, err := NewReader(zone).PlannedOn(test.data, "1", day)
+		if got := o.Start.Format("20060102T1504"); err != nil || ok != (test.want != "") || ok && got != test.want {
+			t.Errorf("%s: %s %v %v, want %q", test.day, got, ok, err, test.want)
+		}
+	}
+	if _, ok, _ := NewReader(zone).PlannedOn(single, "2", time.Time{}); ok {
+		t.Error("found an appointment with another UID")
+	}
+}

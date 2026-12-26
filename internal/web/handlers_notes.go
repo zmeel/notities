@@ -42,6 +42,7 @@ type noteData struct {
 	Look        *noteLookForm      // not for a link note
 	Contact     *contactView       // only for a contact
 	Month       *monthView         // only for a month of the calendar
+	Event       *eventCard         // only for the note of an appointment
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -68,7 +69,9 @@ func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error
 	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
 	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
 	data.Attachments, data.InText = splitInText(note.Content, attachments)
-	return data, errors.Join(err, backlinksErr, attachmentsErr, s.addKindView(ctx, &data))
+	var eventErr error
+	data.Event, eventErr = s.eventCardOf(ctx, note.ID)
+	return data, errors.Join(err, backlinksErr, attachmentsErr, eventErr, s.addKindView(ctx, &data))
 }
 
 // addKindView adds what only notes of this kind show.
@@ -119,6 +122,10 @@ func (s *Server) loadNote(w http.ResponseWriter, r *http.Request) (store.Note, b
 }
 
 func (s *Server) newNote(w http.ResponseWriter, r *http.Request) {
+	if r.FormValue("uid") != "" {
+		s.newEventNote(w, r)
+		return
+	}
 	// A red wiki link sends the title along, so the new note gets it.
 	note := store.Note{TopicID: formID(r, "topic"), Title: strings.TrimSpace(r.FormValue("title"))}
 	s.renderNoteForm(w, r, "Nieuwe notitie", note)
@@ -131,6 +138,8 @@ func (f noteForm) Action() string {
 		return noteURL(f.Note.ID)
 	case f.Month != "":
 		return "/calendar/" + f.Month
+	case f.Event != nil:
+		return "/notes?" + eventQuery(f.Event.entry)
 	}
 	return "/notes"
 }
@@ -140,6 +149,8 @@ func (f noteForm) Back() string {
 	switch {
 	case f.Note.ID != 0 || f.Month != "":
 		return f.Action()
+	case f.Event != nil:
+		return f.Event.URL
 	case f.Note.TopicID != 0:
 		return topicURL(f.Note.TopicID)
 	}
@@ -150,7 +161,8 @@ func (f noteForm) Back() string {
 // means no automatic preview.
 type noteForm struct {
 	Note         store.Note
-	Month        string // for a new note of a month, such as "2026-12"
+	Month        string     // for a new note of a month, such as "2026-12"
+	Event        *eventCard // for a new note of an appointment
 	PreviewDelay int
 }
 
@@ -188,6 +200,9 @@ func (s *Server) storeNewNote(r *http.Request) (int64, error) {
 	in := noteInput(r)
 	id, err := s.store.CreateNote(r.Context(), in)
 	if err != nil {
+		return 0, err
+	}
+	if err := s.linkToEvent(r, id); err != nil {
 		return 0, err
 	}
 	return id, s.attachUploads(r, id, in)

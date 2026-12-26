@@ -531,6 +531,10 @@ daar ook waarom.
   onderwerp Kalender zet je dat terug, ook na verwijderen.
 - Op de hoofdpagina staan in het vak **Vandaag** de afspraken van vandaag en de eerste drie van
   morgen. Bij **Instellingen** kies je een andere plaats, of verberg je het vak.
+- Achter elke afspraak staat **+ Notitie**, voor bijvoorbeeld je vragen vooraf of een verslag.
+  In de notitie zie je de afspraak bovenaan, met een link naar je notitie van de vorige keer. De
+  notitie blijft bij de afspraak als je die verzet, en blijft bestaan als je die verwijdert. In
+  Synology en op je telefoon zie je de notitie niet.
 - Zoeken vindt ook afspraken, op naam, plaats en omschrijving.
 - Herhalende afspraken staan op elke dag dat ze zijn. Een paar zeldzame herhalingen, zoals
   "in week 14", kent Notities niet; dat staat er dan bij.

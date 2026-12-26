@@ -8,6 +8,8 @@ import (
 
 // Occurrence is one time that an appointment takes place.
 type Occurrence struct {
+	UID         string    // of the appointment; all times of a series have the same
+	Planned     time.Time // when it would start if this one time had not been moved
 	Title       string
 	Place       string
 	Description string
@@ -55,7 +57,10 @@ func (e event) occurrence(start time.Time, local *time.Location) Occurrence {
 	o := Occurrence{
 		Title: e.text("SUMMARY"), Place: e.text("LOCATION"), Description: e.text("DESCRIPTION"),
 		Start: start.In(local), End: e.length.after(e.start, start).In(local), AllDay: e.start.allDay,
-		Repeats: e.repeats(), Unknown: e.unknown, Guests: e.hasGuests(),
+		Repeats: e.repeats(), Unknown: e.unknown, Guests: e.hasGuests(), UID: e.text("UID"), Planned: start.In(local),
+	}
+	if e.isChange {
+		o.Planned = e.replaces.at().In(local)
 	}
 	return o
 }
@@ -83,6 +88,25 @@ func (r *Reader) Occurrences(data string, from, to time.Time) ([]Occurrence, err
 	}
 	slices.SortStableFunc(found, func(a, b Occurrence) int { return a.Start.Compare(b.Start) })
 	return found, nil
+}
+
+// PlannedOn returns the time of a series that was planned on a day, also when
+// that one was moved. An appointment that does not repeat is the same one on
+// any day. The bool is false when there is none, or no longer.
+func (r *Reader) PlannedOn(data, uid string, day time.Time) (Occurrence, bool, error) {
+	events, err := r.events(data)
+	for _, e := range events {
+		if e.text("UID") != uid || e.cancelled() {
+			continue
+		}
+		for _, start := range r.starts(e, events, day, day.AddDate(0, 0, 1)) {
+			o := e.occurrence(start, r.local)
+			if !o.Repeats || o.Planned.Format(dayLayout) == day.Format(dayLayout) {
+				return o, true, err
+			}
+		}
+	}
+	return Occurrence{}, false, err
 }
 
 // starts lists when an event begins, without the times that were removed or

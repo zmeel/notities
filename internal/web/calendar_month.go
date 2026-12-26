@@ -3,6 +3,7 @@ package web
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -67,6 +68,8 @@ type monthRow struct {
 	Unknown     bool // it repeats, but Notities cannot tell when
 	Today       bool
 	Task        *taskItem // instead of an appointment
+	Note        string    // the address of its note; empty when there is none
+	WriteNote   string    // the address of the editor for its note, when there is none
 
 	first, last time.Time // the days it takes
 }
@@ -87,24 +90,33 @@ func (s *Server) monthViewOf(ctx context.Context, noteID int64) (*monthView, err
 }
 
 func (s *Server) monthView(ctx context.Context, month calendar.Month) (*monthView, error) {
-	start, end := month.Start(), month.Add(1).Start()
-	entries, err := calendar.Between(ctx, s.store, start, end)
-	if err != nil {
-		return nil, err
-	}
-	calendars, err := s.store.Calendars(ctx)
+	a, err := loadAgenda(ctx, s.store, month.Start(), month.Add(1).Start())
 	if err != nil {
 		return nil, err
 	}
 	tasks, err := s.monthTasks(ctx, month)
-	names := calendarNames(calendars)
 	view, today := newMonthView(month), startOfDay(time.Now())
-	view.Weeks = monthWeeks(month, entries, names, today)
+	view.Weeks = monthWeeks(month, a.entries, a.names, today)
 	view.addNew(month, today, s.cfg.Calendar != nil)
 	view.addTasks(tasks)
-	view.addRows(monthRows(entries, tasks, month, names), month, today)
-	view.Calendars = legendOf(calendars, names)
+	view.addRows(monthRows(a, tasks, month), month, today)
+	view.Calendars = legendOf(a.calendars, a.names)
 	return view, err
+}
+
+// agenda is what there is to do in some days, with all it takes to show it.
+type agenda struct {
+	entries   []calendar.Entry
+	calendars []store.Calendar
+	names     map[int64]calendarName
+	notes     eventNotes
+}
+
+func loadAgenda(ctx context.Context, st *store.Store, from, to time.Time) (agenda, error) {
+	entries, err := calendar.Between(ctx, st, from, to)
+	calendars, calendarsErr := st.Calendars(ctx)
+	notes, notesErr := st.EventNotes(ctx)
+	return agenda{entries, calendars, calendarNames(calendars), notes}, errors.Join(err, calendarsErr, notesErr)
 }
 
 func newMonthView(month calendar.Month) *monthView {
@@ -155,10 +167,12 @@ func startOfDay(t time.Time) time.Time {
 
 // monthRows makes the lines of the list: per day the appointments, and then
 // the tasks.
-func monthRows(entries []calendar.Entry, tasks []taskItem, month calendar.Month, names map[int64]calendarName) []monthRow {
-	rows := make([]monthRow, 0, len(entries)+len(tasks))
-	for _, e := range entries {
-		rows = append(rows, newMonthRow(e, shownFrom(e, month), names))
+func monthRows(a agenda, tasks []taskItem, month calendar.Month) []monthRow {
+	rows := make([]monthRow, 0, len(a.entries)+len(tasks))
+	for _, e := range a.entries {
+		row := newMonthRow(e, shownFrom(e, month), a.names)
+		row.addNote(e, a.notes)
+		rows = append(rows, row)
 	}
 	for _, item := range tasks {
 		rows = append(rows, newTaskRow(item))

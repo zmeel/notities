@@ -27,6 +27,7 @@
          data-title-hint="Titel (optioneel)" aria-describedby="title-hint">
   <p class="title-hint" id="title-hint">Leeg laten: de titel komt dan uit de eerste regel.</p>
   {{end}}
+  {{with .Data.Event}}{{template "event-card" .}}{{end}}
 
   <div class="editor-row">
     <label for="note-topic">Onderwerp</label>

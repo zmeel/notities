@@ -116,7 +116,7 @@
     {{range .}}
       <li class="{{.Color}}{{if .Over}} is-over{{end}}">
         <span class="event-time">{{.When}}</span>
-        <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span><a href="{{.URL}}">{{.Title}}</a>{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}{{if .Repeats}} <span class="event-place">· herhaalt</span>{{end}}{{if .Over}}<span class="visually-hidden"> (voorbij)</span>{{end}}{{with .Calendar}}<span class="visually-hidden"> Kalender: {{.}}</span>{{end}}</span>
+        <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span><a href="{{.URL}}">{{.Title}}</a>{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}{{if .Repeats}} <span class="event-place">· herhaalt</span>{{end}}{{if .Over}}<span class="visually-hidden"> (voorbij)</span>{{end}}{{with .Calendar}}<span class="visually-hidden"> Kalender: {{.}}</span>{{end}}{{template "event-note-link" .}}</span>
       </li>
     {{end}}
   </ul>

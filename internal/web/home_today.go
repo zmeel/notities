@@ -68,33 +68,29 @@ func (p *todayPanel) addTasks(tasks []taskItem, now time.Time) {
 // newTodayPanel returns the panel with the appointments.
 func newTodayPanel(ctx context.Context, st *store.Store, now time.Time) (*todayPanel, error) {
 	today := startOfDay(now)
-	entries, err := calendar.Between(ctx, st, today, today.AddDate(0, 0, 2))
+	a, err := loadAgenda(ctx, st, today, today.AddDate(0, 0, 2))
 	if err != nil {
 		return nil, err
 	}
-	calendars, err := st.Calendars(ctx)
-	if err != nil {
-		return nil, err
-	}
-	names := calendarNames(calendars)
 	p := &todayPanel{New: newEventURL(today)}
-	p.Today = todayRows(entries, today, now, names)
-	p.Tomorrow = todayRows(entries, today.AddDate(0, 0, 1), now, names)
+	p.Today = todayRows(a, today, now)
+	p.Tomorrow = todayRows(a, today.AddDate(0, 0, 1), now)
 	p.More = max(0, len(p.Tomorrow)-tomorrowOnHome)
 	p.Tomorrow = p.Tomorrow[:len(p.Tomorrow)-p.More]
 	return p, nil
 }
 
 // todayRows returns the entries that take up some of this day.
-func todayRows(entries []calendar.Entry, day, now time.Time, names map[int64]calendarName) []todayRow {
+func todayRows(a agenda, day, now time.Time) []todayRow {
 	var rows []todayRow
-	for _, e := range entries {
+	for _, e := range a.entries {
 		if day.Before(startOfDay(e.Start)) || day.After(lastDayOf(e)) {
 			continue
 		}
 		month := calendar.MonthOf(day)
 		first := shownFrom(e, month)
-		row := todayRow{monthRow: newMonthRow(e, first, names), Over: isOver(e, now)}
+		row := todayRow{monthRow: newMonthRow(e, first, a.names), Over: isOver(e, now)}
+		row.addNote(e, a.notes)
 		row.When = timesOn(e, day)
 		row.URL = row.Edit
 		if row.URL == "" {

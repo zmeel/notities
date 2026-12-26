@@ -274,7 +274,7 @@ func longDay(typed string) string {
 	if !ok {
 		return typed
 	}
-	return fmt.Sprintf("%s %s %d", dayName(day), longMonths[day.Month()-1], day.Year())
+	return eventDay(day)
 }
 
 // changesPage is the page with how appointments were before Notities

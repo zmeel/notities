@@ -149,6 +149,10 @@ notities van soort `month`.
 `calendar_versions` is hoe een afspraak was vlak voor een wijziging door Notities: `calendar` en
 `href` (adressen op de server), `ics` (met bijlagen), `deleted` en `saved_at`.
 
+`event_notes` zegt bij welke afspraak een notitie hoort: `note_id`, `uid` (die houdt een afspraak ook
+in een andere kalender), `day` (voor één keer van een reeks), en `title` en `start_at` van toen de
+notitie werd gemaakt.
+
 ### settings
 
 | Kolom | Type | Toelichting |
@@ -1042,6 +1046,16 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   afspraak. Staat er de tweede keer iets anders in, dan vraagt Notities eerst of het er nog een is.
 - Elke dag heeft een **+** voor een afspraak op die dag, ook als er al iets staat.
 - Herhalende afspraken en afspraken met genodigden zijn hier niet te wijzigen of te verwijderen.
+- **Notitie bij een afspraak**: achter elke afspraak bij Vandaag (4.20) en in de lijst van de maand
+  staat **+ Notitie**, of het label **Notitie** als die er al is. De editor begint met de naam en de
+  dag als titel ("Tandarts, 28 december 2026"); de notitie ontstaat pas bij het opslaan en is verder
+  een gewone notitie. Bovenaan staat de afspraak met dag, tijd en plaats, zoals die nu in de
+  kalender staat, met een link naar die dag. Een notitie van een eerdere afspraak met dezelfde naam
+  of uit dezelfde reeks staat erbij als "Vorige keer"; een nieuwe notitie begint in hetzelfde
+  onderwerp.
+- De notitie blijft bij de afspraak als die verschuift of naar een andere kalender gaat. Elke keer
+  van een herhalende afspraak heeft een eigen notitie, op de dag waarop die keer gepland was. Is de
+  afspraak verwijderd, dan blijft de notitie en staat dat erbij. Synology weet niets van de notitie.
 - Vóór elke wijziging en verwijdering bewaart Notities de afspraak in `calendar_versions` (de
   laatste 100). Op **Eerdere wijzigingen** is die terug te zetten.
 
@@ -1373,6 +1387,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Vierde stijl **Liquid Glass**, overgenomen uit Signal2Web | Wens van de gebruiker. De indeling met glas is gedeeld met Veldglas, zodat een verbetering voor beide geldt en Veldglas er hetzelfde uit blijft zien. |
 | 2026-12-26 | Het jaaroverzicht toont per maand de dagen, met een stip per kalender | Wens van de gebruiker: er was ruimte over, en zo is te zien wanneer er iets is zonder elke maand te openen. |
 | 2026-12-26 | Taken met een datum, geschreven als `@15 maart` in de tekst | Gekozen door de gebruiker uit een paar ideeën. De datum staat in de Markdown, dus er is geen extra tabel en een export houdt hem. Bij het opslaan wordt hij vast, omdat "morgen" elke dag iets anders betekent. |
+| 2026-12-26 | Een notitie bij een afspraak hoort bij de UID, niet bij de rij in `calendar_events` | Gevraagd door de gebruiker. Zo blijft de notitie bij de afspraak als die verschuift of van kalender wisselt, en blijft ze bestaan als de afspraak weg is. Een keer uit een reeks is te herkennen aan de geplande dag, zodat een ander tijdstip voor de hele reeks niets losmaakt. Een bestaande notitie koppelen kan later. |
 
 ## 10. Open vragen
 
