@@ -4,6 +4,7 @@
 <h1 class="page-title">Geschiedenis</h1>
 <p class="lead">van <a href="/notes/{{$n.ID}}">{{title $n}}</a></p>
 
+{{with .Data.Contact}}{{template "contact-versions" .}}<h2>Eigen tekst</h2>{{end}}
 <ol class="version-list">
   <li class="is-current">
     <span class="version-date">{{datetime $n.UpdatedAt}}</span>

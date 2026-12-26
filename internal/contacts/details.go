@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -108,9 +109,8 @@ func nameOf(properties []property, d Details) string {
 		switch p.name {
 		case "FN":
 			full = cmp.Or(full, p.text())
-		case "N": // family; given; additional; prefix; suffix
-			n := append(p.parts(), "", "", "", "", "")
-			parts = joinFilled([]string{n[3], n[1], n[2], n[0], n[4]}, " ")
+		case "N":
+			parts = joinName(p.padded())
 		}
 	}
 	first := ""
@@ -119,6 +119,13 @@ func nameOf(properties []property, d Details) string {
 	}
 	name := cmp.Or(full, parts, d.Org, first, unnamed)
 	return strings.Join(strings.Fields(name), " ")
+}
+
+// joinName writes the parts of a name in the order people say them. In a
+// vCard they are: family, given, additional, prefix, suffix. The additional
+// ones are a list with commas.
+func joinName(n []string) string {
+	return joinFilled([]string{n[3], n[1], strings.ReplaceAll(n[2], ",", " "), n[0], n[4]}, " ")
 }
 
 // customLabel is the label someone typed themselves. Apple writes it as
@@ -183,23 +190,28 @@ var monthNames = [...]string{"januari", "februari", "maart", "april", "mei", "ju
 const noYear = 1604
 
 // birthday writes a date such as 1986-03-14 as "14 maart 1986 (40 jaar)".
-// Without a year, as in --03-14, only the day shows; anything else stays as
-// it is.
+// Without a year only the day shows; anything else stays as it is.
 func birthday(value string, now time.Time) string {
-	date, _, _ := strings.Cut(value, "T")
-	date = strings.ReplaceAll(date, "-", "")
-	if len(date) == len("0314") {
-		date = fmt.Sprint(noYear) + date
-	}
-	born, err := time.Parse("20060102", date)
-	if err != nil {
+	born, hasYear, ok := parseBirthday(value)
+	if !ok {
 		return value
 	}
 	day := fmt.Sprintf("%d %s", born.Day(), monthNames[born.Month()-1])
-	if born.Year() == noYear {
+	if !hasYear {
 		return day
 	}
 	return fmt.Sprintf("%s %d (%d jaar)", day, born.Year(), age(born, now))
+}
+
+// parseBirthday reads a date such as 1986-03-14, or --03-14 without a year.
+func parseBirthday(value string) (born time.Time, hasYear, ok bool) {
+	date, _, _ := strings.Cut(value, "T")
+	date = strings.ReplaceAll(date, "-", "")
+	if len(date) == len("0314") {
+		date = strconv.Itoa(noYear) + date
+	}
+	born, err := time.Parse("20060102", date)
+	return born, born.Year() != noYear, err == nil
 }
 
 func age(born, now time.Time) int {

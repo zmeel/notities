@@ -39,7 +39,7 @@ func TestContactPage(t *testing.T) {
 		"URL:example.nl/fiets\nURL:javascript:alert(1)\nTITLE:Fietsenmaker\nORG:Wielerhuis\n")
 	status, body := app.get(noteURL(id))
 	expectPage(t, status, body, http.StatusOK, "Fietsenmaker · Wielerhuis", ">SV<", `href="tel:&#43;3161234"`,
-		`href="mailto:a&amp;b@example.nl"`, `href="https://example.nl/fiets" target="_blank"`, "Dat doe je in Synology Contacts")
+		`href="mailto:a&amp;b@example.nl"`, `href="https://example.nl/fiets" target="_blank"`, "Contact verwijderen…")
 	if strings.Contains(body, `href="javascript`) {
 		t.Error("a script in the vCard became a link")
 	}
@@ -62,11 +62,11 @@ func TestContactListFiltersOnTag(t *testing.T) {
 	}
 }
 
-func TestContactOnTheServerCannotBeDeletedHere(t *testing.T) {
+func TestContactNeedsTheServerToBeDeleted(t *testing.T) {
 	app := loggedIn(t)
 	id := app.contact(app.topic(0, "Contacten"), "Sanne Voorbeeld", "")
 	status, body := app.post(noteURL(id)+"/delete", nil)
-	expectPage(t, status, body, http.StatusOK, "Verwijder het daar")
+	expectPage(t, status, body, http.StatusOK, "Verwijder dit contact daar")
 	if _, err := app.store.Note(context.Background(), id); err != nil {
 		t.Errorf("the contact is gone: %v", err)
 	}
@@ -76,7 +76,7 @@ func TestContactEditorKeepsTheName(t *testing.T) {
 	app := loggedIn(t)
 	id := app.contact(app.topic(0, "Contacten"), "Sanne Voorbeeld", "")
 	_, body := app.get(noteURL(id) + "/edit")
-	if strings.Contains(body, `id="note-title"`) || !strings.Contains(body, "Je eigen tekst en tags blijven in Notities") {
+	if strings.Contains(body, `id="note-title"`) || !strings.Contains(body, "Deze tekst en tags blijven in Notities") {
 		t.Error("the editor of a contact offers to change the name")
 	}
 	status, body := app.post(noteURL(id), url.Values{"content": {"Belt liever."}, "topic": {"1"}})

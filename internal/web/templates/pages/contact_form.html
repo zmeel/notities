@@ -1,0 +1,81 @@
+{{define "content"}}
+{{$d := .Data}}
+{{if $d.Note.ID}}
+<nav class="tabs" aria-label="Contact">
+  <span class="tab">Contact</span>
+  <span class="tabs-spacer"></span>
+  <a class="tab" href="/notes/{{$d.Note.ID}}">Lezen</a>
+  <span class="tab" aria-current="page">Bewerken</span>
+  <a class="tab" href="/notes/{{$d.Note.ID}}/edit">Tekst</a>
+</nav>
+<h1 class="page-title">{{title $d.Note}}</h1>
+{{else}}
+<div class="tabs"><span class="tab" aria-current="page">Nieuw contact</span></div>
+<h1 class="page-title">Nieuw contact</h1>
+{{end}}
+
+{{with $d.Problem}}<p class="contact-problem" role="alert">{{.}}</p>{{end}}
+{{with $d.Typed}}
+<section class="contact-typed">
+  <h2>Dit had je ingevuld</h2>
+  <dl class="contact-details">{{range .}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+</section>
+{{end}}
+
+<form method="post" action="{{$d.Action}}" class="contact-form" autocomplete="off">
+  <input type="hidden" name="fingerprint" value="{{$d.Fingerprint}}">
+  <div class="contact-form-bar">
+    <a href="{{if $d.Note.ID}}/notes/{{$d.Note.ID}}{{else}}/topics/{{.CurrentTopic}}{{end}}">Annuleren</a>
+    <button type="submit" class="button primary">Opslaan</button>
+  </div>
+  {{if gt (len $d.Books) 1}}
+  <p class="contact-field"><label for="c-book">Adresboek</label>
+    <select id="c-book" name="book">{{range $d.Books}}<option value="{{.Href}}"{{if eq .Href $d.Book}} selected{{end}}>{{or .Name .Href}}</option>{{end}}</select></p>
+  {{else}}{{range $d.Books}}<input type="hidden" name="book" value="{{.Href}}">{{end}}{{end}}
+
+  {{with $d.Form}}
+  <p class="contact-field"><label for="c-given">Voornaam</label><input id="c-given" type="text" name="given" value="{{.Given}}"></p>
+  <p class="contact-field"><label for="c-family">Achternaam</label><input id="c-family" type="text" name="family" value="{{.Family}}"></p>
+  <p class="contact-field"><label for="c-org">Bedrijf</label><input id="c-org" type="text" name="org" value="{{.Org}}"></p>
+  <p class="contact-field"><label for="c-job">Functie</label><input id="c-job" type="text" name="job" value="{{.JobTitle}}"></p>
+  {{end}}
+
+  {{range $list := $d.Lists}}
+  <fieldset class="contact-field" id="lijst-{{.Name}}">
+    <legend>{{.Title}}</legend>
+    <div class="contact-entries">
+      {{range $i, $e := .Entries}}
+      <div class="contact-entry">
+        <input type="hidden" name="{{$list.Name}}-place" value="{{.Place}}">
+        <input type="hidden" name="{{$list.Name}}-own" value="{{.Own}}">
+        {{if $list.Labels}}
+        <select name="{{$list.Name}}-label" aria-label="Soort">
+          {{range $list.Options .}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}
+        </select>
+        {{end}}
+        {{if eq $list.Name "adr"}}
+        <div class="contact-address">
+          <input type="text" name="adr-street" value="{{.Street}}" placeholder="Straat en nummer" aria-label="Straat en nummer">
+          <input type="text" name="adr-code" value="{{.PostalCode}}" placeholder="Postcode" aria-label="Postcode">
+          <input type="text" name="adr-town" value="{{.Town}}" placeholder="Plaats" aria-label="Plaats">
+          <input type="text" name="adr-country" value="{{.Country}}" placeholder="Land" aria-label="Land">
+        </div>
+        {{else}}
+        <input type="text" inputmode="{{$list.Mode}}" name="{{$list.Name}}-value" value="{{.Value}}" aria-label="{{$list.Title}} {{add $i 1}}">
+        {{end}}
+      </div>
+      {{end}}
+      <button type="submit" class="link-button" name="more" value="{{.Name}}" formaction="{{$d.Action}}#lijst-{{.Name}}">+ {{.Title}}</button>
+    </div>
+  </fieldset>
+  {{end}}
+
+  {{with $d.Form}}
+  <p class="contact-field"><label for="c-birthday">Verjaardag</label><input id="c-birthday" type="text" name="birthday" value="{{.Birthday}}" placeholder="14-03-1986 of 14-03"></p>
+  <p class="contact-field"><label for="c-nickname">Bijnaam</label><input id="c-nickname" type="text" name="nickname" value="{{.Nickname}}"></p>
+  <p class="contact-field"><label for="c-note">Notitie in Synology</label><textarea id="c-note" name="note" rows="3">{{.Note}}</textarea></p>
+  {{end}}
+  <p class="hint">Maak een regel leeg om die te verwijderen. Opslaan wijzigt het contact in Synology, en daarna op de apparaten die daarmee synchroniseren.</p>
+  <button type="submit" class="button primary">Opslaan</button>
+</form>
+{{end}}

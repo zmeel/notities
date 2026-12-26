@@ -1,6 +1,6 @@
-// Package carddav reads contacts from a CardDAV server such as Synology
-// Contacts. It can only read: it sends no other requests than PROPFIND and
-// REPORT, which change nothing on the server.
+// Package carddav reads and writes contacts on a CardDAV server such as
+// Synology Contacts. A change always names the version it is based on, so
+// the server refuses it when the contact changed in the meantime.
 package carddav
 
 import (
@@ -26,6 +26,9 @@ var (
 	ErrLogin    = errors.New("the server refuses the user name or password")
 	ErrRedirect = errors.New("the server sends this address on to another one")
 	ErrNoBooks  = errors.New("no address book found at this address")
+	ErrChanged  = errors.New("the contact changed on the server in the meantime")
+	ErrGone     = errors.New("the contact is no longer on the server")
+	ErrReadOnly = errors.New("the server does not let this user change the address book")
 )
 
 // Client talks to one CardDAV server.
@@ -71,8 +74,19 @@ func (c *Client) propfind(ctx context.Context, href, depth, props string) ([]res
 	return c.send(ctx, "PROPFIND", href, depth, body)
 }
 
-// send does one request and reads the answer, a list of responses.
+// send asks the server something and reads the answer, a list of responses.
 func (c *Client) send(ctx context.Context, method, href, depth, body string) ([]response, error) {
+	header := map[string]string{"Content-Type": "application/xml; charset=utf-8", "Depth": depth}
+	res, err := c.do(ctx, method, href, header, body)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	return readAnswer(method, res)
+}
+
+// do sends one request. The caller closes the body of the answer.
+func (c *Client) do(ctx context.Context, method, href string, header map[string]string, body string) (*http.Response, error) {
 	target, err := c.resolve(href)
 	if err != nil {
 		return nil, err
@@ -82,14 +96,14 @@ func (c *Client) send(ctx context.Context, method, href, depth, body string) ([]
 		return nil, fmt.Errorf("prepare %s: %w", method, err)
 	}
 	req.SetBasicAuth(c.user, c.password)
-	req.Header.Set("Content-Type", "application/xml; charset=utf-8")
-	req.Header.Set("Depth", depth)
+	for name, value := range header {
+		req.Header.Set(name, value)
+	}
 	res, err := c.http.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("contact the server: %w", err)
 	}
-	defer res.Body.Close()
-	return readAnswer(method, res)
+	return res, nil
 }
 
 func readAnswer(method string, res *http.Response) ([]response, error) {

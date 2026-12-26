@@ -19,6 +19,7 @@ type contactView struct {
 	About    string // the job and the company
 	Rows     []contactRow
 	Gone     bool // no longer on the server
+	NoteID   int64
 }
 
 // contactRow is one detail, such as a phone number that can be called.
@@ -38,7 +39,7 @@ func (s *Server) contactView(ctx context.Context, noteID int64) (*contactView, e
 	if err != nil {
 		return nil, err
 	}
-	view := &contactView{Initials: initials(contact.Name), Gone: contact.Gone}
+	view := &contactView{Initials: initials(contact.Name), Gone: contact.Gone, NoteID: noteID}
 	about := []string{details.JobTitle, details.Org}
 	view.About = strings.Join(slices.DeleteFunc(about, func(part string) bool { return part == "" }), " · ")
 	for _, field := range details.Fields {
@@ -100,6 +101,36 @@ func initials(name string) string {
 		letters = []rune{letters[0], letters[len(letters)-1]}
 	}
 	return string(letters)
+}
+
+// contactHistory feeds the "contact-versions" template.
+type contactHistory struct {
+	NoteID   int64
+	Versions []contactVersion
+}
+
+type contactVersion struct {
+	ID      int64
+	SavedAt time.Time
+	Rows    []contacts.Field
+}
+
+// contactHistory returns the earlier details of a contact, or nil when it
+// has none.
+func (s *Server) contactHistory(ctx context.Context, noteID int64) (*contactHistory, error) {
+	versions, err := s.store.ContactVersions(ctx, noteID)
+	if err != nil || len(versions) == 0 {
+		return nil, err
+	}
+	history := &contactHistory{NoteID: noteID}
+	for _, v := range versions {
+		form, err := contacts.FormOf(v.VCard)
+		if err != nil {
+			return nil, err
+		}
+		history.Versions = append(history.Versions, contactVersion{v.ID, v.SavedAt, form.Fields()})
+	}
+	return history, nil
 }
 
 // writeOutContacts puts the details of contacts at the top of their text,

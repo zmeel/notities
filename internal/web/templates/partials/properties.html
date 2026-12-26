@@ -31,7 +31,7 @@
     <div><dt>Gewijzigd</dt><dd><a href="/notes/{{$n.ID}}/history" title="Geschiedenis bekijken">{{datetime $n.UpdatedAt}}</a></dd></div>
     <div><dt>Gemaakt</dt><dd>{{date $n.CreatedAt}}</dd></div>
     {{if not .Data.Links}}<div><dt>Bijlagen</dt><dd>{{template "add-attachment" $n}}</dd></div>{{end}}
-    <div><dt>Verwijderen</dt><dd>{{if and .Data.Contact (not .Data.Contact.Gone)}}Dat doe je in Synology Contacts.{{else}}<a class="property-delete" href="/notes/{{$n.ID}}/delete">Notitie verwijderen…</a>{{end}}</dd></div>
+    <div><dt>Verwijderen</dt><dd><a class="property-delete" href="/notes/{{$n.ID}}/delete">{{if and .Data.Contact (not .Data.Contact.Gone)}}Contact{{else}}Notitie{{end}} verwijderen…</a></dd></div>
   </dl>
 </details>
 {{end}}

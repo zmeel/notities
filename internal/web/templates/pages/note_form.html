@@ -5,7 +5,8 @@
   <span class="tab">Notitie</span>
   <span class="tabs-spacer"></span>
   <a class="tab" href="/notes/{{$n.ID}}">Lezen</a>
-  <span class="tab" aria-current="page">Bewerken</span>
+  {{if eq $n.Kind "contact"}}<a class="tab" href="/notes/{{$n.ID}}/contact">Bewerken</a>{{end}}
+  <span class="tab" aria-current="page">{{if eq $n.Kind "contact"}}Tekst{{else}}Bewerken{{end}}</span>
 </nav>
 {{end}}
 
@@ -14,7 +15,7 @@
   {{if eq $n.Kind "contact"}}
   <h1 class="page-title">{{$n.Title}}</h1>
   <input type="hidden" name="title" value="{{$n.Title}}">
-  <p class="hint contact-hint">De naam en gegevens komen uit Synology Contacts en wijzig je daar. Je eigen tekst en tags blijven in Notities.</p>
+  <p class="hint contact-hint">Deze tekst en tags blijven in Notities. Naam, nummers en adressen wijzig je bij <a href="/notes/{{$n.ID}}/contact">Bewerken</a>.</p>
   {{else}}
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"

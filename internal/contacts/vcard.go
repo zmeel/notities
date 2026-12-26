@@ -10,10 +10,11 @@ import (
 
 // property is one line of a vCard, such as "TEL;TYPE=CELL:06 00 00 00 00".
 type property struct {
-	group string   // ties lines together, such as "item1"
-	name  string   // in capitals
-	types []string // the kinds of number or address, in capitals
-	value string   // as written: with \n, \, and \;
+	group  string   // ties lines together, such as "item1"
+	name   string   // in capitals
+	types  []string // the kinds of number or address, in capitals
+	params []string // everything between the name and the value, as written
+	value  string   // as written: with \n, \, and \;
 }
 
 var errNoCard = errors.New("this is not a vCard")
@@ -62,7 +63,7 @@ func parseLine(line string) (property, bool) {
 	if !grouped {
 		group, name = "", parts[0]
 	}
-	p := property{group: group, name: strings.ToUpper(name), value: line[colon+1:]}
+	p := property{group: group, name: strings.ToUpper(name), params: parts[1:], value: line[colon+1:]}
 	for _, param := range parts[1:] {
 		p.types = append(p.types, typesIn(param)...)
 	}
@@ -106,6 +107,15 @@ func (p property) text() string {
 
 // parts splits a value such as that of ADR or ORG at its semicolons.
 func (p property) parts() []string {
+	parts := p.rawParts()
+	for i, part := range parts {
+		parts[i] = unescape(part)
+	}
+	return parts
+}
+
+// rawParts is parts with the escaped characters as written.
+func (p property) rawParts() []string {
 	var parts []string
 	start := 0
 	for i := 0; i < len(p.value); i++ {
@@ -113,11 +123,11 @@ func (p property) parts() []string {
 		case '\\':
 			i++ // the next character is escaped
 		case ';':
-			parts = append(parts, unescape(p.value[start:i]))
+			parts = append(parts, p.value[start:i])
 			start = i + 1
 		}
 	}
-	return append(parts, unescape(p.value[start:]))
+	return append(parts, p.value[start:])
 }
 
 func unescape(value string) string {

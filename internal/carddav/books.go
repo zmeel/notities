@@ -15,6 +15,12 @@ type Card struct {
 	Data string // the vCard
 }
 
+// Book is an address book.
+type Book struct {
+	Href string
+	Name string // can be empty
+}
+
 const cardNamespace = "urn:ietf:params:xml:ns:carddav"
 
 type multistatus struct {
@@ -36,6 +42,7 @@ type prop struct {
 		Collection *struct{} `xml:"DAV: collection"`
 		Book       *struct{} `xml:"urn:ietf:params:xml:ns:carddav addressbook"`
 	} `xml:"DAV: resourcetype"`
+	Name      string `xml:"DAV: displayname"`
 	Principal string `xml:"DAV: current-user-principal>href"`
 	Home      home   `xml:"urn:ietf:params:xml:ns:carddav addressbook-home-set"`
 	ETag      string `xml:"DAV: getetag"`
@@ -57,17 +64,17 @@ func (r response) found() prop {
 	return prop{}
 }
 
-const placeProps = `<d:resourcetype/><d:current-user-principal/><c:addressbook-home-set/>`
+const placeProps = `<d:resourcetype/><d:displayname/><d:current-user-principal/><c:addressbook-home-set/>`
 
 // AddressBooks finds the address books at the address of the client: that
 // address itself, or the ones below it or below the user's account.
-func (c *Client) AddressBooks(ctx context.Context) ([]string, error) {
+func (c *Client) AddressBooks(ctx context.Context) ([]Book, error) {
 	place, err := c.place(ctx, c.base.String())
 	if err != nil {
 		return nil, err
 	}
 	if place.Type.Book != nil {
-		return []string{c.base.EscapedPath()}, nil
+		return []Book{{c.base.EscapedPath(), place.Name}}, nil
 	}
 	if place.Home.Href == "" && place.Principal != "" {
 		if books, err := c.booksIn(ctx, c.base.String()); err == nil && len(books) > 0 {
@@ -82,7 +89,7 @@ func (c *Client) AddressBooks(ctx context.Context) ([]string, error) {
 
 // booksBelow lists the books in the home of an account, or else those
 // directly below the address of the client.
-func (c *Client) booksBelow(ctx context.Context, place prop) ([]string, error) {
+func (c *Client) booksBelow(ctx context.Context, place prop) ([]Book, error) {
 	home := place.Home.Href
 	if home == "" {
 		home = c.base.String()
@@ -106,12 +113,12 @@ func (c *Client) place(ctx context.Context, href string) (prop, error) {
 	return responses[0].found(), nil
 }
 
-func (c *Client) booksIn(ctx context.Context, href string) ([]string, error) {
-	responses, err := c.propfind(ctx, href, "1", `<d:resourcetype/>`)
-	var books []string
+func (c *Client) booksIn(ctx context.Context, href string) ([]Book, error) {
+	responses, err := c.propfind(ctx, href, "1", `<d:resourcetype/><d:displayname/>`)
+	var books []Book
 	for _, r := range responses {
-		if r.found().Type.Book != nil {
-			books = append(books, r.Href)
+		if found := r.found(); found.Type.Book != nil {
+			books = append(books, Book{r.Href, found.Name})
 		}
 	}
 	return books, err

@@ -31,26 +31,30 @@ var errGroup = errors.New("this card is a group")
 
 // Source is the server with the contacts; carddav.Client is one.
 type Source interface {
-	AddressBooks(ctx context.Context) ([]string, error)
+	AddressBooks(ctx context.Context) ([]carddav.Book, error)
 	ETags(ctx context.Context, book string) (map[string]string, error)
 	Cards(ctx context.Context, book string, hrefs []string) ([]carddav.Card, error)
+	Create(ctx context.Context, href, data string) error
+	Replace(ctx context.Context, href, etag, data string) error
+	Delete(ctx context.Context, href, etag string) error
 }
 
 // Status is how the last sync went.
 type Status struct {
+	Books   []carddav.Book
 	TopicID int64     // the topic with the contacts; 0 before the first sync
 	Last    time.Time // the last sync that worked; zero when none did
 	Err     error     // why the latest one failed; nil when it worked
 }
 
-// Syncer copies the contacts of a server into notes. It never changes
-// anything on the server.
+// Syncer copies the contacts of a server into notes, and writes changes made
+// in Notities to the server.
 type Syncer struct {
 	store  *store.Store
 	source Source
 	now    func() time.Time
 
-	running sync.Mutex // one sync at a time
+	running sync.Mutex // one sync or change at a time
 	lock    sync.Mutex // guards status
 	status  Status
 }
@@ -139,13 +143,13 @@ func (s *Syncer) copyChanges(ctx context.Context, topicID int64) error {
 	if err != nil {
 		return err
 	}
-	books, err := s.source.AddressBooks(ctx)
+	books, err := s.books(ctx)
 	if err != nil {
 		return err
 	}
 	c := changes{topicID: topicID, known: known, present: map[string]string{}}
 	for _, book := range books {
-		if err := s.copyBook(ctx, c, book); err != nil {
+		if err := s.copyBook(ctx, c, book.Href); err != nil {
 			return err
 		}
 	}
@@ -153,6 +157,18 @@ func (s *Syncer) copyChanges(ctx context.Context, topicID int64) error {
 		return errEmpty
 	}
 	return s.dropMissing(ctx, c)
+}
+
+// books finds the address books, and remembers them for new contacts.
+func (s *Syncer) books(ctx context.Context) ([]carddav.Book, error) {
+	books, err := s.source.AddressBooks(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	s.status.Books = books
+	return books, nil
 }
 
 // copyBook saves the changed contacts of one address book.
@@ -182,9 +198,16 @@ func (s *Syncer) copyCards(ctx context.Context, c changes, book string, hrefs []
 	if err != nil {
 		return err
 	}
+	for i := range cards {
+		cards[i].ETag = c.present[cards[i].Href]
+	}
+	return s.saveCards(ctx, c.topicID, cards)
+}
+
+// saveCards stores contacts of the server; new ones get a note in the topic.
+func (s *Syncer) saveCards(ctx context.Context, topicID int64, cards []carddav.Card) error {
 	contacts := make([]store.Contact, 0, len(cards))
 	for _, card := range cards {
-		card.ETag = c.present[card.Href]
 		contact, err := s.contact(card)
 		if err == nil {
 			contacts = append(contacts, contact)
@@ -193,7 +216,7 @@ func (s *Syncer) copyCards(ctx context.Context, c changes, book string, hrefs []
 			slog.Warn("skip a contact that cannot be read", "error", err)
 		}
 	}
-	return s.store.SaveContacts(ctx, c.topicID, contacts)
+	return s.store.SaveContacts(ctx, topicID, contacts)
 }
 
 // contact turns a card of the server into what the database keeps.

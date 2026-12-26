@@ -896,7 +896,25 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .contact-name small { display: block; color: var(--color-muted); font-size: var(--text-small); }
 .contact-phone { grid-column: 3; }
 .contact-tags { grid-column: 4; text-align: right; font-size: var(--text-small); }
-.contact-sync .hint { margin: 0 0 0.75rem; }
+.contact-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-bottom: 0.75rem; }
+.contact-sync .hint { margin: 0; }
+.contact-sync .contact-problem { flex-basis: 100%; }
+.contact-form { max-width: var(--reading-width); }
+.contact-form-bar { display: flex; gap: 1rem; align-items: center; justify-content: flex-end; }
+.contact-field { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.75rem; align-items: start; margin: 0.7rem 0; padding: 0; border: 0; min-width: 0; }
+.contact-field > label, .contact-field > legend { padding: 0.6rem 0 0; color: var(--color-muted); font-size: var(--text-small); }
+.contact-field > legend { float: left; } /* a legend only joins the grid when it floats */
+.contact-field input, .contact-field textarea { width: 100%; }
+.contact-entries { display: grid; gap: 0.5rem; justify-items: start; }
+.contact-entry { display: flex; gap: 0.5rem; width: 100%; }
+.contact-entry > select { flex: none; width: 7rem; align-self: start; }
+.contact-address { display: grid; flex: 1; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 0.5rem; min-width: 0; }
+.contact-address > :is([name="adr-street"], [name="adr-country"]) { grid-column: 1 / -1; }
+.contact-typed { margin: 0 0 1rem; padding: 0.75rem 1rem; background: var(--color-soft); border-radius: var(--radius); }
+.contact-typed h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+.contact-version { border-bottom: 1px solid var(--color-hairline); }
+.contact-version > summary { padding: 0.7rem 0; cursor: pointer; }
+.contact-version form { margin-bottom: 1rem; }
 .contact-problem { color: var(--color-danger); margin: 0 0 0.4rem; }
 
 /* Home page: coloured panels in rows, like the main page of a wiki. Rows
@@ -1472,6 +1490,11 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .editor-actions { margin-left: 0; }
   .contact-list li { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: 0.75rem; }
   .contact-tags { display: none; }
+  .contact-field { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .contact-field > legend { float: none; }
+  .contact-entry:has(.contact-address) { flex-wrap: wrap; }
+  .contact-address { flex-basis: 100%; }
+  .page:has(.contact-form) + .fab { display: none; } /* it would cover the fields */
   .tabs .tab { padding-inline: 0.4rem; }
   .panel-scroll { flex: none; height: auto; mask-image: none; } /* panels are stacked: show the whole list */
   .js .topic-index:not(.is-open) .topic-extra { display: none; }

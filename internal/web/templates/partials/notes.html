@@ -88,7 +88,12 @@
   <span class="tab">Notitie</span>
   <span class="tabs-spacer"></span>
   <a class="tab" href="/notes/{{.Note.ID}}"{{if eq .Current "read"}} aria-current="page"{{end}}>Lezen</a>
+  {{if eq .Note.Kind "contact"}}
+  <a class="tab" href="/notes/{{.Note.ID}}/contact">Bewerken</a>
+  <a class="tab" href="/notes/{{.Note.ID}}/edit">Tekst</a>
+  {{else}}
   <a class="tab" href="/notes/{{.Note.ID}}/edit">Bewerken</a>
+  {{end}}
   <a class="tab tab-history" href="/notes/{{.Note.ID}}/history"{{if eq .Current "history"}} aria-current="page"{{end}}>Geschiedenis</a>
   {{if eq .Current "read"}}
   {{/* Actions, not places: buttons apart from the tabs. The state itself

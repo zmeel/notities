@@ -231,7 +231,7 @@ func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) 
 
 func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {
 	note, ok := s.loadNote(w, r)
-	if !ok || s.keepsContact(w, r, note) {
+	if !ok || s.deleteContact(w, r, note) {
 		return
 	}
 	if err := s.store.DeleteNote(r.Context(), note.ID); err != nil {

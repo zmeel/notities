@@ -1,6 +1,7 @@
 package contacts
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"path/filepath"
@@ -15,11 +16,13 @@ import (
 type fakeSource struct {
 	cards   map[string]string
 	fetched int
-	err     error
+	written int
+	err     error // of every sync
+	refuse  error // of every change
 }
 
-func (f *fakeSource) AddressBooks(context.Context) ([]string, error) {
-	return []string{"/book/"}, f.err
+func (f *fakeSource) AddressBooks(context.Context) ([]carddav.Book, error) {
+	return []carddav.Book{{Href: "/book/", Name: "Privé"}}, f.err
 }
 
 func (f *fakeSource) ETags(context.Context, string) (map[string]string, error) {
@@ -33,13 +36,40 @@ func (f *fakeSource) ETags(context.Context, string) (map[string]string, error) {
 func (f *fakeSource) Cards(_ context.Context, _ string, hrefs []string) ([]carddav.Card, error) {
 	var cards []carddav.Card
 	for _, href := range hrefs {
-		cards = append(cards, carddav.Card{Href: href, Data: f.cards[href]})
+		if data, ok := f.cards[href]; ok {
+			cards = append(cards, carddav.Card{Href: href, ETag: data, Data: data})
+		}
 	}
 	f.fetched += len(cards)
 	return cards, nil
 }
 
-func card(name, more string) string { return "BEGIN:VCARD\nFN:" + name + "\n" + more + "END:VCARD\n" }
+func (f *fakeSource) Create(_ context.Context, href, data string) error {
+	if _, ok := f.cards[href]; ok {
+		return carddav.ErrChanged
+	}
+	f.cards[href] = data
+	return f.refuse
+}
+
+func (f *fakeSource) Replace(_ context.Context, href, etag, data string) error {
+	if f.refuse != nil || f.cards[href] != etag {
+		return cmp.Or(f.refuse, carddav.ErrChanged)
+	}
+	f.cards[href] = data
+	f.written++
+	return nil
+}
+
+func (f *fakeSource) Delete(_ context.Context, href, etag string) error {
+	if f.cards[href] != etag {
+		return carddav.ErrChanged
+	}
+	delete(f.cards, href)
+	return nil
+}
+
+func vcard(name, more string) string { return "BEGIN:VCARD\nFN:" + name + "\n" + more + "END:VCARD\n" }
 
 // syncTest is a sync with a server that has two contacts and a group.
 type syncTest struct {
@@ -57,9 +87,9 @@ func newSyncTest(t *testing.T) syncTest {
 	}
 	t.Cleanup(func() { _ = st.Close() })
 	source := &fakeSource{cards: map[string]string{
-		"/book/1.vcf": card("Anna Bedacht", "TEL;TYPE=CELL:06 12 34 56 78\n"),
-		"/book/2.vcf": card("Tom Modelman", ""),
-		"/book/3.vcf": card("Familie", "X-ADDRESSBOOKSERVER-KIND:group\n"),
+		"/book/1.vcf": vcard("Anna Bedacht", "TEL;TYPE=CELL:06 12 34 56 78\n"),
+		"/book/2.vcf": vcard("Tom Modelman", ""),
+		"/book/3.vcf": vcard("Familie", "X-ADDRESSBOOKSERVER-KIND:group\n"),
 	}}
 	test := syncTest{T: t, source: source, syncer: NewSyncer(st, source), store: st}
 	test.sync()
@@ -116,7 +146,7 @@ func TestSyncChangesOnlyTheDetails(t *testing.T) {
 	id := test.note("Anna Bedacht", false).ID
 	test.write(id, "Belt liever.")
 	test.source.fetched = 0
-	test.source.cards["/book/1.vcf"] = card("Anna Verzonnen", "")
+	test.source.cards["/book/1.vcf"] = vcard("Anna Verzonnen", "")
 	test.sync()
 	anna := test.note("Anna Verzonnen", false)
 	if anna.ID != id || anna.Content != "Belt liever." {

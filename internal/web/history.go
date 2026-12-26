@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"html/template"
 	"net/http"
 
@@ -21,6 +22,7 @@ func (s *Server) historyRoutes(mux *http.ServeMux) {
 type historyData struct {
 	Note     store.Note
 	Versions []store.Version
+	Contact  *contactHistory // nil without earlier details of a contact
 }
 
 func (s *Server) showHistory(w http.ResponseWriter, r *http.Request) {
@@ -29,11 +31,12 @@ func (s *Server) showHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	versions, err := s.store.Versions(r.Context(), note.ID)
-	if err != nil {
+	contact, contactErr := s.contactHistory(r.Context(), note.ID)
+	if err = errors.Join(err, contactErr); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	data := historyData{Note: note, Versions: versions}
+	data := historyData{Note: note, Versions: versions, Contact: contact}
 	s.renderInTopic(w, r, "history", "Geschiedenis van "+noteTitle(note), note.TopicID, data)
 }
 

@@ -419,8 +419,12 @@ Daarna:
 
 ## Contacten uit Synology Contacts
 
-Notities kan je contacten uit Synology Contacts tonen, met je eigen tekst, tags, links en
-bijlagen erbij. Notities **leest alleen**: in Synology en op je telefoon verandert niets.
+Notities toont je contacten uit Synology Contacts, met je eigen tekst, tags, links en
+bijlagen erbij. Je kunt ze hier ook wijzigen, maken en verwijderen. Synology blijft de bron:
+apparaten die daarmee synchroniseren, zoals je iPhone, krijgen de wijzigingen vanzelf.
+
+Maak eerst een export van je adresboek in Synology Contacts. Dan heb je altijd een kopie
+buiten Notities.
 
 1. Open Synology Contacts, klik bij je adresboek op **⋮**, kies **CardDAV** en kopieer het
    adres.
@@ -433,6 +437,9 @@ bijlagen erbij. Notities **leest alleen**: in Synology en op je telefoon verande
    NOTITIES_CONTACTS_PASSWORD='<wachtwoord>'
    ```
 
+   Gebruik het IP-adres van de NAS en niet je domeinnaam: vanuit een container is de NAS op
+   je domeinnaam vaak niet te bereiken.
+
    Begint het adres met `https://` en het IP-adres van de NAS? Dan past het certificaat er
    niet bij. Zet er dan `NOTITIES_CONTACTS_CERT_CHECK=off` bij, maar alleen voor een adres in
    je eigen netwerk.
@@ -442,14 +449,19 @@ Je contacten staan daarna in het onderwerp **Contacten**, dat Notities zelf maak
 kwartier haalt Notities de wijzigingen op, of meteen met **Nu bijwerken** boven de lijst. Gaat
 er iets mis, dan staat daar ook waarom.
 
-- De naam en gegevens wijzig je in Synology of op je telefoon. Je eigen tekst en tags blijven
-  in Notities.
-- Verdwijnt een contact uit Synology, dan verdwijnt het ook hier. Had je er zelf iets aan
-  toegevoegd, dan gaat de notitie naar het archief.
-- Foto's neemt Notities niet over.
+- **Bewerken** wijzigt het contact in Synology. **Tekst** is je eigen tekst met tags; die
+  blijft in Notities.
+- Velden die Notities niet kent, zoals een foto, blijven staan. Is een contact intussen
+  ergens anders gewijzigd, dan slaat Notities niets op en zie je eerst de nieuwste gegevens.
+- Vóór elke wijziging bewaart Notities hoe het contact was. Bij **Geschiedenis** zet je dat
+  terug, ook als je het contact in Notities had verwijderd.
+- Verwijder je een contact in Synology of op je telefoon, dan verdwijnt het ook hier. Had je
+  er in Notities iets aan toegevoegd of gewijzigd, dan gaat de notitie naar het archief.
+- Foto's toont Notities niet; je ziet initialen.
 - De gegevens staan ook in de back-ups en in de export van Notities.
 - Het wachtwoord in `.env` geeft toegang tot je DSM-account. Beter is een aparte
-  DSM-gebruiker zonder beheerrechten, met wie je het adresboek deelt.
+  DSM-gebruiker zonder beheerrechten, met wie je het adresboek deelt. Om te bewerken moet
+  die ook mogen schrijven.
 
 ## Fail2Ban
 

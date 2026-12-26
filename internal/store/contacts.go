@@ -1,6 +1,7 @@
 package store
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -46,6 +47,16 @@ func (s *Store) Contact(ctx context.Context, noteID int64) (Contact, error) {
 		return Contact{}, fmt.Errorf("load contact %d: %w", noteID, err)
 	}
 	return contact, nil
+}
+
+// ContactByHref returns the contact at an address on the server, or
+// ErrNotFound.
+func (s *Store) ContactByHref(ctx context.Context, href string) (Contact, error) {
+	contacts, err := s.contactsWhere(ctx, `href = ?`, href)
+	for _, contact := range contacts {
+		return contact, nil
+	}
+	return Contact{}, cmp.Or(err, ErrNotFound)
 }
 
 // Contacts returns the details of all contacts by note id.
@@ -136,10 +147,12 @@ func renameContact(ctx context.Context, q querier, c Contact) error {
 	return saveLinks(ctx, q, c.NoteID, c.Name, content)
 }
 
-// untouched selects contacts the user added nothing to.
+// untouched selects contacts the user added nothing to and never changed
+// here.
 const untouched = `SELECT id FROM notes WHERE kind = '` + KindContact + `' AND trim(content) = '' AND pinned = 0
 	AND NOT EXISTS (SELECT 1 FROM attachments WHERE attachments.note_id = notes.id)
-	AND NOT EXISTS (SELECT 1 FROM note_versions WHERE note_versions.note_id = notes.id)`
+	AND NOT EXISTS (SELECT 1 FROM note_versions WHERE note_versions.note_id = notes.id)
+	AND NOT EXISTS (SELECT 1 FROM contact_versions WHERE contact_versions.note_id = notes.id)`
 
 // DropContacts handles contacts that are no longer on the server. A note the
 // user added nothing to is deleted; any other goes to the archive, so what

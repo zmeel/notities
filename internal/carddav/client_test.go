@@ -50,12 +50,12 @@ func answerLikeDAV(w http.ResponseWriter, r *http.Request, answers map[string]st
 	_, _ = io.WriteString(w, `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="`+cardNamespace+`">`+answer+`</d:multistatus>`)
 }
 
-var bookAnswer = props("/dav/book/", `<d:resourcetype><d:collection/><c:addressbook/></d:resourcetype>`)
+var bookAnswer = props("/dav/book/", `<d:resourcetype><d:collection/><c:addressbook/></d:resourcetype><d:displayname>Privé</d:displayname>`)
 
 // props is an answer with found properties, after one that lacks another.
 func props(href, found string) string {
 	return `<d:response><d:href>` + href + `</d:href>` +
-		`<d:propstat><d:prop><d:displayname/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat>` +
+		`<d:propstat><d:prop><d:owner/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat>` +
 		`<d:propstat><d:prop>` + found + `</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`
 }
 
@@ -72,7 +72,7 @@ func TestAddressBooksFromAnyAddress(t *testing.T) {
 	server := fakeServer(t)
 	for _, path := range []string{"/dav/", "/dav/me/", "/dav/book/"} {
 		books, err := client(t, server.URL+path, "geheim").AddressBooks(context.Background())
-		if err != nil || len(books) != 1 || books[0] != "/dav/book/" {
+		if err != nil || len(books) != 1 || books[0] != (Book{"/dav/book/", "Privé"}) {
 			t.Errorf("%s: books = %v, %v", path, books, err)
 		}
 	}
@@ -119,6 +119,49 @@ func TestNewRefusesIncompleteSettings(t *testing.T) {
 	for _, args := range [][3]string{{"nas:5000", "a", "b"}, {"http://nas:5000/", "", "b"}, {"http://nas:5000/", "a", ""}} {
 		if _, err := New(args[0], args[1], args[2], true); err == nil {
 			t.Errorf("no error for %v", args)
+		}
+	}
+}
+
+// answerWith is a server that remembers the request and gives one status.
+func answerWith(t *testing.T, status int, seen *http.Request) *Client {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*seen = *r
+		w.WriteHeader(status)
+	}))
+	t.Cleanup(server.Close)
+	return client(t, server.URL, "geheim")
+}
+
+func TestWritesNameTheVersion(t *testing.T) {
+	var seen http.Request
+	c, ctx := answerWith(t, http.StatusNoContent, &seen), context.Background()
+	if err := c.Replace(ctx, "/b/1.vcf", `"7"`, "x"); err != nil || seen.Method != "PUT" || seen.Header.Get("If-Match") != `"7"` {
+		t.Errorf("replace: %v, %s %v", err, seen.Method, seen.Header)
+	}
+	if err := c.Create(ctx, "/b/1.vcf", "x"); err != nil || seen.Method != "PUT" || seen.Header.Get("If-None-Match") != "*" {
+		t.Errorf("create: %v, %s %v", err, seen.Method, seen.Header)
+	}
+	if err := c.Delete(ctx, "/b/1.vcf", `"7"`); err != nil || seen.Method != "DELETE" || seen.Header.Get("If-Match") != `"7"` {
+		t.Errorf("delete: %v, %s %v", err, seen.Method, seen.Header)
+	}
+}
+
+func TestWritesWithoutAVersionAreNotSent(t *testing.T) {
+	var seen http.Request
+	c := answerWith(t, http.StatusNoContent, &seen)
+	if err := c.Replace(context.Background(), "/b/1.vcf", "", "x"); err == nil || seen.Method != "" {
+		t.Errorf("error %v, request %q", err, seen.Method)
+	}
+}
+
+func TestRefusedWrites(t *testing.T) {
+	var seen http.Request
+	for status, want := range map[int]error{401: ErrLogin, 403: ErrReadOnly, 404: ErrGone, 412: ErrChanged, 301: ErrRedirect} {
+		err := answerWith(t, status, &seen).Replace(context.Background(), "/b/1.vcf", `"7"`, "x")
+		if !errors.Is(err, want) {
+			t.Errorf("%d: error = %v, want %v", status, err, want)
 		}
 	}
 }

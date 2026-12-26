@@ -133,6 +133,11 @@ server), `etag`, `vcard` (zonder foto's), `org`, `phone` (voor de lijst), `searc
 `numbers` (nummers als cijfers) en `gone` (staat niet meer op de server). `contacts_fts` is
 de zoekindex.
 
+### contact_versions
+
+Hoe een contact op de server was vlak voor een wijziging door Notities: `id`, `note_id`,
+`vcard` (met foto) en `saved_at`.
+
 ### settings
 
 | Kolom | Type | Toelichting |
@@ -905,13 +910,28 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 
 - Staat `NOTITIES_CONTACTS_URL` ingesteld, dan haalt Notities bij het starten en daarna elk
   kwartier de contacten op via CardDAV, of meteen met **Nu bijwerken**. Synology blijft de
-  bron. Notities verstuurt alleen `PROPFIND` en `REPORT` en kan daar dus niets wijzigen.
+  bron.
 - Het adres mag dat van een adresboek of van het account zijn; in het laatste geval neemt
   Notities alle adresboeken. Alleen contacten met een andere ETag worden opgehaald. Groepen
   worden overgeslagen, foto's niet bewaard.
 - Elk contact is een notitie van de soort `contact`. De titel is de naam; de gegevens staan
   in de tabel `contacts`; de tekst van de notitie is van de gebruiker en gaat niet naar
-  Synology. De naam is in Notities niet te wijzigen.
+  Synology. De tab **Bewerken** wijzigt de gegevens, **Tekst** de eigen tekst.
+- Bewerken kan de voornaam, achternaam, het bedrijf, de functie, bijnaam, verjaardag (met of
+  zonder jaar) en notitie, en meerdere nummers, e-mailadressen, adressen en websites. Een
+  regel leegmaken verwijdert die. De knoppen voor een extra regel werken zonder JavaScript.
+- Opslaan haalt eerst het contact op zoals het nu op de server staat, en verandert daarin
+  alleen de regels die in het formulier anders zijn. Alle andere regels, ook onbekende en
+  foto's, blijven letterlijk gelijk. Zonder verschil wordt niets verstuurd.
+- Is het contact veranderd sinds het formulier werd geopend, dan wordt er niets opgeslagen.
+  Het formulier toont de nieuwste gegevens, met wat de gebruiker had ingevuld erboven. Elke
+  wijziging gaat met `If-Match`, een nieuw contact met `If-None-Match: *`.
+- Een eigen label van een ander apparaat blijft behouden; een nieuw eigen label maken kan
+  niet.
+- Vóór een wijziging of verwijdering bewaart Notities het contact, met foto, in
+  `contact_versions` (de laatste 20). Bij **Geschiedenis** is dat terug te zetten, ook na
+  verwijderen.
+- **Nieuw contact** staat boven de lijst. Zijn er meer adresboeken, dan kiest de gebruiker.
 - Nieuwe contacten komen in het onderwerp **Contacten**, dat Notities zelf maakt. Hernoemen
   en verplaatsen mag. Is het verwijderd, dan komt er een nieuw en gaan contacten zonder
   onderwerp daarheen.
@@ -921,10 +941,11 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Zoeken vindt ook de gegevens. Een telefoonnummer is te vinden met of zonder spaties en
   met `06` of `+31 6`.
 - Staat een contact niet meer in Synology, dan wordt de notitie verwijderd. Heeft de
-  gebruiker er tekst of bijlagen aan toegevoegd, haar vastgemaakt of eerder bewerkt, dan
-  gaat ze naar het archief. Komt het contact terug, dan komt die notitie uit het archief.
+  gebruiker er tekst of bijlagen aan toegevoegd, haar vastgemaakt, of het contact of de tekst
+  eerder in Notities bewerkt, dan gaat ze naar het archief. Komt het contact terug, dan komt die notitie uit het archief.
 - Geeft de server ineens geen enkel contact, dan verandert er niets.
-- Een contact dat nog in Synology staat, is in Notities niet te verwijderen.
+- Een contact verwijderen haalt het na bevestiging uit Synology; de notitie gaat naar het
+  archief. Pas daar kan de notitie definitief weg.
 - Weigert de server het wachtwoord, dan wacht Notities tot **Nu bijwerken** of een herstart,
   zodat de NAS het adres niet blokkeert. De lijst toont in gewone taal wat er mis is.
 - Doorverwijzingen worden niet gevolgd, en het wachtwoord gaat alleen naar het ingestelde
@@ -963,6 +984,9 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /topics/{id}` | Onderwerp opslaan |
 | `POST /topics/{id}/delete` | Onderwerp verwijderen |
 | `POST /contacts/sync` | Contacten nu bijwerken met Synology Contacts |
+| `GET /contacts/new`, `POST /contacts` | Nieuw contact |
+| `GET /notes/{id}/contact`, `POST /notes/{id}/contact` | Gegevens van een contact bewerken in Synology |
+| `POST /notes/{id}/contact/restore` | Eerdere gegevens van een contact terugzetten in Synology |
 | `GET /topics/order?parent={id}` | Volgorde van de subonderwerpen (zonder `parent`: de hoofdonderwerpen) |
 | `POST /topics/{id}/order` | Onderwerp één plek omhoog of omlaag (`direction=up` of `down`) |
 | `POST /topics/order` | Onderwerpen onder `parent` weer op alfabet |
@@ -1217,6 +1241,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-25 | Eigen Firefox-extensie voor links, in deze repo | Wens van de gebruiker. Ze gebruikt de bestaande `/api/links`, dus de server verandert niet. De gebruiker laat haar zelf ondertekenen bij Mozilla ("On your own"), omdat Firefox niets anders blijvend installeert en ze niet in de openbare winkel hoeft. |
 | 2026-12-26 | Contacten uit Synology Contacts, eerst alleen lezen | Wens van de gebruiker, die in Synology weinig kan bewerken. De iPhone synchroniseert met Synology, dus dat blijft de bron. Een fout bij het schrijven zou ook op de telefoon terechtkomen; daarom komt bewerken pas als lezen goed werkt. |
 | 2026-12-26 | Eigen kleine CardDAV-client en vCard-lezer | Alleen lezen vraagt weinig code, en zo komt er geen externe package bij. |
+| 2026-12-26 | Contacten bewerken, maken en verwijderen vanuit Notities | Wens van de gebruiker; lezen werkte. Een fout komt ook op de telefoon terecht. Daarom veranderen alleen de regels die de gebruiker wijzigt, wint een nieuwere versie op de server altijd, en is elke wijziging en verwijdering terug te zetten. |
 
 ## 10. Open vragen
 

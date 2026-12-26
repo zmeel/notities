@@ -11,7 +11,7 @@
 
 {{/* What the server knows about a contact. */}}
 {{define "contact-details"}}
-{{if .Gone}}<p class="hint">Dit contact staat niet meer in Synology Contacts. De notitie is bewaard omdat je er zelf iets aan had toegevoegd.</p>{{end}}
+{{if .Gone}}<p class="hint">Dit contact staat niet meer in Synology Contacts. De notitie is bewaard. Bij <a href="/notes/{{.NoteID}}/history">Geschiedenis</a> staan eventuele eerdere gegevens, die je kunt terugzetten.</p>{{end}}
 {{with .Rows}}
 <dl class="contact-details">
   {{range .}}
@@ -30,6 +30,7 @@
   {{with .Sync}}
   <form method="post" action="/contacts/sync" class="contact-sync">
     {{with .Problem}}<p class="contact-problem" role="status">{{.}}</p>{{end}}
+    <a class="button" href="/contacts/new">Nieuw contact</a>
     <p class="hint">{{if .Last.IsZero}}Nog niet bijgewerkt met Synology{{else}}Bijgewerkt met Synology: {{datetime .Last}}{{end}} · <button type="submit" class="link-button">Nu bijwerken</button></p>
   </form>
   {{end}}
@@ -55,5 +56,23 @@
   {{else}}
   <p class="empty">Nog geen contacten.</p>
   {{end}}
+</section>
+{{end}}
+
+{{/* How a contact was before each change, with a button to go back. */}}
+{{define "contact-versions"}}
+<section class="section">
+  <h2>Gegevens in Synology</h2>
+  {{range .Versions}}
+  <details class="contact-version">
+    <summary>{{datetime .SavedAt}} <span class="version-ago">{{ago .SavedAt}}</span></summary>
+    <dl class="contact-details">{{range .Rows}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>
+    <form method="post" action="/notes/{{$.NoteID}}/contact/restore">
+      <input type="hidden" name="version" value="{{.ID}}">
+      <button type="submit" class="button">Terugzetten in Synology</button>
+    </form>
+  </details>
+  {{end}}
+  <p class="hint">Zo was het contact vlak voordat je het in Notities wijzigde of verwijderde. Van elk contact bewaart Notities de laatste 20 keer.</p>
 </section>
 {{end}}

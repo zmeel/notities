@@ -44,8 +44,8 @@ services:
       # NOTITIES_FAIL2BAN_WATCH: jails where a single ban is named under "Opvallend", separated by commas.
       NOTITIES_FAIL2BAN: ${NOTITIES_FAIL2BAN_DIR:+/fail2ban/fail2ban.sqlite3}
       NOTITIES_FAIL2BAN_WATCH: ${NOTITIES_FAIL2BAN_WATCH:-}
-      # Contacts of Synology Contacts, read-only: on when NOTITIES_CONTACTS_URL (the CardDAV
-      # address) is set in .env, with the DSM name and password. CERT_CHECK=off accepts the
+      # Contacts of Synology Contacts: on when NOTITIES_CONTACTS_URL (the CardDAV
+      # address, with the IP address of the NAS) is set in .env, with the DSM name and password. CERT_CHECK=off accepts the
       # certificate a NAS made itself; only for an address in your own network.
       NOTITIES_CONTACTS_URL: ${NOTITIES_CONTACTS_URL:-}
       NOTITIES_CONTACTS_USER: ${NOTITIES_CONTACTS_USER:-}

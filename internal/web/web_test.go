@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -33,16 +34,18 @@ type testApp struct {
 	photos  string // the photo library of the test
 }
 
-func newTestApp(t *testing.T) *testApp {
+// newTestApp starts a server; adjust can change its settings first.
+func newTestApp(t *testing.T, adjust ...func(*Config, *store.Store)) *testApp {
 	t.Helper()
 	dir := t.TempDir()
 	st := testStore(t, dir)
 	cfg := testConfig(dir)
-	if err := os.MkdirAll(cfg.PhotosDir, 0o755); err != nil {
-		t.Fatal(err)
+	for _, change := range adjust {
+		change(&cfg, st)
 	}
+	mkdirErr := os.MkdirAll(cfg.PhotosDir, 0o755)
 	srv, err := New(cfg, st)
-	if err != nil {
+	if err = errors.Join(mkdirErr, err); err != nil {
 		t.Fatal(err)
 	}
 	ts := httptest.NewServer(srv)
@@ -71,9 +74,9 @@ func testConfig(dir string) Config {
 }
 
 // loggedIn returns a test app with an active session.
-func loggedIn(t *testing.T) *testApp {
+func loggedIn(t *testing.T, adjust ...func(*Config, *store.Store)) *testApp {
 	t.Helper()
-	app := newTestApp(t)
+	app := newTestApp(t, adjust...)
 	status, body := app.post("/login", url.Values{"password": {testPassword}})
 	if status != http.StatusOK || !strings.Contains(body, "Uitloggen") {
 		t.Fatalf("login failed: status %d", status)
