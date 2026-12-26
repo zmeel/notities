@@ -3,7 +3,7 @@ package web
 import (
 	"html/template"
 	"net/http"
-	"strings"
+	"time"
 
 	"github.com/zmeel/notities/internal/markdown"
 )
@@ -12,7 +12,7 @@ import (
 // it: the title as a heading, then the text. The editor shows it when you
 // stop typing for a moment.
 func (s *Server) notePreview(w http.ResponseWriter, r *http.Request) {
-	content := strings.ReplaceAll(r.FormValue("content"), "\r\n", "\n")
+	content := markdown.FixDueDays(r.FormValue("content"), time.Now())
 	title, body := markdown.TitleAndBody(r.FormValue("title"), content)
 	html, err := s.renderLinked(r.Context(), body, formID(r, "topic"))
 	if err != nil {

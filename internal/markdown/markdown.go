@@ -32,7 +32,7 @@ func NewRenderer() *Renderer {
 
 func newGoldmark(options ...renderer.Option) goldmark.Markdown {
 	return goldmark.New(
-		goldmark.WithExtensions(extension.GFM),
+		goldmark.WithExtensions(extension.GFM, dueDays{}),
 		goldmark.WithParserOptions(parser.WithASTTransformers(util.Prioritized(externalLinks{}, 100))),
 		goldmark.WithRendererOptions(append(options, html.WithHardWraps(),
 			renderer.WithNodeRenderers(util.Prioritized(codeBlocks{}, 100)))...),

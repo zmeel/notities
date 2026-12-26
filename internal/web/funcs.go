@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/zmeel/notities/internal/due"
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/photos"
 	"github.com/zmeel/notities/internal/store"
@@ -78,6 +79,8 @@ func noteFuncs() template.FuncMap {
 func textFuncs() template.FuncMap {
 	return template.FuncMap{
 		"title":    noteTitle,
+		"dueLabel": func(day time.Time) string { return due.Label(day, time.Now()) },
+		"daysLate": func(day time.Time) int { return max(0, -due.Days(day, time.Now())) },
 		"summary":  noteSummary,
 		"snippet":  highlightSnippet,
 		"date":     shortDate,

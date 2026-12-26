@@ -28,7 +28,7 @@ const (
 // nil or empty, and the page leaves it out.
 type homeData struct {
 	Rows      [][]homeBlock // the panels to show, row by row
-	Today     *todayPanel   // nil when there is no calendar
+	Today     *todayPanel   // nil when there is nothing to put in it
 	Featured  *noteBlock
 	About     aboutData
 	Security  []store.Note // the notes tagged store.SecurityTag, the last changed first
@@ -105,15 +105,16 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 func (s *Server) homeData(ctx context.Context, p *page, layout homeLayout, now time.Time) (homeData, error) {
 	day := dayNumber(now)
 	d := homeData{Rows: layout.blocks()}
-	var errs [6]error
+	var errs [5]error
 	d.Featured, errs[0] = s.featuredBlock(ctx, day)
 	d.Pinned, d.Recent, errs[1] = s.pinnedAndRecent(ctx)
 	d.Security, errs[2] = s.store.Notes(ctx, store.NoteFilter{Tag: store.SecurityTag})
 	d.Images, errs[3] = s.imagesOfTheDay(ctx, day)
-	d.Tasks, d.TaskCount, errs[4] = s.homeTasks(ctx)
-	d.Today, errs[5] = s.todayOnHome(ctx, now)
+	tasks, err := s.openTasks(ctx)
+	d.Tasks, d.TaskCount = firstTasks(tasks, homeTaskLimit)
+	d.Today, errs[4] = s.todayOnHome(ctx, now, dueTasks(tasks))
 	d.About = s.about(p.Tree, p.Unsorted, d.TaskCount)
-	return d, errors.Join(errs[:]...)
+	return d, errors.Join(append(errs[:], err)...)
 }
 
 // dayNumber counts calendar days in local time, so that the featured note
@@ -182,12 +183,6 @@ func pickOfTheDay(images []imageBlock, day int64, count int) []imageBlock {
 	shuffle := rand.New(rand.NewPCG(uint64(day), 0))
 	shuffle.Shuffle(len(images), func(i, j int) { images[i], images[j] = images[j], images[i] })
 	return images[:min(count, len(images))]
-}
-
-func (s *Server) homeTasks(ctx context.Context) ([]taskItem, int, error) {
-	groups, err := s.openTasks(ctx)
-	items, total := firstTasks(groups, homeTaskLimit)
-	return items, total, err
 }
 
 func (s *Server) about(tree *store.Tree, unsorted, tasks int) aboutData {

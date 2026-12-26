@@ -30,12 +30,17 @@
     {{with $d.Today}}
       <section class="panel panel-sky{{if $wide}} panel-wide{{end}}">
         <h2>Vandaag <span class="count">{{.Date}}</span></h2>
-        {{with .Today}}{{template "today-list" .}}{{else}}<p class="empty">Geen afspraken vandaag.</p>{{end}}
-        {{with .Tomorrow}}
-          <h3>Morgen</h3>
-          {{template "today-list" .}}
+        {{with .Today}}{{template "today-list" .}}{{else}}{{if .New}}<p class="empty">Geen afspraken vandaag.</p>{{end}}{{end}}
+        {{with .Tasks}}
+          <h3 class="today-tasks">Taken</h3>
+          {{template "task-lines" .}}
         {{end}}
-        <p class="panel-more">{{with .More}}en nog {{.}} · {{end}}<a href="/calendar">Hele maand →</a> · <a href="{{.New}}">Nieuwe afspraak</a></p>
+        {{if or .Tomorrow .TomorrowTasks}}
+          <h3>Morgen</h3>
+          {{with .Tomorrow}}{{template "today-list" .}}{{end}}
+          {{with .TomorrowTasks}}{{template "task-lines" .}}{{end}}
+        {{end}}
+        <p class="panel-more">{{with .More}}en nog {{.}} · {{end}}{{if .New}}<a href="/calendar">Hele maand →</a> · {{end}}<a href="/tasks">Alle taken →</a>{{with .New}} · <a href="{{.}}">Nieuwe afspraak</a>{{end}}</p>
       </section>
     {{end}}
   {{else if eq .Block.ID "topics"}}
@@ -154,7 +159,7 @@
       <article class="task-card" data-task-url="/notes/{{.Note.ID}}/task">
         {{template "date-badge" .Note.UpdatedAt}}
         <div>
-          <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
+          <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}{{template "due" .Task.Due}}</span></label>
           <small>uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></small>
         </div>
       </article>

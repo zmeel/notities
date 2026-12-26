@@ -43,18 +43,20 @@
 {{end}}
 
 {{define "month-day"}}<span class="day-number">{{.Day}}</span>
-{{range .Items}}<span class="day-item {{.Color}}">{{with .Time}}<b>{{.}}</b> {{end}}{{.Title}}</span>{{end}}
+{{range .Items}}<span class="day-item {{if .Task}}is-task{{else}}{{.Color}}{{end}}">{{with .Time}}<b>{{.}}</b> {{end}}{{.Title}}</span>{{end}}
 {{with .More}}<span class="day-more">+{{.}}</span>{{end}}{{end}}
 
 {{define "month-row"}}
-<li class="{{.Color}}{{if .Today}} today{{end}}"{{with .ID}} id="{{.}}"{{end}}>
+<li class="{{.Color}}{{if .Today}} today{{end}}"{{with .ID}} id="{{.}}"{{end}}{{with .Task}} data-task-url="/notes/{{.Note.ID}}/task"{{end}}>
   <span class="event-day">{{.Day}}</span>
   <span class="event-time">{{.When}}</span>
   <div class="event-body">
+    {{if .Task}}{{template "task-line" .Task}}{{else}}
     <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span>{{if .Edit}}<a href="{{.Edit}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}{{if .Repeats}} <span class="event-place">· herhaalt</span>{{end}}</span>
     {{with .Calendar}}<span class="visually-hidden">Kalender: {{.}}</span>{{end}}
     {{if .Unknown}}<p class="hint">Herhaalt op een manier die Notities niet kent. Alleen de eerste keer staat hier.</p>{{end}}
     {{with .Description}}<details class="event-more"><summary>Omschrijving</summary><p>{{.}}</p></details>{{end}}
+    {{end}}
   </div>
   {{with .New}}<a class="day-add" href="{{.}}" aria-label="Nog een afspraak op {{$.Day}}">+</a>{{end}}
 </li>

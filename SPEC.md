@@ -463,8 +463,23 @@ Onderaan elke notitie staat welke notities ernaar linken.
 #### 4.11 Openstaande taken
 
 - De startpagina toont de eerste 7 open afvinkvakjes (`- [ ]`) uit alle
-  niet-gearchiveerde notities, met de notitie erbij; `/tasks` toont ze allemaal,
-  per notitie. Afvinken kan op beide plekken direct.
+  niet-gearchiveerde notities, met de notitie erbij; `/tasks` toont ze allemaal.
+  Afvinken kan op beide plekken direct. Staat dezelfde taak twee keer op een pagina, dan
+  gaat het andere vinkje mee.
+- **Datum**: `@` met een dag in de tekst van de taak, zoals `- [ ] Zaden bestellen @15 maart`.
+  Kan ook: `@vandaag`, `@morgen`, `@overmorgen`, een weekdag (`@vrijdag`, `@vr`; altijd na
+  vandaag), `@15 mrt`, `@15-3`, `@15/3` en met een jaar erbij. Zonder jaar is het de eerstvolgende
+  keer. Bij het opslaan wordt het een vaste datum, `@15-03-2027`; alleen die vorm telt. Alleen de
+  eerste datum op de regel van het vinkje telt, niet in code. Iets anders achter een `@` blijft
+  gewone tekst.
+- Een notitie toont de datum als label: "vandaag", "morgen", "wo 30 december" (tot een week
+  vooruit), "15 maart", of met een jaar als het meer dan 300 dagen scheelt. Rood als de dag voorbij is en de
+  taak open.
+- `/tasks` toont eerst de taken met een datum, onder Te laat, Vandaag, Komende week en Later, en
+  daarna de andere per notitie.
+- Taken met een datum staan ook bij Vandaag (4.20) en in de maand (4.31), maar alleen in Notities:
+  ze gaan niet naar de kalender op de server en geven geen melding. Er zijn geen tijden en
+  geen herhaling.
 
 #### 4.12 Export
 
@@ -615,7 +630,9 @@ De vlakken:
 - **Vandaag**: alle afspraken van vandaag uit de kalender (4.31), met tijd, kleur en plaats, en
   de eerste drie van morgen. Wat voorbij is wordt grijs. Een afspraak van meer dagen toont
   "vanaf", "hele dag" of "tot". Een klik opent het formulier, of de dag in de maand als de
-  afspraak hier niet te wijzigen is. Zonder kalender valt het vak weg. Een eerder opgeslagen
+  afspraak hier niet te wijzigen is. Daaronder de open taken met een datum van vandaag of eerder
+  ("2 dagen te laat"), en onder Morgen de eerste drie van morgen. Zonder kalender is het vak er
+  alleen als er zulke taken zijn. Een eerder opgeslagen
   indeling kreeg het vak eenmalig als bovenste rij (migratie 0017).
 - **Onderwerpen**: alleen de hoofdonderwerpen, met hun kleur en aantal notities, de
   grootste eerst. Daaronder hoeveel notities nog geen onderwerp hebben. Het vak wordt
@@ -630,7 +647,7 @@ De vlakken:
   tekst. Is er niets vastgemaakt, dan blijft het vak staan met een korte uitleg.
 - **Openstaande taken**: de eerste drie open taken als kaartjes, af te vinken op de
   pagina zelf. In een smal vak staan ze onder elkaar. Het datumblokje is de datum
-  waarop de notitie is gewijzigd; taken hebben geen deadline.
+  waarop de notitie is gewijzigd; de datum van een taak staat als label achter de tekst.
 - **Beveiliging**: alle notities met de tag `beveiliging`, de laatst gewijzigde eerst
   (vastgemaakte bovenaan), met een datumblokje en hun onderwerp. Notities zet hier zelf
   Beveiligingsmeldingen (4.24) en Fail2Ban (4.29) in; elke andere notitie komt erbij
@@ -994,6 +1011,9 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   Takenlijsten worden overgeslagen.
 - Het onderwerp **Kalender** maakt Notities zelf. Het toont een jaar met twaalf maanden, het
   aantal afspraken per maand, en of er eigen tekst bij staat.
+- Open taken met een datum (4.11) staan in de maand op hun dag, na de afspraken, met een vakje in
+  plaats van een kleur. In de lijst zijn ze af te vinken. Ze tellen niet mee in het jaar en staan
+  niet in de export van de maand, want ze staan al in hun eigen notitie.
 - Elke maand in het jaar toont haar dagen. Onder een dag met een afspraak staat een stip in de
   kleur van die kalender, één per kalender en hoogstens drie; een afspraak van meer dagen heeft op elke
   dag een stip. Een klik op het vak opent de maand. Op een telefoon (tot 600px) staan de maanden onder
@@ -1352,6 +1372,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Meer contacten tegelijk archiveren of verwijderen, met twee aparte knoppen | Wens van de gebruiker. Verwijderen werkt door op de telefoon en archiveren niet; dat verschil moet vooraf duidelijk zijn. Daarom toont verwijderen eerst de namen. |
 | 2026-12-26 | Vierde stijl **Liquid Glass**, overgenomen uit Signal2Web | Wens van de gebruiker. De indeling met glas is gedeeld met Veldglas, zodat een verbetering voor beide geldt en Veldglas er hetzelfde uit blijft zien. |
 | 2026-12-26 | Het jaaroverzicht toont per maand de dagen, met een stip per kalender | Wens van de gebruiker: er was ruimte over, en zo is te zien wanneer er iets is zonder elke maand te openen. |
+| 2026-12-26 | Taken met een datum, geschreven als `@15 maart` in de tekst | Gekozen door de gebruiker uit een paar ideeën. De datum staat in de Markdown, dus er is geen extra tabel en een export houdt hem. Bij het opslaan wordt hij vast, omdat "morgen" elke dag iets anders betekent. |
 
 ## 10. Open vragen
 

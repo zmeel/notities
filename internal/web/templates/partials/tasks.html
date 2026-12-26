@@ -1,0 +1,18 @@
+{{/* An open task to tick, with the note it is from. What it is in has the
+   address to save to. */}}
+{{define "task-line"}}
+<div class="task-line">
+  <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
+  {{with daysLate .Task.Due}}<span class="due is-late">{{.}} {{if eq . 1}}dag{{else}}dagen{{end}} te laat</span>{{end}}
+  <small>uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></small>
+</div>
+{{end}}
+
+{{/* The day of a task, if it has one. */}}
+{{define "due"}}{{if not .IsZero}} <span class="due{{if daysLate .}} is-late{{end}}">{{dueLabel .}}</span>{{end}}{{end}}
+
+{{define "task-lines"}}
+<ul class="task-lines">
+  {{range .}}<li data-task-url="/notes/{{.Note.ID}}/task">{{template "task-line" .}}</li>{{end}}
+</ul>
+{{end}}

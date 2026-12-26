@@ -113,7 +113,7 @@ func TestTitleAndBody(t *testing.T) {
 
 func TestOpenTasks(t *testing.T) {
 	content := "- [x] klaar\n- [ ] **melk** halen\n```\n- [ ] code\n```\n1. [ ] brood\n- [ ]geen taak"
-	want := []Task{{1, "melk halen"}, {2, "brood"}}
+	want := []Task{{Index: 1, Text: "melk halen"}, {Index: 2, Text: "brood"}}
 	if got := OpenTasks(content); !slices.Equal(got, want) {
 		t.Errorf("OpenTasks = %+v, want %+v", got, want)
 	}

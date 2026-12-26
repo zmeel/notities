@@ -4,6 +4,9 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"time"
+
+	"github.com/zmeel/notities/internal/due"
 )
 
 // ErrNoSuchTask is returned when a task index does not exist in the text.
@@ -33,6 +36,18 @@ func ToggleTask(content string, index int) (string, error) {
 	return content, ErrNoSuchTask
 }
 
+// FixDueDays writes the days of the tasks in a text as fixed days: "@morgen"
+// becomes "@27-12-2026".
+func FixDueDays(content string, today time.Time) string {
+	all, inCode := lines(content)
+	for i, line := range all {
+		if box := taskPattern.FindString(line); box != "" && !inCode[i] {
+			all[i] = box + due.Fix(line[len(box):], today)
+		}
+	}
+	return strings.Join(all, "\n")
+}
+
 // flipBox turns "[ ]" into "[x]" and the other way around.
 func flipBox(task string) string {
 	parts := taskPattern.FindStringSubmatch(task)
@@ -48,6 +63,7 @@ func flipBox(task string) string {
 type Task struct {
 	Index int
 	Text  string
+	Due   time.Time // the day it is meant for; zero when it has none
 }
 
 // OpenTasks returns the tasks that are not ticked yet, in order.
@@ -61,8 +77,8 @@ func OpenTasks(content string) []Task {
 			continue
 		}
 		if parts[2] == " " {
-			text := PlainText(line[len(parts[0]):])
-			tasks = append(tasks, Task{Index: index, Text: text})
+			text, day := due.Cut(line[len(parts[0]):])
+			tasks = append(tasks, Task{Index: index, Text: PlainText(text), Due: day})
 		}
 		index++
 	}

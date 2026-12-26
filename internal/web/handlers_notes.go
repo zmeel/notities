@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/store"
@@ -205,9 +206,10 @@ func (s *Server) attachUploads(r *http.Request, id int64, in store.NoteInput) er
 
 // noteInput reads the note form. Tags come from the text, like in Memos.
 // Browsers send line breaks as CRLF; notes keep plain LF, so versions of
-// the same text compare as equal.
+// the same text compare as equal. The day of a task, such as "@morgen",
+// becomes a fixed one.
 func noteInput(r *http.Request) store.NoteInput {
-	content := strings.ReplaceAll(r.FormValue("content"), "\r\n", "\n")
+	content := markdown.FixDueDays(r.FormValue("content"), time.Now())
 	return store.NoteInput{
 		TopicID: formID(r, "topic"),
 		Title:   r.FormValue("title"),

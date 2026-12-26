@@ -1,9 +1,24 @@
 {{define "content"}}
 <div class="tabs"><span class="tab" aria-current="page">Taken</span></div>
 <h1 class="page-title">Openstaande taken</h1>
-<p class="lead">Alle vinkjes die nog open staan, per notitie. Afvinken kan hier direct.</p>
+<p class="lead">Alle vinkjes die nog open staan. Afvinken kan hier direct. Met <code>@morgen</code> of <code>@15 maart</code> in een taak geef je haar een datum.</p>
 
-{{range .Data}}
+{{range .Data.Periods}}
+  <section class="task-group">
+    <h2>{{.Name}}</h2>
+    <ul class="task-lines">
+      {{range .Tasks}}
+        <li data-task-url="/notes/{{.Note.ID}}/task"><div class="task-line">
+          <label><input type="checkbox" data-task-index="{{.Task.Index}}" disabled> <span>{{.Task.Text}}</span></label>
+          {{template "due" .Task.Due}}
+          <small>uit <a href="/notes/{{.Note.ID}}">{{title .Note}}</a></small>
+        </div></li>
+      {{end}}
+    </ul>
+  </section>
+{{end}}
+{{if and .Data.Periods .Data.Groups}}<h2 class="task-rest">Zonder datum</h2>{{end}}
+{{range .Data.Groups}}
   <section class="task-group">
     <h2><a href="/notes/{{.Note.ID}}">{{title .Note}}</a></h2>
     <p class="task-path">{{template "topic-mark" (mark $.Tree .Note.TopicID)}}{{with $.Tree.PathName .Note.TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</p>
@@ -14,6 +29,6 @@
     </ul>
   </section>
 {{else}}
-  <p class="empty">Alles is afgevinkt.</p>
+  {{if not .Data.Periods}}<p class="empty">Alles is afgevinkt.</p>{{end}}
 {{end}}
 {{end}}

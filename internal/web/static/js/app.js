@@ -238,25 +238,32 @@ function highlightQuickItem(input, items, next) {
 
 // Makes task checkboxes clickable. In a note the page shows them in the
 // same order as the server counts them; in task lists each box carries its
-// number in data-task-index.
+// number in data-task-index. The same task can be on a page twice, such as
+// under today and in a list; ticking one ticks the other.
 function setupTasks() {
+  const tasks = [];
   for (const container of document.querySelectorAll("[data-task-url]")) {
     const boxes = container.querySelectorAll('input[type="checkbox"]');
     boxes.forEach((box, position) => {
       const index = box.dataset.taskIndex ?? position;
       box.disabled = false;
-      box.addEventListener("change", () => saveTask(container.dataset.taskUrl, box, index));
+      const task = { url: container.dataset.taskUrl, index: String(index), box };
+      tasks.push(task);
+      box.addEventListener("change", () => saveTask(task, tasks));
     });
   }
 }
 
-async function saveTask(url, box, index) {
-  const body = new URLSearchParams({ index: String(index) });
+async function saveTask({ url, index, box }, tasks) {
+  const same = tasks.filter((task) => task.url === url && task.index === index);
+  const show = (checked) => same.forEach((task) => { task.box.checked = checked; });
+  show(box.checked);
+  const body = new URLSearchParams({ index });
   try {
     const response = await fetch(url, { method: "POST", body });
     if (!response.ok) throw new Error(await response.text());
   } catch (error) {
-    box.checked = !box.checked;
+    show(!box.checked);
     alert("Opslaan van het vinkje is niet gelukt. " + error.message);
   }
 }

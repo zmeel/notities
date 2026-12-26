@@ -366,6 +366,10 @@ langzaam vol.
 - Stop je 3 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt
   te zien. Tik verder en je bent terug in de Markdown. De wachttijd stel je in bij
   **Instellingen** (0 zet het uit).
+- Geef een taak een datum met een `@`: `- [ ] Zaden bestellen @15 maart`. Ook `@morgen`,
+  `@vrijdag` en `@15-3` werken; bij het opslaan wordt het een vaste datum. De taak staat dan op
+  die dag bij **Vandaag** op de hoofdpagina en in de kalender, en blijft bij Vandaag staan tot je
+  hem afvinkt. Taken staan alleen in Notities, niet in de agenda van je telefoon.
 - Bij **Instellingen** kies je ook welke vlakken de hoofdpagina toont, in welke rij
   en in welke volgorde, en de regelafstand, tekstgrootte, breedte van pagina's en tekst
   en de grootte van foto's.

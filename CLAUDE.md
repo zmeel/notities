@@ -93,6 +93,7 @@ internal/store/        database, migraties, onderwerpen, notities, zoeken
 internal/store/migrations/   genummerde .sql-bestanden (0001_init.sql, ...)
 internal/memos/        import uit een Memos-database
 internal/markdown/     Markdown naar HTML, titel afleiden, wiki-links, taken, kleuren in code
+internal/due/          de datum van een taak: "@15 maart" lezen, vastzetten en tonen
 internal/export/       export van alle notities als zip met .md-bestanden en bijlagen
 internal/backup/       dagelijkse kopie van de database, opruimen van ongebruikte bestanden
 internal/fail2ban/     dagelijkse samenvatting van de bans van Fail2Ban (alleen-lezen)

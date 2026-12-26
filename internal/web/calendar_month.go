@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -45,7 +46,10 @@ type monthDay struct {
 	New     string // the address of the form for a new appointment
 }
 
-type dayItem struct{ Time, Title, Color string }
+type dayItem struct {
+	Time, Title, Color string
+	Task               bool
+}
 
 // monthRow is one line of the list.
 type monthRow struct {
@@ -62,9 +66,12 @@ type monthRow struct {
 	Repeats     bool
 	Unknown     bool // it repeats, but Notities cannot tell when
 	Today       bool
+	Task        *taskItem // instead of an appointment
+
+	first, last time.Time // the days it takes
 }
 
-const maxDayItems = 3 // appointments in one square
+const maxDayItems = 3 // appointments and tasks in one square
 
 // monthViewOf returns the view for the note of a month.
 func (s *Server) monthViewOf(ctx context.Context, noteID int64) (*monthView, error) {
@@ -86,15 +93,24 @@ func (s *Server) monthView(ctx context.Context, month calendar.Month) (*monthVie
 		return nil, err
 	}
 	calendars, err := s.store.Calendars(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tasks, err := s.monthTasks(ctx, month)
 	names := calendarNames(calendars)
-	before, after, today := month.Add(-1), month.Add(1), startOfDay(time.Now())
-	view := &monthView{Title: month.Title(), Write: monthURL(month) + "/write",
-		Previous: monthLink{before.Name(), monthURL(before)}, Next: monthLink{after.Name(), monthURL(after)}}
+	view, today := newMonthView(month), startOfDay(time.Now())
 	view.Weeks = monthWeeks(month, entries, names, today)
 	view.addNew(month, today, s.cfg.Calendar != nil)
-	view.addRows(entries, month, names, today)
+	view.addTasks(tasks)
+	view.addRows(monthRows(entries, tasks, month, names), month, today)
 	view.Calendars = legendOf(calendars, names)
 	return view, err
+}
+
+func newMonthView(month calendar.Month) *monthView {
+	before, after := month.Add(-1), month.Add(1)
+	return &monthView{Title: month.Title(), Write: monthURL(month) + "/write",
+		Previous: monthLink{before.Name(), monthURL(before)}, Next: monthLink{after.Name(), monthURL(after)}}
 }
 
 // legendOf lists which colour is of which calendar; empty when there is only
@@ -137,20 +153,32 @@ func startOfDay(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.Local)
 }
 
+// monthRows makes the lines of the list: per day the appointments, and then
+// the tasks.
+func monthRows(entries []calendar.Entry, tasks []taskItem, month calendar.Month, names map[int64]calendarName) []monthRow {
+	rows := make([]monthRow, 0, len(entries)+len(tasks))
+	for _, e := range entries {
+		rows = append(rows, newMonthRow(e, shownFrom(e, month), names))
+	}
+	for _, item := range tasks {
+		rows = append(rows, newTaskRow(item))
+	}
+	slices.SortStableFunc(rows, func(a, b monthRow) int { return a.first.Compare(b.first) })
+	return rows
+}
+
 // addRows fills the list. In the current month, what is over by today goes
 // in a list of its own.
-func (v *monthView) addRows(entries []calendar.Entry, month calendar.Month, names map[int64]calendarName, today time.Time) {
+func (v *monthView) addRows(rows []monthRow, month calendar.Month, today time.Time) {
 	current := calendar.MonthOf(today) == month
 	shown := map[int]bool{}
-	for _, e := range entries {
-		first := shownFrom(e, month)
-		row := newMonthRow(e, first, names)
-		row.Today = first.Equal(today)
-		if !shown[first.Day()] {
-			row.startDay(first, v.New != "")
+	for _, row := range rows {
+		row.Today = row.first.Equal(today)
+		if !shown[row.first.Day()] {
+			row.startDay(row.first, v.New != "")
 		}
-		shown[first.Day()] = true
-		if current && lastDayOf(e).Before(today) {
+		shown[row.first.Day()] = true
+		if current && row.last.Before(today) {
 			v.Earlier = append(v.Earlier, row)
 		} else {
 			v.Rows = append(v.Rows, row)
@@ -188,15 +216,15 @@ func lastDayOf(e calendar.Entry) time.Time {
 func newMonthRow(e calendar.Entry, first time.Time, names map[int64]calendarName) monthRow {
 	row := monthRow{Day: dayName(first), When: "hele dag", Title: cmp.Or(e.Title, "Afspraak zonder naam"), Place: strings.ReplaceAll(e.Place, "\n", ", "),
 		Description: e.Description, Color: names[e.Calendar.ID].Color, Calendar: names[e.Calendar.ID].Name,
-		Repeats: e.Repeats, Unknown: e.Unknown}
+		Repeats: e.Repeats, Unknown: e.Unknown, first: first, last: lastDayOf(e)}
 	if len(names) == 1 {
 		row.Calendar = ""
 	}
 	if !e.Repeats && !e.Guests {
 		row.Edit = eventURL(e.EventID)
 	}
-	if last := lastDayOf(e); last.After(first) {
-		row.Day += " – " + lastDayName(last, first)
+	if row.last.After(first) {
+		row.Day += " – " + lastDayName(row.last, first)
 	}
 	if !e.AllDay {
 		row.When = clockTimes(e)
@@ -253,19 +281,23 @@ func (d *monthDay) add(day time.Time, entries []calendar.Entry, month calendar.M
 		if day.Before(first) || day.After(lastDayOf(e)) {
 			continue
 		}
-		if d.ID == "" {
-			d.ID = dayID(first)
-		}
-		if len(d.Items) == maxDayItems {
-			d.More++
-			continue
-		}
 		item := dayItem{Title: newMonthRow(e, first, names).Title, Color: names[e.Calendar.ID].Color}
 		if !e.AllDay && day.Equal(startOfDay(e.Start)) {
 			item.Time = e.Start.Format("15:04")
 		}
-		d.Items = append(d.Items, item)
+		d.addItem(item, dayID(first))
 	}
+}
+
+// addItem puts one line in the square, as long as there is room; id is the
+// line in the list that the square leads to.
+func (d *monthDay) addItem(item dayItem, id string) {
+	d.ID = cmp.Or(d.ID, id)
+	if len(d.Items) == maxDayItems {
+		d.More++
+		return
+	}
+	d.Items = append(d.Items, item)
 }
 
 // markdown is the list as text, for an export.
@@ -273,6 +305,9 @@ func (v *monthView) markdown() string {
 	var b strings.Builder
 	for _, rows := range [][]monthRow{v.Earlier, v.Rows} {
 		for _, row := range rows {
+			if row.Task != nil { // it is in the text of its note
+				continue
+			}
 			fmt.Fprintf(&b, "- %s, %s: %s", row.Day, row.When, strings.ReplaceAll(row.Title, "\n", " "))
 			if row.Place != "" {
 				b.WriteString(" · " + row.Place)
