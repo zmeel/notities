@@ -3,6 +3,7 @@ package markdown
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // span is the HTML Highlight writes for text with a class.
@@ -63,5 +64,18 @@ func TestRenderColoursCodeBlocks(t *testing.T) {
 	coloured := `<pre><code class="language-sh">ls ` + span("comment", "# list") + "\n</code></pre>"
 	if !strings.Contains(string(got), coloured) || !strings.Contains(string(got), "<pre><code>plain # text\n</code></pre>") {
 		t.Errorf("code blocks = %s", got)
+	}
+}
+
+// Every word used to look back to the start of its line, so a block of one
+// long line took seconds.
+func TestHighlightLongLineIsFast(t *testing.T) {
+	for language, part := range map[string]string{"json": `{"name":true,"n":12},`, "yaml": "a: b - c: ", "sh": `echo "x" # `} {
+		code := strings.Repeat(part, 500_000/len(part))
+		start := time.Now()
+		Highlight(language, code)
+		if took := time.Since(start); took > time.Second {
+			t.Errorf("%s: 500 kB on one line took %v", language, took)
+		}
 	}
 }

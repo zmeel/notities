@@ -69,8 +69,10 @@ func (s *scanner) afterWord() bool {
 }
 
 // atLineStart reports whether only spaces and list dashes are before pos
-// on its line, as before a key in YAML.
+// on its line, as before a key in YAML. It looks back no further than that:
+// going back to the start of the line for every word takes very long when
+// the code is one long line.
 func (s *scanner) atLineStart() bool {
-	start := strings.LastIndexByte(s.src[:s.pos], '\n') + 1
-	return strings.TrimLeft(s.src[start:s.pos], " \t-") == ""
+	before := strings.TrimRight(s.src[:s.pos], " \t-")
+	return before == "" || strings.HasSuffix(before, "\n")
 }

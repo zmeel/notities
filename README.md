@@ -427,24 +427,36 @@ apparaten die daarmee synchroniseren, zoals je iPhone, krijgen de wijzigingen va
 Maak eerst een export van je adresboek in Synology Contacts. Dan heb je altijd een kopie
 buiten Notities.
 
-1. Open Synology Contacts, klik bij je adresboek op **⋮**, kies **CardDAV** en kopieer het
-   adres.
-2. Zet in `.env`, met je DSM-naam en wachtwoord. De enkele aanhalingstekens zorgen dat
-   tekens zoals `$` in het wachtwoord goed blijven:
+1. Maak in DSM bij **Configuratiescherm → Gebruiker en groep** een aparte gebruiker voor
+   Notities, met een eigen wachtwoord. Het wachtwoord komt in `.env` te staan; zo geeft het
+   geen toegang tot de rest van je NAS.
+   - Maak de gebruiker geen lid van de groep **administrators**.
+   - Geef geen toegang tot gedeelde mappen.
+   - Sta bij de toepassingen alleen **Synology Contacts** en **Synology Calendar** toe en
+     weiger de andere.
+2. Deel in Synology Contacts je adresboek met die gebruiker. Laat de gebruiker ook schrijven
+   als je contacten in Notities wilt bewerken.
+3. Log bij Synology Contacts in als die gebruiker, klik bij het gedeelde adresboek op **⋮**,
+   kies **CardDAV** en kopieer het adres. Lukt inloggen niet, sta dan bij de toepassingen
+   tijdelijk ook **DSM** toe.
+4. Zet in `.env` het adres, en de naam en het wachtwoord van die gebruiker. De
+   enkele aanhalingstekens zorgen dat tekens zoals `$` in het wachtwoord goed blijven:
 
    ```sh
-   NOTITIES_CONTACTS_URL='http://192.168.1.10:5000/...'
+   NOTITIES_CONTACTS_URL='https://192.168.1.10:5001/...'
    NOTITIES_CONTACTS_USER='<gebruiker>'
    NOTITIES_CONTACTS_PASSWORD='<wachtwoord>'
+   NOTITIES_CONTACTS_CERT_CHECK=off
    ```
 
    Gebruik het IP-adres van de NAS en niet je domeinnaam: vanuit een container is de NAS op
    je domeinnaam vaak niet te bereiken.
 
-   Begint het adres met `https://` en het IP-adres van de NAS? Dan past het certificaat er
-   niet bij. Zet er dan `NOTITIES_CONTACTS_CERT_CHECK=off` bij, maar alleen voor een adres in
-   je eigen netwerk.
-3. Start opnieuw: `sudo docker compose up -d`.
+   Neem liever `https://` met poort 5001 dan `http://` met poort 5000: dan gaat het
+   wachtwoord versleuteld over je netwerk. Het certificaat past niet bij een IP-adres, daarom
+   staat `NOTITIES_CONTACTS_CERT_CHECK=off` erbij. Gebruik dat alleen voor een adres in je
+   eigen netwerk.
+5. Start opnieuw: `sudo docker compose up -d`.
 
 Je contacten staan daarna in het onderwerp **Contacten**, dat Notities zelf maakt. Elk
 kwartier haalt Notities de wijzigingen op, of meteen met **Nu bijwerken** boven de lijst. Gaat
@@ -463,9 +475,6 @@ er iets mis, dan staat daar ook waarom.
   uit: daar weigert Synology elke wijziging.
 - Foto's toont Notities niet; je ziet initialen.
 - De gegevens staan ook in de back-ups en in de export van Notities.
-- Het wachtwoord in `.env` geeft toegang tot je DSM-account. Beter is een aparte
-  DSM-gebruiker zonder beheerrechten, met wie je het adresboek deelt. Om te bewerken moet
-  die ook mogen schrijven.
 
 ## Kalender uit Synology Calendar
 
@@ -474,8 +483,9 @@ tekst, taken, tags en bijlagen. Je kunt afspraken hier ook maken, wijzigen en ve
 Synology blijft de bron: je iPhone krijgt de wijzigingen vanzelf.
 
 1. Open Synology Calendar, klik bij een kalender op het pijltje of **⋮** en kies
-   **CalDAV-account**. Kopieer het adres. Eindigt het op `/caldav/`, zet er dan de naam van je
-   DSM-gebruiker achter; daarmee komen al je kalenders mee. Een adres van één kalender mag ook.
+   **CalDAV-account**. Kopieer het adres. Eindigt het op `/caldav/`, zet er dan de naam van
+   de DSM-gebruiker uit `.env` achter; daarmee komen alle kalenders van die
+   gebruiker mee. Een adres van één kalender mag ook.
 2. Zet het in `.env`, met het IP-adres van de NAS in plaats van je domeinnaam:
 
    ```sh
@@ -485,8 +495,8 @@ Synology blijft de bron: je iPhone krijgt de wijzigingen vanzelf.
    Naam, wachtwoord en `CERT_CHECK` zijn dezelfde als bij de contacten. Gebruik je die niet, of
    heb je voor de kalender een andere gebruiker, zet dan ook `NOTITIES_CALENDAR_USER`,
    `NOTITIES_CALENDAR_PASSWORD` en zo nodig `NOTITIES_CALENDAR_CERT_CHECK=off` erbij.
-   Een aparte DSM-gebruiker met weinig rechten is het veiligst. Om te bewerken moet die in de
-   kalender mogen schrijven.
+   Gebruik ook hier de aparte DSM-gebruiker van stap 1 bij de contacten en deel je kalender
+   ermee. Om te bewerken moet die in de kalender mogen schrijven.
 3. Start opnieuw: `sudo docker compose up -d`.
 
 De maanden staan daarna in het onderwerp **Kalender**, dat Notities zelf maakt. Elk kwartier
