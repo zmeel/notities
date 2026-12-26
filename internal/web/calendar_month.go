@@ -1,6 +1,7 @@
 package web
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"strings"
@@ -40,7 +41,8 @@ type monthDay struct {
 	ID      string // of its first line in the list; empty when there is none
 	Items   []dayItem
 	More    int    // how many do not fit
-	New     string // the address of the form for a new appointment, on an empty day
+	Name    string // such as "28 december"
+	New     string // the address of the form for a new appointment
 }
 
 type dayItem struct{ Time, Title, Color string }
@@ -48,6 +50,7 @@ type dayItem struct{ Time, Title, Color string }
 // monthRow is one line of the list.
 type monthRow struct {
 	ID          string // on the first line of a day
+	New         string // the address of the form for one more on this day, on its first line
 	Day         string // such as "ma 28" or "ma 28 – wo 30"
 	When        string // such as "10:00–10:30"
 	Title       string
@@ -102,7 +105,7 @@ func (v *monthView) addLegend(calendars []store.Calendar, names map[int64]calend
 	}
 }
 
-// addNew adds the links to make an appointment: on every empty day, and one
+// addNew adds the links to make an appointment: on every day, and one
 // above the list for today or the first of the month.
 func (v *monthView) addNew(month calendar.Month, today time.Time, canWrite bool) {
 	if !canWrite {
@@ -114,8 +117,9 @@ func (v *monthView) addNew(month calendar.Month, today time.Time, canWrite bool)
 	}
 	for _, week := range v.Weeks {
 		for i, day := range week {
-			if !day.Outside && day.ID == "" {
+			if !day.Outside {
 				week[i].New = newEventURL(month.Start().AddDate(0, 0, day.Day-1))
+				week[i].Name = fmt.Sprintf("%d %s", day.Day, month.Name())
 			}
 		}
 	}
@@ -136,18 +140,25 @@ func (v *monthView) addRows(entries []calendar.Entry, month calendar.Month, name
 	for _, e := range entries {
 		first := shownFrom(e, month)
 		row := newMonthRow(e, first, names)
-		if len(names) == 1 {
-			row.Calendar = ""
-		}
 		row.Today = first.Equal(today)
 		if !shown[first.Day()] {
-			row.ID, shown[first.Day()] = dayID(first), true
+			row.startDay(first, v.New != "")
 		}
+		shown[first.Day()] = true
 		if current && lastDayOf(e).Before(today) {
 			v.Earlier = append(v.Earlier, row)
 		} else {
 			v.Rows = append(v.Rows, row)
 		}
+	}
+}
+
+// startDay marks the first line of a day: links lead to it, and it has the
+// one to make another appointment.
+func (row *monthRow) startDay(day time.Time, canWrite bool) {
+	row.ID = dayID(day)
+	if canWrite {
+		row.New = newEventURL(day)
 	}
 }
 
@@ -170,14 +181,14 @@ func lastDayOf(e calendar.Entry) time.Time {
 }
 
 func newMonthRow(e calendar.Entry, first time.Time, names map[int64]calendarName) monthRow {
-	row := monthRow{Day: dayName(first), When: "hele dag", Title: e.Title, Place: strings.ReplaceAll(e.Place, "\n", ", "),
+	row := monthRow{Day: dayName(first), When: "hele dag", Title: cmp.Or(e.Title, "Afspraak zonder naam"), Place: strings.ReplaceAll(e.Place, "\n", ", "),
 		Description: e.Description, Color: names[e.Calendar.ID].Color, Calendar: names[e.Calendar.ID].Name,
 		Repeats: e.Repeats, Unknown: e.Unknown}
+	if len(names) == 1 {
+		row.Calendar = ""
+	}
 	if !e.Repeats && !e.Guests {
 		row.Edit = eventURL(e.EventID)
-	}
-	if row.Title == "" {
-		row.Title = "Afspraak zonder naam"
 	}
 	if last := lastDayOf(e); last.After(first) {
 		row.Day += " – " + lastDayName(last, first)

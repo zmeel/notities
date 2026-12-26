@@ -19,6 +19,7 @@
     {{range .Weeks}}<tr>
       {{range .}}<td{{if .Outside}} class="outside"{{else if .Today}} class="today" aria-current="date"{{end}}>
         {{if .ID}}<a class="month-day" href="#{{.ID}}">{{template "month-day" .}}</a>{{else if .New}}<a class="month-day" href="{{.New}}"><span class="visually-hidden">Nieuwe afspraak op</span> {{template "month-day" .}}</a>{{else}}<span class="month-day">{{template "month-day" .}}</span>{{end}}
+        {{if and .ID .New}}<a class="day-add" href="{{.New}}" title="Nieuwe afspraak op {{.Name}}" aria-label="Nieuwe afspraak op {{.Name}}">+</a>{{end}}
       </td>{{end}}
     </tr>{{end}}
   </tbody>
@@ -52,6 +53,7 @@
     {{if .Unknown}}<p class="hint">Herhaalt op een manier die Notities niet kent. Alleen de eerste keer staat hier.</p>{{end}}
     {{with .Description}}<details class="event-more"><summary>Omschrijving</summary><p>{{.}}</p></details>{{end}}
   </div>
+  {{with .New}}<a class="day-add" href="{{.}}" aria-label="Nog een afspraak op {{$.Day}}">+</a>{{end}}
 </li>
 {{end}}
 

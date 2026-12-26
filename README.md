@@ -492,7 +492,7 @@ daar ook waarom.
 - Deze maand en de volgende krijgen vanzelf een notitie. Door andere maanden kun je bladeren;
   die krijgen pas een notitie als je er iets schrijft.
 - **Nieuwe afspraak** staat boven elke maand. In het overzicht kun je ook op een lege dag
-  klikken. Een afspraak wijzig of verwijder je door er in de lijst op te klikken.
+  klikken, of op de **+** bij een dag waar al iets staat. Een afspraak wijzig of verwijder je door er in de lijst op te klikken.
 - Herhalende afspraken en afspraken met genodigden wijzig je in Synology of op je telefoon. Ook
   een herinnering instellen, of een afspraak naar een andere kalender verplaatsen, doe je daar.
 - Is een afspraak intussen ergens anders gewijzigd, dan slaat Notities niets op en zie je eerst

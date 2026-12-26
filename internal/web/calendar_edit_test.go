@@ -48,9 +48,11 @@ func TestNewAppointment(t *testing.T) {
 	}
 	form.Set("title", "Groot feest")
 	status, body = app.post("/events", form)
-	expectPage(t, status, body, http.StatusOK, "was al gemaakt", "Dit had je ingevuld", "Groot feest", "vr 7 maart 2031, 20:00 – 23:30")
-	if len(source) != 4 {
-		t.Errorf("%d appointments on the server, want 4", len(source))
+	expectPage(t, status, body, http.StatusOK, "al een afspraak gemaakt", "Of wijzig de eerste", `value="Groot feest"`)
+	form.Set("uid", hiddenUID.FindStringSubmatch(body)[1])
+	status, body = app.post("/events", form)
+	if expectPage(t, status, body, http.StatusOK, "staat nu ook in Synology", "Groot feest"); len(source) != 5 {
+		t.Errorf("%d appointments on the server, want 5", len(source))
 	}
 	status, body = app.get("/events/new")
 	expectPage(t, status, body, http.StatusOK, `<option value="/work/" selected>`)
@@ -80,7 +82,7 @@ func TestEditAppointment(t *testing.T) {
 	app, source := withCalendarSource(t)
 	path := eventURL(app.event("/home/1.ics").ID)
 	status, body := app.get("/calendar/2031-03")
-	expectPage(t, status, body, http.StatusOK, `<a href="`+path+`">Tandarts`, "/events/new?day=2031-03-01", "Nieuwe afspraak op")
+	expectPage(t, status, body, http.StatusOK, `<a href="`+path+`">Tandarts`, "/events/new?day=2031-03-01", "Nieuwe afspraak op 5 maart", "Nog een afspraak op wo 5", "/events/new?day=2031-03-05")
 	status, body = app.get(path)
 	expectPage(t, status, body, http.StatusOK, "Tandarts &lt;b&gt;", `value="10:30"`, "Pas mee", "Thuis", "Afspraak verwijderen")
 	old := hiddenFingerprint.FindStringSubmatch(body)[1]

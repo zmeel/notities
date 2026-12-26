@@ -995,7 +995,8 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Elke wijziging noemt de versie waarop die is gebaseerd. Is de afspraak intussen veranderd, dan
   wordt er niets opgeslagen of verwijderd, en ziet de gebruiker de nieuwste gegevens naast wat
   was ingevuld. Een nieuw formulier heeft een vast kenmerk: twee keer versturen maakt één
-  afspraak.
+  afspraak. Staat er de tweede keer iets anders in, dan vraagt Notities eerst of het er nog een is.
+- Elke dag heeft een **+** voor een afspraak op die dag, ook als er al iets staat.
 - Herhalende afspraken en afspraken met genodigden zijn hier niet te wijzigen of te verwijderen.
 - Vóór elke wijziging en verwijdering bewaart Notities de afspraak in `calendar_versions` (de
   laatste 100). Op **Eerdere wijzigingen** is die terug te zetten.

@@ -50,6 +50,7 @@ type eventForm struct {
 	Calendars   []store.Calendar // to choose from, for a new appointment
 	Calendar    store.Calendar
 	Problem     string
+	First       string       // the address of the appointment this form made before
 	Typed       []eventField // what was filled in when someone else was first
 
 	path trail
@@ -127,8 +128,9 @@ func (s *Server) createEvent(w http.ResponseWriter, r *http.Request) {
 	page := eventForm{UID: r.FormValue("uid"), Form: readEventForm(r), Calendar: store.Calendar{Href: r.FormValue("calendar")}}
 	id, err := s.cfg.Calendar.Create(r.Context(), page.Calendar.Href, page.UID, page.Form)
 	if errors.Is(err, calendar.ErrExists) {
-		s.showNewerEvent(w, r, id, page.Form, err)
-		return
+		// Probably one more, made by going back to the form. A new uid makes
+		// that possible, after asking.
+		page.UID, page.First = dav.NewUID(), eventURL(id)
 	}
 	if err != nil {
 		page.Problem = eventProblem(err)
@@ -351,7 +353,7 @@ func eventProblem(err error) string {
 func calendarServerProblem(err error) string {
 	switch {
 	case errors.Is(err, calendar.ErrExists):
-		return "Deze afspraak was al gemaakt. Er is niets gewijzigd. Hieronder staat hoe die in Synology staat; wijzig die hier."
+		return "Met dit formulier heb je al een afspraak gemaakt. Wil je er nog een maken, klik dan nog een keer op Opslaan."
 	case errors.Is(err, calendar.ErrNotCopied):
 		return "De wijziging staat in Synology, maar Notities kon die niet overnemen. Klik bij Kalender op Nu bijwerken."
 	case errors.Is(err, dav.ErrChanged):

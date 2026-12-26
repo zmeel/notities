@@ -3,7 +3,7 @@
 <div class="tabs"><span class="tab" aria-current="page">{{if $d.ID}}Afspraak bewerken{{else}}Nieuwe afspraak{{end}}</span></div>
 <h1 class="page-title">{{if $d.ID}}Afspraak bewerken{{else}}Nieuwe afspraak{{end}}</h1>
 
-{{with $d.Problem}}<p class="contact-problem" role="alert">{{.}}</p>{{end}}
+{{with $d.Problem}}<p class="contact-problem" role="alert">{{.}}{{with $d.First}} <a href="{{.}}">Of wijzig de eerste.</a>{{end}}</p>{{end}}
 {{with $d.Typed}}
 <section class="contact-typed">
   <h2>Dit had je ingevuld</h2>
