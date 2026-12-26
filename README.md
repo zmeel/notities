@@ -365,8 +365,9 @@ langzaam vol.
   en in welke volgorde, en de regelafstand, tekstgrootte, breedte van pagina's en tekst
   en de grootte van foto's.
 - Met **Stijl** bij **Instellingen** kies je het uiterlijk van de hele app: Standaard,
-  Veldgids met crème papier, grote smalle titels en een schreefletter voor de tekst, of
-  Veldglas: Veldgids op een landkaart met hoogtelijnen, met een menu en knoppen van glas.
+  Veldgids met crème papier, grote smalle titels en een schreefletter voor de tekst,
+  Veldglas: Veldgids op een landkaart met hoogtelijnen, met een menu en knoppen van glas, of
+  Liquid Glass: hetzelfde glas in blauw, op een achtergrond van zachte kleuren.
 - Wil je één notitie anders, open dan **Eigenschappen** en kies bij **Weergave**:
   daar kies je voor die notitie een eigen regelafstand, tekstgrootte, breedte en
   grootte van foto's.

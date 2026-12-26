@@ -664,7 +664,7 @@ De vlakken:
     en grootte van foto's (Klein · Normaal · Groot · Volle breedte, zie 4.16).
     De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
     doet, zodat er geen opmaak in de templates staat.
-  - **Stijl**: Standaard · Veldgids · Veldglas (zie 8). Ook een class op `<html>` (`style-veldgids`),
+  - **Stijl**: Standaard · Veldgids · Veldglas · Liquid Glass (zie 8). Ook een class op `<html>` (`style-veldgids`),
     dus alle andere keuzes blijven werken en gaan voor op de stijl. Geldt op elk
     apparaat en ook op de inlogpagina. Een losse notitie heeft geen eigen stijl.
   - **Thema**: Zoals het apparaat (standaard) · Licht · Donker. Dezelfde keuze als de
@@ -1223,6 +1223,13 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   zijn één masker (`static/img/contours.svg`, een zelfbedacht landschap), dus hun kleur is een
   variabele. Wie op het apparaat minder transparantie of meer contrast kiest, krijgt dichte
   vlakken. De kleuren zijn met de gebruiker gekozen: niet wijzigen zonder te vragen.
+- **Stijl Liquid Glass** (te kiezen bij Instellingen): de kleuren, het verloop op de achtergrond
+  en het glas van de stijl met die naam in Signal2Web, met het lettertype van Standaard. De
+  indeling in drie lagen is die van Veldglas en staat één keer in `app.css`, onder de class
+  `glass` die beide stijlen krijgen; `style-veldglas` en `style-liquid` geven alleen kleuren en
+  achtergrond. Tekst heeft overal een contrast van minstens 4,5 (grote titels 3), gemeten tegen
+  wat er echt achter staat. Daarom zijn links iets donkerder dan in Signal2Web en zijn de vakjes
+  met een letter dicht.
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
   ontwerp vooral een nieuw CSS-bestand is.
 
@@ -1338,6 +1345,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Derde stijl **Veldglas** als keuze bij Instellingen | Wens van de gebruiker, die het ontwerp in een aparte sessie heeft gekozen. De stijl gebruikt de regels van Veldgids en voegt alleen toe wat anders is, zodat verbeteringen aan Veldgids ook hier gelden. |
 | 2026-12-26 | De container blijft als root draaien, maar houdt van de speciale rechten alleen `DAC_OVERRIDE` | Een lek in de app kan zo minder schade doen. Een gewone gebruiker (uid 65532) kan niet bij de foto's en de database van Fail2Ban zonder die mappen op de NAS voor meer accounts open te zetten; de app start dan zelfs niet. |
 | 2026-12-26 | Meer contacten tegelijk archiveren of verwijderen, met twee aparte knoppen | Wens van de gebruiker. Verwijderen werkt door op de telefoon en archiveren niet; dat verschil moet vooraf duidelijk zijn. Daarom toont verwijderen eerst de namen. |
+| 2026-12-26 | Vierde stijl **Liquid Glass**, overgenomen uit Signal2Web | Wens van de gebruiker. De indeling met glas is gedeeld met Veldglas, zodat een verbetering voor beide geldt en Veldglas er hetzelfde uit blijft zien. |
 
 ## 10. Open vragen
 

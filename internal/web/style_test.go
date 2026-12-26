@@ -27,10 +27,19 @@ func TestStyleVeldglasComesOnTopOfVeldgids(t *testing.T) {
 	status, body := app.post("/settings", url.Values{"preview": {"3"}, "style": {"veldglas"}})
 	expectPage(t, status, body, http.StatusOK, `value="veldglas" checked`)
 	_, body = app.get("/login")
-	expectPage(t, http.StatusOK, body, http.StatusOK, `class="style-veldgids style-veldglas `,
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="style-veldgids glass style-veldglas `,
 		`content="#fcf9f1"`, `content="#11120e"`, "fonts/newsreader.woff2")
 	status, body = app.get("/static/img/contours.svg")
 	expectPage(t, status, body, http.StatusOK, "<svg")
+}
+
+func TestStyleLiquidGlass(t *testing.T) {
+	app := loggedIn(t)
+	status, body := app.post("/settings", url.Values{"preview": {"3"}, "style": {"liquid"}})
+	expectPage(t, status, body, http.StatusOK, `value="liquid" checked`, `class="glass style-liquid `, "fonts/instrument-sans.woff2")
+	if strings.Contains(body, "newsreader.woff2") {
+		t.Error("Liquid Glass loads a font it does not use")
+	}
 }
 
 func TestStandardStyleLoadsOneFont(t *testing.T) {
@@ -47,7 +56,7 @@ func TestWindowColoursMatchStylesheet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for style, variable := range map[string]string{styleStandard: "--color-bg", styleVeldgids: "--color-bg", styleVeldglas: "--map"} {
+	for style, variable := range map[string]string{styleStandard: "--color-bg", styleVeldgids: "--color-bg", styleVeldglas: "--map", styleLiquid: "--surface"} {
 		p := &page{Look: look{styleClass: style}}
 		if want := variable + ": light-dark(" + p.LightColor() + ", " + p.DarkColor() + ");"; !strings.Contains(string(css), want) {
 			t.Errorf("app.css has no %q for style %s", want, style)
