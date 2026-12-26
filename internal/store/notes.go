@@ -243,16 +243,27 @@ func (s *Store) MoveNotes(ctx context.Context, ids []int64, topicID int64) (int,
 // RestoreNotes takes notes out of the archive. It returns how many were
 // archived; ids of notes that were not, or no longer exist, are skipped.
 func (s *Store) RestoreNotes(ctx context.Context, ids []int64) (int, error) {
+	return s.setArchivedAll(ctx, ids, false)
+}
+
+// ArchiveNotes puts notes in the archive. It returns how many were not there
+// yet; ids of notes that were, or no longer exist, are skipped.
+func (s *Store) ArchiveNotes(ctx context.Context, ids []int64) (int, error) {
+	return s.setArchivedAll(ctx, ids, true)
+}
+
+func (s *Store) setArchivedAll(ctx context.Context, ids []int64, archived bool) (int, error) {
 	if len(ids) == 0 {
 		return 0, nil
 	}
-	update := `UPDATE notes SET archived = 0 WHERE archived = 1 AND id IN (` + placeholders(len(ids)) + `)`
-	result, err := s.db.ExecContext(ctx, update, int64sToAny(ids)...)
+	args := append([]any{archived, archived}, int64sToAny(ids)...)
+	update := `UPDATE notes SET archived = ? WHERE archived <> ? AND id IN (` + placeholders(len(ids)) + `)`
+	result, err := s.db.ExecContext(ctx, update, args...)
 	if err != nil {
-		return 0, fmt.Errorf("restore notes: %w", err)
+		return 0, fmt.Errorf("archive or restore notes: %w", err)
 	}
-	restored, err := result.RowsAffected()
-	return int(restored), err
+	changed, err := result.RowsAffected()
+	return int(changed), err
 }
 
 // checkTopicExists accepts 0 (unsorted) or the id of an existing topic.

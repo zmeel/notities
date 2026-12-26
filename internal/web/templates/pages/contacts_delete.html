@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$many := gt (len .Data.Contacts) 1}}
+<div class="tabs"><span class="tab" aria-current="page">Contacten verwijderen</span></div>
+<h1 class="page-title">{{len .Data.Contacts}} {{if $many}}contacten{{else}}contact{{end}} verwijderen?</h1>
+<p class="lead">{{if $many}}Deze contacten verdwijnen{{else}}Dit contact verdwijnt{{end}} uit Synology Contacts, en daarna van de apparaten die daarmee synchroniseren.
+  In Notities {{if $many}}gaan de notities{{else}}gaat de notitie{{end}} naar het archief. Daar kun je elk contact terugzetten.</p>
+<form method="post" action="/contacts/delete">
+  <input type="hidden" name="back" value="{{.Data.Back}}">
+  <ul class="name-list">
+    {{range .Data.Contacts}}<li><input type="hidden" name="id" value="{{.NoteID}}">{{.Name}}{{if and .Org (ne .Org .Name)}} <small>{{.Org}}</small>{{end}}</li>{{end}}
+  </ul>
+  <div class="actions">
+    <button type="submit" class="button danger">Ja, verwijder {{if $many}}deze {{len .Data.Contacts}} contacten{{else}}dit contact{{end}}</button>
+    <a class="button" href="{{.Data.Back}}">Annuleren</a>
+  </div>
+</form>
+{{end}}

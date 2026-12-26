@@ -974,6 +974,10 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Geeft de server ineens geen enkel contact, dan verandert er niets.
 - Een contact verwijderen haalt het na bevestiging uit Synology; de notitie gaat naar het
   archief. Pas daar kan de notitie definitief weg.
+- In de lijst zijn contacten aan te vinken, met **Alles** voor wat de lijst toont. **Archiveren**
+  verandert alleen Notities. **Verwijderen…** toont eerst de namen, haalt ze daarna een voor een
+  uit Synology en archiveert de notities. Weigert Synology er een, dan gaan de andere door; valt
+  de verbinding weg, dan stopt het. De melding zegt hoeveel er weg zijn en waarom de rest niet.
 - Weigert de server het wachtwoord, dan wacht Notities tot **Nu bijwerken** of een herstart,
   zodat de NAS het adres niet blokkeert. De lijst toont in gewone taal wat er mis is.
 - Doorverwijzingen worden niet gevolgd, en het wachtwoord gaat alleen naar het ingestelde
@@ -1056,6 +1060,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /events/{id}/delete` | Afspraak verwijderen uit Synology |
 | `GET /events/changes`, `POST /events/changes/{id}/restore` | Eerdere wijzigingen bekijken en terugzetten |
 | `GET /contacts/new`, `POST /contacts` | Nieuw contact |
+| `POST /contacts/archive` | Aangevinkte contacten naar het archief; in Synology blijven ze staan |
+| `GET /contacts/delete?id=…`, `POST /contacts/delete` | Aangevinkte contacten verwijderen uit Synology, na bevestiging |
 | `GET /notes/{id}/contact`, `POST /notes/{id}/contact` | Gegevens van een contact bewerken in Synology |
 | `POST /notes/{id}/contact/restore` | Eerdere gegevens van een contact terugzetten in Synology |
 | `GET /topics/order?parent={id}` | Volgorde van de subonderwerpen (zonder `parent`: de hoofdonderwerpen) |
@@ -1329,6 +1335,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Keuze per adresboek; Team Contacts staat eerst uit | Wens van de gebruiker. Team Contacts is de lijst van accounts die Synology zelf bijhoudt; verwijderen of wijzigen weigert de server daar. |
 | 2026-12-26 | Derde stijl **Veldglas** als keuze bij Instellingen | Wens van de gebruiker, die het ontwerp in een aparte sessie heeft gekozen. De stijl gebruikt de regels van Veldgids en voegt alleen toe wat anders is, zodat verbeteringen aan Veldgids ook hier gelden. |
 | 2026-12-26 | De container blijft als root draaien, maar houdt van de speciale rechten alleen `DAC_OVERRIDE` | Een lek in de app kan zo minder schade doen. Een gewone gebruiker (uid 65532) kan niet bij de foto's en de database van Fail2Ban zonder die mappen op de NAS voor meer accounts open te zetten; de app start dan zelfs niet. |
+| 2026-12-26 | Meer contacten tegelijk archiveren of verwijderen, met twee aparte knoppen | Wens van de gebruiker. Verwijderen werkt door op de telefoon en archiveren niet; dat verschil moet vooraf duidelijk zijn. Daarom toont verwijderen eerst de namen. |
 
 ## 10. Open vragen
 

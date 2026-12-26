@@ -36,8 +36,13 @@ func formIDs(r *http.Request, name string) []int64 {
 	if err := r.ParseForm(); err != nil {
 		return nil
 	}
+	return parseIDs(r.PostForm[name])
+}
+
+// parseIDs leaves out what is not an id.
+func parseIDs(values []string) []int64 {
 	var ids []int64
-	for _, value := range r.PostForm[name] {
+	for _, value := range values {
 		if id, err := strconv.ParseInt(value, 10, 64); err == nil && id > 0 {
 			ids = append(ids, id)
 		}

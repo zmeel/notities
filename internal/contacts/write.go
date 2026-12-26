@@ -1,6 +1,7 @@
 package contacts
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
@@ -226,6 +227,32 @@ func (s *Syncer) Delete(ctx context.Context, noteID int64) error {
 		return err
 	}
 	return s.store.DropContacts(ctx, []string{contact.Href})
+}
+
+// DeleteAll deletes several contacts. It returns how many are gone from the
+// server, and the first reason why others are not. One that is refused does
+// not stop the rest, but any other error does: without a connection every
+// contact would wait, and after a wrong password the NAS blocks the address.
+func (s *Syncer) DeleteAll(ctx context.Context, noteIDs []int64) (deleted int, refused error) {
+	for _, id := range noteIDs {
+		err := s.Delete(ctx, id)
+		if err == nil {
+			deleted++
+			continue
+		}
+		if !concernsOne(err) {
+			return deleted, err
+		}
+		refused = cmp.Or(refused, err)
+	}
+	return deleted, refused
+}
+
+// concernsOne reports whether an error is about one contact, or its address
+// book, and not about the connection.
+func concernsOne(err error) bool {
+	reasons := []error{dav.ErrReadOnly, dav.ErrChanged, dav.ErrGone, store.ErrNotFound}
+	return slices.ContainsFunc(reasons, func(reason error) bool { return errors.Is(err, reason) })
 }
 
 // Restore puts an earlier version of a contact back on the server, also when

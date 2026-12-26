@@ -69,7 +69,7 @@ function setupMoveForms(root = document) {
   }
 }
 
-// updateSelectionCount also switches the move button on only when there is
+// updateSelectionCount also switches the buttons on only when there is
 // something to move and a place to move it to, so a mistake costs nothing.
 // A form without a destination, such as the archive, only needs a selection.
 function updateSelectionCount(form, boxes) {
@@ -79,8 +79,9 @@ function updateSelectionCount(form, boxes) {
   const target = form.querySelector("[data-move-target]");
   const newTopic = form.querySelector('[name="new_topic"]')?.value.trim() ?? "";
   const noDestination = target !== null && target.value === "" && newTopic === "";
-  const button = form.querySelector("[data-move-submit]");
-  if (button) button.disabled = checked === 0 || noDestination;
+  for (const button of form.querySelectorAll("[data-move-submit]")) {
+    button.disabled = checked === 0 || noDestination;
+  }
 }
 
 // Remembers the last chosen destination, because notes are often sorted in

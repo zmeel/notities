@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -16,6 +17,8 @@ type contactList struct {
 	Tags    []store.TagCount
 	Tag     string
 	Sync    *contactSync // only in the topic where new contacts arrive
+
+	Deletable bool // there is a server to delete them from
 }
 
 type contactItem struct {
@@ -39,7 +42,7 @@ func (s *Server) contactList(ctx context.Context, topicID int64, tag string) (*c
 	}
 	details, err := s.store.ContactsInTopic(ctx, topicID)
 	return &contactList{TopicID: topicID, Items: contactItems(notes, details, tag), Total: len(notes),
-		Tags: countTags(notes), Tag: tag, Sync: sync}, err
+		Tags: countTags(notes), Tag: tag, Sync: sync, Deletable: s.cfg.Contacts != nil}, err
 }
 
 // contactItems lists the contacts with the tag, or all without one, by name.
@@ -54,6 +57,14 @@ func contactItems(notes []store.Note, details map[int64]store.Contact, tag strin
 		return strings.Compare(strings.ToLower(a.Note.Title), strings.ToLower(b.Note.Title))
 	})
 	return items
+}
+
+// Back is the address of this list, with its filter.
+func (l contactList) Back() string {
+	if l.Tag == "" {
+		return topicURL(l.TopicID)
+	}
+	return topicURL(l.TopicID) + "?tag=" + url.QueryEscape(l.Tag)
 }
 
 func isContact(n store.Note) bool { return n.Kind == store.KindContact }

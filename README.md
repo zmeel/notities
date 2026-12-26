@@ -468,6 +468,9 @@ er iets mis, dan staat daar ook waarom.
   ergens anders gewijzigd, dan slaat Notities niets op en zie je eerst de nieuwste gegevens.
 - Vóór elke wijziging bewaart Notities hoe het contact was. Bij **Geschiedenis** zet je dat
   terug, ook als je het contact in Notities had verwijderd.
+- Meer contacten tegelijk: vink ze aan in de lijst en kies erboven **Archiveren** of
+  **Verwijderen…**. Archiveren haalt ze alleen in Notities uit de lijst. Verwijderen haalt ze
+  ook uit Synology en van je telefoon; je ziet eerst om welke contacten het gaat.
 - Verwijder je een contact in Synology of op je telefoon, dan verdwijnt het ook hier. Had je
   er in Notities iets aan toegevoegd of gewijzigd, dan gaat de notitie naar het archief.
 - Heb je in Synology meer adresboeken, dan kies je bij **Instellingen** welke je hier ziet.

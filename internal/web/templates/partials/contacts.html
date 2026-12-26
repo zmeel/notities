@@ -45,9 +45,18 @@
   </nav>
   {{end}}
   {{if .Items}}
+  <form method="post" action="/contacts/archive" class="move-form" data-move-form>
+  <input type="hidden" name="back" value="{{.Back}}">
+  <fieldset class="move-bar">
+    <legend class="visually-hidden">Geselecteerde contacten archiveren of verwijderen</legend>
+    {{template "select-all"}}
+    <button type="submit" class="button" data-move-submit>Archiveren</button>
+    {{if .Deletable}}<button type="submit" class="button" formaction="/contacts/delete" formmethod="get" data-move-submit>Verwijderen…</button>{{end}}
+  </fieldset>
   <ul class="contact-list">
     {{range .Items}}
       <li>
+        <input type="checkbox" name="id" value="{{.Note.ID}}" aria-label="Selecteer {{title .Note}}">
         <span class="contact-initials" aria-hidden="true">{{.Initials}}</span>
         <span class="contact-name"><a href="/notes/{{.Note.ID}}">{{title .Note}}</a>{{with .Org}}<small>{{.}}</small>{{end}}</span>
         {{with .Phone}}<a class="contact-phone" href="{{.Href}}">{{.Value}}</a>{{end}}
@@ -55,6 +64,7 @@
       </li>
     {{end}}
   </ul>
+  </form>
   {{else}}
   <p class="empty">Nog geen contacten.</p>
   {{end}}

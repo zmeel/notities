@@ -15,6 +15,9 @@ import (
 // fakeSource is a server with one address book; the ETag of a card is the
 // card itself.
 type fakeSource struct {
+	refuseDelete error // the answer to every deletion
+	deletes      int   // how many were tried
+
 	cards   map[string]string
 	fetched int
 	written int
@@ -79,8 +82,9 @@ func (f *fakeSource) Replace(_ context.Context, href, etag, data string) error {
 }
 
 func (f *fakeSource) Delete(_ context.Context, href, etag string) error {
-	if f.cards[href] != etag {
-		return dav.ErrChanged
+	f.deletes++
+	if f.refuseDelete != nil || f.cards[href] != etag {
+		return cmp.Or(f.refuseDelete, dav.ErrChanged)
 	}
 	delete(f.cards, href)
 	return nil

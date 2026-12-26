@@ -198,3 +198,18 @@ func TestRefusedChangeLeavesTheNote(t *testing.T) {
 		t.Errorf("%d versions of a contact that did not change", len(versions))
 	}
 }
+
+func TestDeleteAllStopsWithoutAConnection(t *testing.T) {
+	test, offline := newSyncTest(t), errors.New("no route to host")
+	anna, tom := test.note("Anna Bedacht", false).ID, test.note("Tom Modelman", false).ID
+	test.source.refuseDelete = offline
+	deleted, err := test.syncer.DeleteAll(context.Background(), []int64{anna, tom})
+	if deleted != 0 || !errors.Is(err, offline) || test.source.deletes != 1 {
+		t.Errorf("%d deleted after %d tries, %v", deleted, test.source.deletes, err)
+	}
+	test.source.refuseDelete = nil
+	deleted, err = test.syncer.DeleteAll(context.Background(), []int64{999, anna, tom})
+	if deleted != 2 || !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("%d deleted, %v", deleted, err)
+	}
+}
