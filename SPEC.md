@@ -154,7 +154,7 @@ notities van soort `month`.
 | Kolom | Type | Toelichting |
 |---|---|---|
 | `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `text_size`, `page_width` of `note_width`. |
-| `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `topics,recent,about;pinned,tasks;security,image`: rijen gescheiden door `;`, vlakken door `,`. |
+| `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `today;topics,recent,about;pinned,tasks;security,image`: rijen gescheiden door `;`, vlakken door `,`. |
 
 ### notes_fts
 
@@ -603,12 +603,18 @@ Een vlak zonder inhoud valt weg; de rijen schuiven vanzelf aan op smallere scher
 Welke vlakken er staan, en in welke rij en volgorde, kies je bij Instellingen (4.21).
 Standaard:
 
-1. Onderwerpen · Recent gewijzigd · Over je notities
-2. Vastgemaakt · Openstaande taken
-3. Beveiliging · Afbeeldingen
+1. Vandaag
+2. Onderwerpen · Recent gewijzigd · Over je notities
+3. Vastgemaakt · Openstaande taken
+4. Beveiliging · Afbeeldingen
 
 De vlakken:
 
+- **Vandaag**: alle afspraken van vandaag uit de kalender (4.31), met tijd, kleur en plaats, en
+  de eerste drie van morgen. Wat voorbij is wordt grijs. Een afspraak van meer dagen toont
+  "vanaf", "hele dag" of "tot". Een klik opent het formulier, of de dag in de maand als de
+  afspraak hier niet te wijzigen is. Zonder kalender valt het vak weg. Een eerder opgeslagen
+  indeling kreeg het vak eenmalig als bovenste rij (migratie 0017).
 - **Onderwerpen**: alleen de hoofdonderwerpen, met hun kleur en aantal notities, de
   grootste eerst. Daaronder hoeveel notities nog geen onderwerp hebben. Het vak wordt
   niet hoger dan de andere vakken in de rij: de lijst scrolt binnen het vak. Op de
@@ -645,7 +651,7 @@ De vlakken:
 #### 4.21 Instellingen
 
 - Een pagina **Instellingen** (onderaan in de zijbalk) met:
-  - **Hoofdpagina**: per vlak een rij (1 tot en met 4, of "Niet tonen") en een plaats
+  - **Hoofdpagina**: per vlak een rij (1 tot en met 5, of "Niet tonen") en een plaats
     in die rij. Vlakken met dezelfde plaats houden de volgorde van de lijst; lege
     rijen vallen weg. Onder de lijst een schets van de huidige indeling.
   - **Weergave**: regelafstand (Compact 1,4 · Normaal 1,5 · Ruim 1,65 · Extra ruim 1,8),
@@ -1305,6 +1311,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Kalender uit Synology Calendar, één notitie per maand, eerst alleen lezen | Wens van de gebruiker. Synology blijft de bron, net als bij de contacten. Alleen lezen kan in de kalender niets stukmaken; bewerken komt pas als lezen goed werkt. |
 | 2026-12-26 | Herhalende afspraken rekent Notities zelf uit | Of Synology dat zelf kan doen is niet zeker, en zo komt er geen externe package bij. De uitkomst is met 15.000 willekeurige regels vergeleken met python-dateutil. |
 | 2026-12-26 | Afspraken maken, wijzigen en verwijderen vanuit Notities, behalve herhalende en die met genodigden | Wens van de gebruiker. Eerst is op de NAS gemeten dat Synology Calendar een wijziging op zijn plek laat en een verouderde versie weigert. Bij een herhaling is er te kiezen tussen één keer en de hele reeks, en een wijziging bij genodigden kan mail versturen; dat blijft in Synology. |
+| 2026-12-26 | Vak Vandaag bovenaan de hoofdpagina | Wens van de gebruiker. Het leest de kopie die Notities al heeft, dus de hoofdpagina wacht niet op Synology. Een migratie zet het vak in een opgeslagen indeling, zodat verbergen daarna blijft werken. |
 
 ## 10. Open vragen
 

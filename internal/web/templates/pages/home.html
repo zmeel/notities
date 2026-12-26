@@ -26,7 +26,19 @@
 {{define "home-panel"}}
   {{$d := .Page.Data}}
   {{$wide := .Block.Wide}}
-  {{if eq .Block.ID "topics"}}
+  {{if eq .Block.ID "today"}}
+    {{with $d.Today}}
+      <section class="panel panel-sky{{if $wide}} panel-wide{{end}}">
+        <h2>Vandaag <span class="count">{{.Date}}</span></h2>
+        {{with .Today}}{{template "today-list" .}}{{else}}<p class="empty">Geen afspraken vandaag.</p>{{end}}
+        {{with .Tomorrow}}
+          <h3>Morgen</h3>
+          {{template "today-list" .}}
+        {{end}}
+        <p class="panel-more">{{with .More}}en nog {{.}} · {{end}}<a href="/calendar">Hele maand →</a> · <a href="{{.New}}">Nieuwe afspraak</a></p>
+      </section>
+    {{end}}
+  {{else if eq .Block.ID "topics"}}
     <section class="panel panel-beige panel-fill">
       <h2>Onderwerpen</h2>
       {{template "topic-index" .Page}}
@@ -92,6 +104,17 @@
       </section>
     {{end}}
   {{end}}
+{{end}}
+
+{{define "today-list"}}
+  <ul class="today-list">
+    {{range .}}
+      <li class="{{.Color}}{{if .Over}} is-over{{end}}">
+        <span class="event-time">{{.When}}</span>
+        <span class="event-title"><span class="calendar-dot" aria-hidden="true"></span><a href="{{.URL}}">{{.Title}}</a>{{with .Place}} <span class="event-place">· {{.}}</span>{{end}}{{if .Repeats}} <span class="event-place">· herhaalt</span>{{end}}{{if .Over}}<span class="visually-hidden"> (voorbij)</span>{{end}}{{with .Calendar}}<span class="visually-hidden"> Kalender: {{.}}</span>{{end}}</span>
+      </li>
+    {{end}}
+  </ul>
 {{end}}
 
 {{define "recent-list"}}

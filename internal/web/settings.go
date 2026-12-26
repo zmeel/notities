@@ -12,10 +12,10 @@ const (
 	settingHomeLayout     = "home_layout"
 	settingPreviewSeconds = "preview_seconds"
 
-	defaultHomeLayout     = "topics,recent,about;pinned,tasks;security,image"
+	defaultHomeLayout     = "today;topics,recent,about;pinned,tasks;security,image"
 	defaultPreviewSeconds = 3
 	maxPreviewSeconds     = 60
-	homeRowCount          = 4 // rows offered on the settings page
+	homeRowCount          = 5 // rows offered on the settings page
 )
 
 // appSettings are the choices the user can make on the settings page.
@@ -40,6 +40,7 @@ type homeBlock struct {
 // homeBlocks lists every panel, in the order the settings page shows them.
 func homeBlocks() []homeBlock {
 	return []homeBlock{
+		{"today", "Vandaag", "de afspraken van vandaag en morgen uit je kalender", true},
 		{"topics", "Onderwerpen", "de hoofdonderwerpen, de grootste eerst", false},
 		{"recent", "Recent gewijzigd", "de laatst gewijzigde notities", false},
 		{"about", "Over je notities", "aantallen, taken, reservekopie en export", false},
