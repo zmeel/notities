@@ -6,11 +6,7 @@
   <a href="{{.Next.URL}}" rel="next">{{.Next.Label}} ›</a>
 </nav>
 <div class="calendar-bar">
-  {{with .Calendars}}
-  <ul class="calendar-legend" aria-label="Kalenders">
-    {{range .}}<li class="{{.Color}}"><span class="calendar-dot" aria-hidden="true"></span>{{.Name}}</li>{{end}}
-  </ul>
-  {{end}}
+  {{with .Calendars}}{{template "calendar-legend" .}}{{end}}
   {{with .New}}<a class="button" href="{{.}}">Nieuwe afspraak</a>{{end}}
 </div>
 <table class="month-grid" aria-label="{{.Title}}">
@@ -39,6 +35,13 @@
 </section>
 {{end}}
 
+{{/* Which colour is of which calendar. */}}
+{{define "calendar-legend"}}
+<ul class="calendar-legend" aria-label="Kalenders">
+  {{range .}}<li class="{{.Color}}"><span class="calendar-dot" aria-hidden="true"></span>{{.Name}}</li>{{end}}
+</ul>
+{{end}}
+
 {{define "month-day"}}<span class="day-number">{{.Day}}</span>
 {{range .Items}}<span class="day-item {{.Color}}">{{with .Time}}<b>{{.}}</b> {{end}}{{.Title}}</span>{{end}}
 {{with .More}}<span class="day-more">+{{.}}</span>{{end}}{{end}}
@@ -57,7 +60,9 @@
 </li>
 {{end}}
 
-{{/* The months of a year, in the topic of the calendar. */}}
+{{/* The months of a year, in the topic of the calendar. The days are only to
+   look at: a screen reader gets the name and the number of appointments. On
+   a phone the link shows the months that are over. */}}
 {{define "calendar-year"}}
 <section class="section calendar-year">
   <form method="post" action="/calendar/sync" class="contact-sync">
@@ -70,11 +75,17 @@
     <h2>{{.Year}}</h2>
     <a href="?year={{.NextYear}}" rel="next">{{.NextYear}} ›</a>
   </nav>
-  <ul class="year-months">
+  {{with .Calendars}}{{template "calendar-legend" .}}{{end}}
+  {{with .Past}}<a class="year-earlier" href="#eerdere-maanden">Eerdere maanden <span class="count">{{.}}</span></a>{{end}}
+  <ul class="year-months" id="eerdere-maanden">
     {{range .Months}}
-      <li><a href="{{.URL}}"{{if .Current}} aria-current="date"{{end}}>
+      <li{{if .Past}} class="is-past"{{end}}><a href="{{.URL}}"{{if .Current}} aria-current="date"{{end}}>
         <span class="year-month">{{.Name}}</span>
         <span class="count">{{if .Count}}{{.Count}} {{if eq .Count 1}}afspraak{{else}}afspraken{{end}}{{else}}geen afspraken{{end}}{{if .Written}} · met tekst{{end}}</span>
+        <span class="year-days" aria-hidden="true">
+          {{range weekDays}}<span class="year-weekday">{{slice . 0 1}}</span>{{end}}
+          {{range .Days}}<span class="year-day{{if .Dots}} is-busy{{end}}{{if .Today}} is-today{{end}}">{{if .Day}}<span class="year-number">{{.Day}}</span>{{with .Dots}}<span class="year-dots">{{range .}}<span class="{{.}}"></span>{{end}}</span>{{end}}{{end}}</span>{{end}}
+        </span>
       </a></li>
     {{end}}
   </ul>

@@ -969,13 +969,30 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .event-more p { margin: 0.2rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .month-earlier { margin-bottom: 0.75rem; }
 .month-earlier > summary { padding: 0.55rem 0.5rem; color: var(--color-muted); cursor: pointer; }
-.year-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: 0.6rem; list-style: none; margin: 0; padding: 0; }
-.year-months a { display: block; min-height: 4rem; padding: 0.7rem 0.9rem; border: 1px solid var(--color-hairline); border-radius: var(--radius); color: var(--color-text); }
+.year-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: 0.8rem; list-style: none; margin: 0; padding: 0; }
+.calendar-year .calendar-legend { margin-bottom: 0.9rem; }
+.year-months a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; height: 100%; align-content: start; padding: 0.7rem 0.8rem 0.6rem; border: 1px solid var(--color-hairline); border-radius: var(--radius); color: var(--color-text); }
 .year-months a:hover { border-color: var(--color-link); text-decoration: none; }
-.year-months a[aria-current] { border-color: var(--color-link); background: var(--color-link-bg); }
-.year-month { display: block; font-weight: 600; }
+.year-months a[aria-current] { border-color: var(--color-link); }
+.year-month { padding-left: 0.25rem; font-weight: 600; }
 .year-month::first-letter { text-transform: uppercase; }
-.year-months .count { color: var(--color-muted); font-size: var(--text-small); }
+.year-months .count { padding-right: 0.25rem; color: var(--color-muted); font-size: var(--text-small); }
+.year-days { flex: 0 0 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 0.4rem; font-size: 0.8rem; text-align: center; font-variant-numeric: tabular-nums; }
+.year-weekday { padding-bottom: 0.1rem; color: var(--color-muted); font-size: 0.7rem; }
+.year-day { display: grid; justify-items: center; align-content: start; height: 2.1rem; padding-top: 0.2rem; color: var(--color-muted); }
+.year-day.is-busy { color: var(--color-text); font-weight: 600; }
+.year-number { display: grid; place-items: center; min-width: 1.5rem; height: 1.3rem; line-height: 1; }
+.year-day.is-today .year-number { border-radius: 1rem; background: var(--color-link); color: var(--color-on-link); font-weight: 600; }
+.year-dots { display: flex; gap: 2px; margin-top: 0.1rem; }
+.year-dots span { width: 0.32rem; height: 0.32rem; border-radius: 50%; background: var(--calendar-color); }
+.year-earlier { display: none; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+/* One month below the other: start with this one. The link leads to the
+   list, which then shows every month. */
+@media (max-width: 600px) {
+  .year-earlier { display: flex; }
+  .year-months:not(:target) .is-past { display: none; }
+  .calendar-year:has(.year-months:target) .year-earlier { display: none; }
+}
 .event-moment { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .contact-field .event-moment input { flex: 0 1 auto; width: auto; }
 .contact-form:has([name="allday"]:checked) [type="time"] { display: none; }

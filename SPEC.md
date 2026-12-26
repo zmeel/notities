@@ -994,6 +994,11 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   Takenlijsten worden overgeslagen.
 - Het onderwerp **Kalender** maakt Notities zelf. Het toont een jaar met twaalf maanden, het
   aantal afspraken per maand, en of er eigen tekst bij staat.
+- Elke maand in het jaar toont haar dagen. Onder een dag met een afspraak staat een stip in de
+  kleur van die kalender, één per kalender en hoogstens drie; een afspraak van meer dagen heeft op elke
+  dag een stip. Een klik op het vak opent de maand. Op een telefoon (tot 600px) staan de maanden onder
+  elkaar en zijn in het huidige jaar de voorbije maanden verborgen achter **Eerdere maanden**.
+  Dat gaat met `:target`, dus zonder JavaScript. Een schermlezer leest alleen de maand en het aantal.
 - Een maand heeft één notitie, met een vaste titel zoals "December 2026". Deze maand en de
   volgende krijgen er vanzelf een. Een andere maand is te bekijken zonder notitie; die ontstaat
   pas als de gebruiker er iets schrijft. Lege maanden staan niet bij de recente notities.
@@ -1346,6 +1351,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | De container blijft als root draaien, maar houdt van de speciale rechten alleen `DAC_OVERRIDE` | Een lek in de app kan zo minder schade doen. Een gewone gebruiker (uid 65532) kan niet bij de foto's en de database van Fail2Ban zonder die mappen op de NAS voor meer accounts open te zetten; de app start dan zelfs niet. |
 | 2026-12-26 | Meer contacten tegelijk archiveren of verwijderen, met twee aparte knoppen | Wens van de gebruiker. Verwijderen werkt door op de telefoon en archiveren niet; dat verschil moet vooraf duidelijk zijn. Daarom toont verwijderen eerst de namen. |
 | 2026-12-26 | Vierde stijl **Liquid Glass**, overgenomen uit Signal2Web | Wens van de gebruiker. De indeling met glas is gedeeld met Veldglas, zodat een verbetering voor beide geldt en Veldglas er hetzelfde uit blijft zien. |
+| 2026-12-26 | Het jaaroverzicht toont per maand de dagen, met een stip per kalender | Wens van de gebruiker: er was ruimte over, en zo is te zien wanneer er iets is zonder elke maand te openen. |
 
 ## 10. Open vragen
 

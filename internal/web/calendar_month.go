@@ -93,16 +93,21 @@ func (s *Server) monthView(ctx context.Context, month calendar.Month) (*monthVie
 	view.Weeks = monthWeeks(month, entries, names, today)
 	view.addNew(month, today, s.cfg.Calendar != nil)
 	view.addRows(entries, month, names, today)
-	view.addLegend(calendars, names)
+	view.Calendars = legendOf(calendars, names)
 	return view, err
 }
 
-func (v *monthView) addLegend(calendars []store.Calendar, names map[int64]calendarName) {
-	for _, c := range calendars {
-		if len(calendars) > 1 {
-			v.Calendars = append(v.Calendars, names[c.ID])
-		}
+// legendOf lists which colour is of which calendar; empty when there is only
+// one.
+func legendOf(calendars []store.Calendar, names map[int64]calendarName) []calendarName {
+	if len(calendars) < 2 {
+		return nil
 	}
+	legend := make([]calendarName, len(calendars))
+	for i, c := range calendars {
+		legend[i] = names[c.ID]
+	}
+	return legend
 }
 
 // addNew adds the links to make an appointment: on every day, and one

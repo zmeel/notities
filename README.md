@@ -508,7 +508,10 @@ Synology blijft de bron: je iPhone krijgt de wijzigingen vanzelf.
    ermee. Om te bewerken moet die in de kalender mogen schrijven.
 3. Start opnieuw: `sudo docker compose up -d`.
 
-De maanden staan daarna in het onderwerp **Kalender**, dat Notities zelf maakt. Elk kwartier
+De maanden staan daarna in het onderwerp **Kalender**, dat Notities zelf maakt. Een gekleurde
+stip onder een dag betekent dat er een afspraak is; elke kalender heeft een eigen kleur. Klik op
+een maand om de afspraken te zien. Op een telefoon staan de voorbije maanden achter **Eerdere
+maanden**. Elk kwartier
 haalt Notities de wijzigingen op, of meteen met **Nu bijwerken**. Gaat er iets mis, dan staat
 daar ook waarom.
 
