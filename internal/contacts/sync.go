@@ -20,6 +20,9 @@ const (
 	settingTopic = "contacts_topic" // the id of the topic with new contacts
 	interval     = 15 * time.Minute
 	batchSize    = 25 // contacts per request; each can carry a photo
+
+	readBackTries = 4 // a server can take a moment before it shows a change
+	readBackPause = 700 * time.Millisecond
 )
 
 // errEmpty stops a sync: a server that suddenly has no contacts at all more
@@ -53,6 +56,7 @@ type Syncer struct {
 	store  *store.Store
 	source Source
 	now    func() time.Time
+	pause  time.Duration // between attempts to read a change back
 
 	running sync.Mutex // one sync or change at a time
 	lock    sync.Mutex // guards status
@@ -61,7 +65,7 @@ type Syncer struct {
 
 // NewSyncer prepares a sync from source to the notes in st.
 func NewSyncer(st *store.Store, source Source) *Syncer {
-	return &Syncer{store: st, source: source, now: time.Now}
+	return &Syncer{store: st, source: source, now: time.Now, pause: readBackPause}
 }
 
 // Status returns how the last sync went.

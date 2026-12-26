@@ -39,6 +39,7 @@ type contactForm struct {
 	Note        store.Note
 	Fingerprint string // of the details the form was made from
 	Form        contacts.Form
+	UID         string         // of a new contact, so sending the form twice makes one
 	Books       []carddav.Book // for a new contact
 	Book        string
 	Problem     string
@@ -172,7 +173,7 @@ func addEntry(r *http.Request, form *contacts.Form) bool {
 }
 
 func (s *Server) newContact(w http.ResponseWriter, r *http.Request) {
-	s.showContactForm(w, r, contactForm{Form: withRoom(contacts.Form{})})
+	s.showContactForm(w, r, contactForm{UID: contacts.NewUID(), Form: withRoom(contacts.Form{})})
 }
 
 // showContactForm shows the form, with the address books for a new contact.
@@ -194,12 +195,16 @@ func (s *Server) showContactForm(w http.ResponseWriter, r *http.Request, form co
 }
 
 func (s *Server) createContact(w http.ResponseWriter, r *http.Request) {
-	page := contactForm{Form: readContactForm(r), Book: r.FormValue("book")}
+	page := contactForm{UID: r.FormValue("uid"), Form: readContactForm(r), Book: r.FormValue("book")}
 	if addEntry(r, &page.Form) {
 		s.showContactForm(w, r, page)
 		return
 	}
-	id, err := s.cfg.Contacts.Create(r.Context(), page.Book, page.Form)
+	id, err := s.cfg.Contacts.Create(r.Context(), page.Book, page.UID, page.Form)
+	if errors.Is(err, contacts.ErrExists) {
+		s.showNewerContact(w, r, id, page.Form, err)
+		return
+	}
 	if err != nil {
 		page.Problem = writeProblem(err)
 		s.showContactForm(w, r, page)
@@ -223,6 +228,11 @@ func (s *Server) loadContactForm(w http.ResponseWriter, r *http.Request) (contac
 	if !ok {
 		return contactForm{}, false
 	}
+	return s.contactFormOf(w, r, note)
+}
+
+// contactFormOf does the same for a note that is already loaded.
+func (s *Server) contactFormOf(w http.ResponseWriter, r *http.Request, note store.Note) (contactForm, bool) {
 	contact, err := s.store.Contact(r.Context(), note.ID)
 	if err == nil && contact.Gone {
 		s.setError(w, "Dit contact staat niet meer in Synology. Zet het bij Geschiedenis eerst terug.")
@@ -254,7 +264,7 @@ func (s *Server) saveContact(w http.ResponseWriter, r *http.Request, page contac
 	err := s.cfg.Contacts.Save(r.Context(), page.Note.ID, page.Fingerprint, page.Form)
 	switch {
 	case errors.Is(err, carddav.ErrChanged):
-		s.showNewerContact(w, r, page.Form)
+		s.showNewerContact(w, r, page.Note.ID, page.Form, err)
 	case err != nil:
 		page.Problem = writeProblem(err)
 		s.showContactForm(w, r, page)
@@ -264,14 +274,19 @@ func (s *Server) saveContact(w http.ResponseWriter, r *http.Request, page contac
 	}
 }
 
-// showNewerContact shows the form with the details someone else saved first,
-// next to what was filled in here.
-func (s *Server) showNewerContact(w http.ResponseWriter, r *http.Request, typed contacts.Form) {
-	page, ok := s.loadContactForm(w, r)
+// showNewerContact shows the form with the details that were saved first,
+// next to what was filled in now, and why that was not saved.
+func (s *Server) showNewerContact(w http.ResponseWriter, r *http.Request, id int64, typed contacts.Form, reason error) {
+	note, err := s.store.Note(r.Context(), id)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	page, ok := s.contactFormOf(w, r, note)
 	if !ok {
 		return
 	}
-	page.Problem = writeProblem(carddav.ErrChanged)
+	page.Problem = writeProblem(reason)
 	page.Typed = typed.Fields()
 	s.showContactForm(w, r, page)
 }
@@ -304,7 +319,15 @@ func writeProblem(err error) string {
 		return "Schrijf de verjaardag als 14-03-1986, of als 14-03 als je het jaar niet weet."
 	}
 	slog.Warn("change a contact on the server", "error", err)
+	return serverProblem(err)
+}
+
+func serverProblem(err error) string {
 	switch {
+	case errors.Is(err, contacts.ErrExists):
+		return "Dit contact was al gemaakt. Er is niets gewijzigd. Hieronder staat het zoals het in Synology staat; wijzig het hier."
+	case errors.Is(err, contacts.ErrNotCopied):
+		return "De wijziging staat in Synology, maar Notities kon die niet overnemen. Klik bij Contacten op Nu bijwerken."
 	case errors.Is(err, carddav.ErrChanged):
 		return "Er is niets opgeslagen: dit contact is intussen ergens anders gewijzigd. Hieronder staan de nieuwste gegevens."
 	case errors.Is(err, carddav.ErrGone):
@@ -312,5 +335,5 @@ func writeProblem(err error) string {
 	case errors.Is(err, carddav.ErrReadOnly):
 		return "Synology laat deze gebruiker het adresboek alleen lezen. Er is niets gewijzigd."
 	}
-	return "Er is niets opgeslagen. " + syncProblem(err)
+	return "Opslaan is niet gelukt. " + syncProblem(err)
 }

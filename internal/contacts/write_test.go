@@ -84,19 +84,85 @@ func TestSaveNeverOverwritesANewerVersion(t *testing.T) {
 	}
 }
 
+func eva() Form { return Form{Given: "Eva", Family: "Verzonnen"} }
+
 func TestCreateContact(t *testing.T) {
 	test := newSyncTest(t)
-	id, err := test.syncer.Create(context.Background(), "/book/", Form{Given: "Eva", Family: "Verzonnen"})
+	id, err := test.syncer.Create(context.Background(), "/book/", NewUID(), eva())
 	if err != nil || test.note("Eva Verzonnen", false).ID != id {
 		t.Errorf("new contact %d, %v", id, err)
 	}
-	if _, err := test.syncer.Create(context.Background(), "/elders/", Form{Given: "Eva"}); !errors.Is(err, carddav.ErrNoBooks) {
+	if _, err := test.syncer.Create(context.Background(), "/elders/", NewUID(), eva()); !errors.Is(err, carddav.ErrNoBooks) {
 		t.Errorf("error = %v for an unknown address book", err)
 	}
-	test.sync()
-	if len(test.source.cards) != 4 {
-		t.Errorf("%d contacts on the server, want 4", len(test.source.cards))
+	if _, err := test.syncer.Create(context.Background(), "/book/", "../elders/x", eva()); err == nil {
+		t.Error("an id that is no UUID was accepted")
 	}
+	test.expectOnServer(4)
+}
+
+func (t syncTest) expectOnServer(count int) {
+	t.Helper()
+	t.sync()
+	if len(t.source.cards) != count {
+		t.Errorf("%d contacts on the server, want %d", len(t.source.cards), count)
+	}
+}
+
+// A server can take a moment before it shows a change. That made a copy with
+// every new attempt.
+func TestCreateOnASlowServer(t *testing.T) {
+	for _, lag := range []int{1, 100} {
+		test := newSyncTest(t)
+		test.source.lag = lag
+		id, err := test.syncer.Create(context.Background(), "/book/", NewUID(), eva())
+		if err != nil || test.note("Eva Verzonnen", false).ID != id {
+			t.Errorf("lag %d: new contact %d, %v", lag, id, err)
+		}
+	}
+}
+
+func TestSaveOnASlowServer(t *testing.T) {
+	for _, lag := range []int{1, 100} {
+		test := newSyncTest(t)
+		test.source.lag = lag
+		id, base, form := test.editAnna()
+		form.Family = "Nieuw"
+		if err := test.syncer.Save(context.Background(), id, base, form); err != nil || test.note("Anna Bedacht Nieuw", false).ID != id {
+			t.Errorf("lag %d: %v, or the note still has the old name", lag, err)
+		}
+	}
+}
+
+func TestCreateTwiceMakesOneContact(t *testing.T) {
+	test, uid := newSyncTest(t), NewUID()
+	first, err := test.syncer.Create(context.Background(), "/book/", uid, eva())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := test.syncer.Create(context.Background(), "/book/", uid, eva()); err != nil || again != first {
+		t.Errorf("the same form again: contact %d, %v; want %d", again, err, first)
+	}
+	changed := eva()
+	changed.JobTitle = "Bakker"
+	if again, err := test.syncer.Create(context.Background(), "/book/", uid, changed); !errors.Is(err, ErrExists) || again != first {
+		t.Errorf("the form with a change: contact %d, %v; want %d and ErrExists", again, err, first)
+	}
+	test.expectOnServer(4)
+}
+
+// After an answer that got lost, the contact is on the server but not here.
+func TestCreateAfterALostAnswer(t *testing.T) {
+	test, uid := newSyncTest(t), NewUID()
+	test.source.refuse = errors.New("no answer")
+	if _, err := test.syncer.Create(context.Background(), "/book/", uid, eva()); err == nil {
+		t.Fatal("no error without an answer")
+	}
+	test.source.refuse = nil
+	if id, err := test.syncer.Create(context.Background(), "/book/", uid, eva()); err != nil || test.note("Eva Verzonnen", false).ID != id {
+		t.Errorf("contact %d, %v", id, err)
+	}
+	test.expectOnServer(4)
 }
 
 func TestDeleteCanBeUndone(t *testing.T) {

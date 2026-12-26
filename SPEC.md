@@ -926,6 +926,10 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Is het contact veranderd sinds het formulier werd geopend, dan wordt er niets opgeslagen.
   Het formulier toont de nieuwste gegevens, met wat de gebruiker had ingevuld erboven. Elke
   wijziging gaat met `If-Match`, een nieuw contact met `If-None-Match: *`.
+- Een server kan even nodig hebben voordat een wijziging te lezen is. Notities probeert het
+  een paar keer en bewaart anders wat er is verstuurd; de volgende keer bijwerken leest het
+  opnieuw. Elk formulier voor een nieuw contact heeft een eigen UID: het nog eens versturen
+  maakt nooit een tweede contact.
 - Een eigen label van een ander apparaat blijft behouden; een nieuw eigen label maken kan
   niet.
 - Vóór een wijziging of verwijdering bewaart Notities het contact, met foto, in

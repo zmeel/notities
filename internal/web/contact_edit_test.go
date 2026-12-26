@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -117,13 +118,18 @@ func TestNewContact(t *testing.T) {
 	app, book, _ := contactsApp(t)
 	status, body := app.get("/contacts/new")
 	expectPage(t, status, body, http.StatusOK, "Nieuw contact", `name="book" value="/book/"`)
-	status, body = app.post("/contacts", url.Values{"book": {"/book/"}, "given": {"Eva"}, "adr-place": {"-1"}, "adr-label": {"home"},
-		"adr-street": {"Laan 1"}, "adr-code": {"1234 AB"}, "adr-town": {"Oord"}, "adr-country": {""}})
+	uid := regexp.MustCompile(`name="uid" value="([^"]+)"`).FindStringSubmatch(body)[1]
+	form := url.Values{"book": {"/book/"}, "uid": {uid}, "given": {"Eva"}, "adr-place": {"-1"}, "adr-label": {"home"},
+		"adr-street": {"Laan 1"}, "adr-code": {"1234 AB"}, "adr-town": {"Oord"}, "adr-country": {""}}
+	status, body = app.post("/contacts", form)
 	expectPage(t, status, body, http.StatusOK, "Het contact staat nu ook in Synology.", "Adres privé", "1234 AB Oord")
+	form.Set("job", "Bakker") // back in the browser, a change, and saved again
+	status, body = app.post("/contacts", form)
+	expectPage(t, status, body, http.StatusOK, "Dit contact was al gemaakt", "Dit had je ingevuld", "Bakker", "/contact\"")
 	if len(book) != 2 {
 		t.Errorf("%d contacts on the server, want 2", len(book))
 	}
-	status, body = app.post("/contacts", url.Values{"book": {"/book/"}})
+	status, body = app.post("/contacts", url.Values{"book": {"/book/"}, "uid": {contacts.NewUID()}})
 	expectPage(t, status, body, http.StatusOK, "Vul een naam, een bedrijf of een nummer in.")
 }
 

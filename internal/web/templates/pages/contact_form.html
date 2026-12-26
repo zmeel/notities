@@ -24,6 +24,7 @@
 
 <form method="post" action="{{$d.Action}}" class="contact-form" autocomplete="off">
   <input type="hidden" name="fingerprint" value="{{$d.Fingerprint}}">
+  {{with $d.UID}}<input type="hidden" name="uid" value="{{.}}">{{end}}
   <div class="contact-form-bar">
     <a href="{{if $d.Note.ID}}/notes/{{$d.Note.ID}}{{else}}/topics/{{.CurrentTopic}}{{end}}">Annuleren</a>
     <button type="submit" class="button primary">Opslaan</button>

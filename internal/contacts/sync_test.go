@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"maps"
 	"path/filepath"
 	"testing"
 
@@ -19,6 +20,15 @@ type fakeSource struct {
 	written int
 	err     error // of every sync
 	refuse  error // of every change
+
+	lag    int               // how often a changed contact still reads as before
+	late   int               // how often it still does
+	before map[string]string // the contacts before the last change
+}
+
+// change starts a change of the contacts, which shows after the lag.
+func (f *fakeSource) change() {
+	f.before, f.late = maps.Clone(f.cards), f.lag
 }
 
 func (f *fakeSource) AddressBooks(context.Context) ([]carddav.Book, error) {
@@ -34,9 +44,14 @@ func (f *fakeSource) ETags(context.Context, string) (map[string]string, error) {
 }
 
 func (f *fakeSource) Cards(_ context.Context, _ string, hrefs []string) ([]carddav.Card, error) {
+	from := f.cards
+	if f.late > 0 {
+		from = f.before
+		f.late--
+	}
 	var cards []carddav.Card
 	for _, href := range hrefs {
-		if data, ok := f.cards[href]; ok {
+		if data, ok := from[href]; ok {
 			cards = append(cards, carddav.Card{Href: href, ETag: data, Data: data})
 		}
 	}
@@ -48,6 +63,7 @@ func (f *fakeSource) Create(_ context.Context, href, data string) error {
 	if _, ok := f.cards[href]; ok {
 		return carddav.ErrChanged
 	}
+	f.change()
 	f.cards[href] = data
 	return f.refuse
 }
@@ -56,6 +72,7 @@ func (f *fakeSource) Replace(_ context.Context, href, etag, data string) error {
 	if f.refuse != nil || f.cards[href] != etag {
 		return cmp.Or(f.refuse, carddav.ErrChanged)
 	}
+	f.change()
 	f.cards[href] = data
 	f.written++
 	return nil
@@ -92,6 +109,7 @@ func newSyncTest(t *testing.T) syncTest {
 		"/book/3.vcf": vcard("Familie", "X-ADDRESSBOOKSERVER-KIND:group\n"),
 	}}
 	test := syncTest{T: t, source: source, syncer: NewSyncer(st, source), store: st}
+	test.syncer.pause = 0
 	test.sync()
 	return test
 }
