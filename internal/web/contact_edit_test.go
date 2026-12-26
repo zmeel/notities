@@ -148,3 +148,26 @@ func TestDeleteAndRestoreContact(t *testing.T) {
 		t.Error("the contact is not back")
 	}
 }
+
+// twoBooks is a server with an address book that cannot be changed.
+type twoBooks struct{ fakeBook }
+
+func (twoBooks) AddressBooks(context.Context) ([]dav.Book, error) {
+	return []dav.Book{{Href: "/book/", Name: "Team"}, {Href: "/mine/", Name: "Privé"}}, nil
+}
+
+func (twoBooks) Delete(context.Context, string, string) error { return dav.ErrReadOnly }
+
+func TestRefusedDeleteNamesTheAddressBook(t *testing.T) {
+	book := twoBooks{fakeBook{sanneHref: "BEGIN:VCARD\nFN:Sanne\nN:Sanne;;;;\nEND:VCARD\n"}}
+	app := loggedIn(t, func(cfg *Config, st *store.Store) { cfg.Contacts = contacts.NewSyncer(st, book) })
+	app.post("/contacts/sync", nil)
+	contact, err := app.store.ContactByHref(context.Background(), sanneHref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, body := app.get(noteURL(contact.NoteID))
+	expectPage(t, status, body, http.StatusOK, "Staat in het adresboek Team in Synology")
+	status, body = app.post(noteURL(contact.NoteID)+"/delete", nil)
+	expectPage(t, status, body, http.StatusOK, "Dit contact staat in het adresboek Team. Synology weigert daar deze wijziging")
+}

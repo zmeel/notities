@@ -104,7 +104,7 @@ func writeError(method string, res *http.Response) error {
 	case code == http.StatusUnauthorized:
 		return ErrLogin
 	case code == http.StatusForbidden, code == http.StatusMethodNotAllowed:
-		return ErrReadOnly
+		return fmt.Errorf("%w: %s gives %s", ErrReadOnly, method, res.Status)
 	case code == http.StatusNotFound, code == http.StatusGone:
 		return ErrGone
 	case code == http.StatusPreconditionFailed:

@@ -333,7 +333,17 @@ func serverProblem(err error) string {
 	case errors.Is(err, dav.ErrGone):
 		return "Dit contact staat niet meer in Synology. Klik bij Contacten op Nu bijwerken."
 	case errors.Is(err, dav.ErrReadOnly):
-		return "Synology laat deze gebruiker het adresboek alleen lezen. Er is niets gewijzigd."
+		return readOnlyProblem(err)
 	}
 	return "Opslaan is niet gelukt. " + syncProblem(err, "NOTITIES_CONTACTS")
+}
+
+// readOnlyProblem names the address book: an account can have several, and
+// not be allowed to change them all.
+func readOnlyProblem(err error) string {
+	var refused *contacts.ReadOnlyError
+	if !errors.As(err, &refused) || refused.Book == "" {
+		return "Synology laat deze gebruiker het adresboek alleen lezen. Er is niets gewijzigd."
+	}
+	return "Dit contact staat in het adresboek " + refused.Book + ". Synology weigert daar deze wijziging. Er is niets gewijzigd."
 }

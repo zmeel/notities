@@ -47,6 +47,17 @@ type Status struct {
 	Err     error     // why the latest one failed; nil when it worked
 }
 
+// BookName is the name of the address book a contact is in; empty when it is
+// not known.
+func (s Status) BookName(href string) string {
+	for _, book := range s.Books {
+		if book.Href == bookOf(href) {
+			return book.Name
+		}
+	}
+	return ""
+}
+
 // Syncer copies the contacts of a server into notes, and writes changes made
 // in Notities to the server.
 type Syncer struct {

@@ -952,6 +952,8 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Vóór een wijziging of verwijdering bewaart Notities het contact, met foto, in
   `contact_versions` (de laatste 20). Bij **Geschiedenis** is dat terug te zetten, ook na
   verwijderen.
+- Zijn er meer adresboeken, dan staat bij een contact in welk adresboek het staat. Weigert
+  Synology een wijziging, dan noemt de melding dat adresboek.
 - **Nieuw contact** staat boven de lijst. Zijn er meer adresboeken, dan kiest de gebruiker.
 - Nieuwe contacten komen in het onderwerp **Contacten**, dat Notities zelf maakt. Hernoemen
   en verplaatsen mag. Is het verwijderd, dan komt er een nieuw en gaan contacten zonder

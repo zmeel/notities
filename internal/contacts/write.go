@@ -7,6 +7,7 @@ import (
 	"path"
 	"reflect"
 	"slices"
+	"strconv"
 
 	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/store"
@@ -20,6 +21,27 @@ var (
 
 	errUID = errors.New("the id of the new contact is not a UUID")
 )
+
+// ReadOnlyError says in which address book a change was refused.
+type ReadOnlyError struct {
+	Book string // its name; can be empty
+	err  error
+}
+
+func (e *ReadOnlyError) Error() string {
+	return "address book " + strconv.Quote(e.Book) + ": " + e.err.Error()
+}
+
+// Unwrap returns the answer of the server.
+func (e *ReadOnlyError) Unwrap() error { return e.err }
+
+// refused adds the address book to an error about one that is read-only.
+func (s *Syncer) refused(href string, err error) error {
+	if !errors.Is(err, dav.ErrReadOnly) {
+		return err
+	}
+	return &ReadOnlyError{Book: s.Status().BookName(href), err: err}
+}
 
 // Save writes the form to the server. The form was made from the vCard with
 // this fingerprint; when the contact has changed since, nothing is written,
@@ -74,7 +96,7 @@ func (s *Syncer) replace(ctx context.Context, contact store.Contact, current dav
 		return err
 	}
 	if err := s.source.Replace(ctx, contact.Href, current.ETag, changed); err != nil {
-		return err
+		return s.refused(contact.Href, err)
 	}
 	return s.readBack(ctx, contact.Href, current.ETag, changed)
 }
@@ -170,7 +192,7 @@ func sameDetails(a, b string) bool {
 // create writes a new contact and saves it here.
 func (s *Syncer) create(ctx context.Context, href, data string) error {
 	if err := s.source.Create(ctx, href, data); err != nil {
-		return err
+		return s.refused(href, err)
 	}
 	return s.readBack(ctx, href, "", data)
 }
@@ -188,7 +210,7 @@ func (s *Syncer) Delete(ctx context.Context, noteID int64) error {
 		return err
 	}
 	if err := s.source.Delete(ctx, contact.Href, current.ETag); err != nil {
-		return err
+		return s.refused(contact.Href, err)
 	}
 	return s.store.DropContacts(ctx, []string{contact.Href})
 }

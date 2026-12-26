@@ -18,7 +18,8 @@ type contactView struct {
 	Initials string
 	About    string // the job and the company
 	Rows     []contactRow
-	Gone     bool // no longer on the server
+	Book     string // the address book; empty when there is only one
+	Gone     bool   // no longer on the server
 	NoteID   int64
 }
 
@@ -45,7 +46,18 @@ func (s *Server) contactView(ctx context.Context, noteID int64) (*contactView, e
 	for _, field := range details.Fields {
 		view.Rows = append(view.Rows, newContactRow(field))
 	}
+	if status := s.contactStatus(); len(status.Books) > 1 && !contact.Gone {
+		view.Book = status.BookName(contact.Href)
+	}
 	return view, nil
+}
+
+// contactStatus is the state of the sync; empty when there is no server.
+func (s *Server) contactStatus() contacts.Status {
+	if s.cfg.Contacts == nil {
+		return contacts.Status{}
+	}
+	return s.cfg.Contacts.Status()
 }
 
 func newContactRow(field contacts.Field) contactRow {
