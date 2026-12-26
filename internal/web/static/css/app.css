@@ -740,7 +740,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .select-all { display: flex; gap: 0.45rem; align-items: center; margin-right: 0.5rem; font-weight: 500; }
 .selected-count { color: var(--color-muted); }
 .move-label { color: var(--color-muted); }
-.move-bar select { flex: 1 1 12rem; max-width: 18rem; }
+.move-bar { min-width: 0; } /* a fieldset is otherwise as wide as the longest topic name */
+.move-bar select { flex: 1 1 12rem; min-width: 0; max-width: 18rem; }
 .move-bar input[type="text"] { flex: 1 1 10rem; max-width: 14rem; }
 
 /* Below the note cards of a topic the bar sits at the end of the page. */
@@ -1007,7 +1008,8 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
    wrap, so a missing panel or a narrow screen needs no extra rules. */
 
 .portal-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
-.tabs + .portal-row, .tabs + .panel { margin-top: 1.25rem; }
+.tabs + .panel { margin-top: 1.25rem; }
+.view > .tabs:has(+ .portal-row) { margin-bottom: 1.25rem; } /* also when the first row is empty and hidden */
 .portal-row:not(:has(> *)) { display: none; } /* every panel in it was empty */
 .panel {
   flex: 1 1 17rem; min-width: 0;
@@ -1740,3 +1742,162 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .style-veldgids .toc a[aria-current="true"] { border-left-color: var(--accent); }
 .style-veldgids :is(.properties > summary, .properties dt) { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .style-veldgids .properties[open] > summary::before { border-left-color: var(--accent); }
+
+/* The style Veldglas: Veldgids seen through glass. Three layers: a map with
+   soft natural colours, notes on paper, and glass for what stays in place.
+   It comes on top of Veldgids, so letters, titles and the accent are the same. */
+
+html.style-veldglas {
+  --color-bg: light-dark(#ffffff, #1b1a16);      /* paper; also fields and menus */
+  --color-link: light-dark(#9a2804, #ff8a63);
+  --color-muted: light-dark(#3d3a2b, #b9b3a0);   /* darker than Veldgids: it also lies on glass */
+  --color-hairline: light-dark(rgb(40 34 12 / 0.2), rgb(236 231 216 / 0.13));
+  --color-border: light-dark(rgb(40 34 12 / 0.48), rgb(236 231 216 / 0.28));
+  --color-soft: light-dark(#faf7ee, #24231d);
+  --color-hover: light-dark(rgb(60 52 24 / 0.08), rgb(236 231 216 / 0.1));
+  --color-panel-mint: var(--color-bg);
+  --color-panel-beige: var(--color-bg);
+  --color-panel-lavender: var(--color-bg);
+  --color-panel-olive: var(--color-bg);
+  --color-panel-sky: var(--color-bg);
+
+  --map: light-dark(#fcf9f1, #11120e);
+  --map-moss: light-dark(#f5f6ea, #2a4020);
+  --map-water: light-dark(#f1f5f2, #143f49);
+  --map-clay: light-dark(#fcf2e8, #57270f);
+  --map-ochre: light-dark(#fbf5e4, #43350f);
+  --map-line: light-dark(rgb(98 72 24 / 0.29), rgb(236 222 180 / 0.15));
+
+  --glass: light-dark(rgb(255 253 246 / 0.6), rgb(38 37 30 / 0.6));
+  /* Light falls from the upper left, so that edge is the brightest. */
+  --glass-edge:
+    inset 1.5px 1.5px 1px -0.5px light-dark(rgb(255 255 255 / 0.95), rgb(255 248 225 / 0.36)),
+    inset -1px -1px 1px -0.5px light-dark(rgb(255 255 255 / 0.7), rgb(255 248 225 / 0.14)),
+    0 0 0 1px light-dark(rgb(40 34 12 / 0.2), rgb(0 0 0 / 0.5));
+  --lift: 0 10px 30px light-dark(rgb(70 52 14 / 0.2), rgb(0 0 0 / 0.45));
+  --lift-paper: 0 0 0 1px light-dark(rgb(70 52 14 / 0.1), transparent), 0 1px 3px light-dark(rgb(50 38 8 / 0.3), rgb(0 0 0 / 0.5)), 0 12px 32px light-dark(rgb(70 52 14 / 0.13), rgb(0 0 0 / 0.3));
+
+  --radius-scale: 1.3;
+  --sidebar-width: 17rem;
+  --page-padding: max(4vw, 3rem);
+  --sheet-inset: calc(var(--page-padding) - 2rem); /* how far the paper sticks out beside the text */
+}
+
+/* The map. Both layers are fixed, so the notes move over it. */
+.style-veldglas body { background: var(--map); }
+.style-veldglas body::before, .style-veldglas body::after { content: ""; position: fixed; z-index: -1; inset: 0; height: auto; pointer-events: none; }
+.style-veldglas body::before {
+  background:
+    radial-gradient(46rem 40rem at 2% 18%, var(--map-moss), transparent 72%),
+    radial-gradient(44rem 34rem at 98% 2%, var(--map-water), transparent 72%),
+    radial-gradient(46rem 38rem at 92% 100%, var(--map-clay), transparent 72%),
+    radial-gradient(40rem 32rem at 22% 104%, var(--map-ochre), transparent 72%);
+}
+.style-veldglas body::after { background: var(--map-line); mask: url("../img/contours.svg") center / cover no-repeat; }
+
+/* Glass */
+.style-veldglas :is(.sidebar, .menu-button, .move-bar, .toc, .flash),
+.style-veldglas .theme-toggle .icon-button,
+.style-veldglas .search input[type="search"],
+.style-veldglas .view:has(.portal-row, .subtopic-panels, .note-cards) > .tabs {
+  border: 0;
+  background: var(--glass);
+  box-shadow: var(--glass-edge), var(--lift);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+}
+
+.style-veldglas .topbar { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Text that scrolls away blurs more and more behind the search field. */
+.style-veldglas .topbar::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -0.75rem;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.style-veldglas .search input[type="search"] { border-radius: 999px; }
+.style-veldglas .search input[type="search"]:focus { background: var(--color-bg); box-shadow: 0 0 0 2px var(--color-link), var(--lift); }
+.style-veldglas .search .icon { z-index: 1; } /* the glass field would cover it */
+.style-veldglas .search kbd { background: none; }
+.style-veldglas .quick-panel { border-radius: var(--radius-large); }
+
+/* The controls are round, the paper is only softened. */
+.style-veldglas :is(.button, .icon-button, .menu-button, .tab-action) { border-radius: 999px; }
+.style-veldglas .button:not(.primary, .danger) { background: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.07)); }
+
+/* The sidebar floats beside the page. */
+.style-veldglas .sidebar { border-radius: 1.6rem; }
+.style-veldglas :is(.menu, .tree, .sidebar-foot) a[aria-current="page"] {
+  background: linear-gradient(var(--accent), var(--accent)) 0 50% / 3px 1.1rem no-repeat, light-dark(rgb(255 255 255 / 0.8), rgb(255 248 225 / 0.13));
+  box-shadow: 0 1px 4px light-dark(rgb(70 58 20 / 0.16), rgb(0 0 0 / 0.3));
+}
+@media (min-width: 781px) {
+  .style-veldglas .sidebar {
+    top: 0.75rem; margin: 0.75rem 0 0.75rem 0.75rem;
+    height: calc(100vh - 1.5rem); height: calc(100dvh - 1.5rem);
+  }
+}
+
+/* Paper: pages with running text lie on one sheet, the others on cards. */
+.style-veldglas .view { position: relative; isolation: isolate; padding-top: 1.25rem; padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+.style-veldglas .view:not(:has(.portal-row, .subtopic-panels, .note-cards))::before {
+  content: ""; position: absolute; z-index: -1; inset: 0.25rem var(--sheet-inset) 2rem;
+  border-radius: 1.6rem; background: var(--color-bg); box-shadow: var(--lift-paper);
+}
+.style-veldglas .view:has(.subtopic-panels, .note-cards) .contact-list { background: var(--color-bg); } /* names stay clear of the lines */
+.style-veldglas :is(.panel, .note-card, .login-card) { border-color: transparent; border-radius: var(--radius-large); background: var(--color-bg); box-shadow: var(--lift-paper); }
+
+.style-veldglas .tabs { margin-bottom: 0.5rem; border-bottom-color: transparent; }
+.style-veldglas .tab { min-height: 2.25rem; margin-bottom: 0.25rem; border: 0; border-radius: 999px; padding-inline: 0.9rem; }
+.style-veldglas .tab[aria-current="page"] { background: var(--color-hover); }
+.style-veldglas a.tab:not([aria-current]):hover { background: var(--color-hover); }
+
+/* Tabs straight on the map get a pane of their own. */
+.style-veldglas .view:has(.portal-row, .subtopic-panels, .note-cards) > .tabs { align-items: center; padding: 0.3rem 0.35rem; border-radius: 999px; overflow: visible; }
+.style-veldglas .view:has(.portal-row, .subtopic-panels, .note-cards) > .tabs .tab { margin: 0; }
+.style-veldglas .view:has(.portal-row) > .tabs { width: fit-content; }
+.style-veldglas .view:has(.subtopic-panels, .note-cards) > .tabs > span.tab:first-child { padding-left: 0.9rem; }
+.style-veldglas .view:has(.subtopic-panels, .note-cards) > .up-link { position: relative; z-index: 1; padding-left: 0.9rem; }
+
+/* Small text straight on the map: grey would be too light over a contour line. */
+.style-veldglas .view:has(.portal-row, .subtopic-panels, .note-cards) :is(.breadcrumb, .breadcrumb a, .up-link, .tab, .section-heading > a, .portal-row ~ .empty) { color: var(--color-text); }
+.style-veldglas .section-heading > a { text-decoration: underline 2px var(--accent); text-underline-offset: 0.2em; }
+
+/* The contents hang beside the sheet, on the map. */
+@media (min-width: 1101px) {
+  .style-veldglas .view:has(.note-layout.has-toc)::before { right: calc(var(--page-padding) + var(--toc-width) + var(--toc-gap) - 2rem); }
+  .style-veldglas .view:has(.note-layout.has-toc) > :not(.note-layout) { margin-right: calc(var(--toc-width) + var(--toc-gap)); }
+}
+.style-veldglas .toc { padding: 1rem 1.1rem; border-radius: 1.3rem; }
+
+.style-veldglas .page-title { font-size: clamp(2.1rem, 4.4vw, 3.1rem); }
+.style-veldglas .markdown blockquote { border-radius: 0; }
+
+.style-veldglas .fab { box-shadow: inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.55), 0 8px 22px light-dark(rgb(140 40 8 / 0.35), rgb(0 0 0 / 0.5)); }
+
+@media (max-width: 780px) {
+  html.style-veldglas { --page-padding: 1.2rem; --sheet-inset: 0.35rem; }
+  .style-veldglas .topbar { padding-inline: 0.75rem; }
+  .style-veldglas.js .sidebar { transform: translateX(-110%); }
+  .style-veldglas.js .menu-open .sidebar { transform: none; }
+  .style-veldglas.js .sidebar { inset: 0.5rem auto 0.5rem 0.5rem; height: auto; border: 0; --glass: light-dark(rgb(255 253 246 / 0.8), rgb(38 37 30 / 0.84)); }
+  .style-veldglas .view:has(> .tabs) > .up-link { border: 0; }
+  /* The arrow up, the tabs and "⋯" together just fit on the smallest phones. */
+  .style-veldglas .view:has(.subtopic-panels, .note-cards) > .up-link { padding-left: 0; }
+  .style-veldglas .view:has(.subtopic-panels, .note-cards) > .tabs .tab { padding-inline: 0.5rem; }
+  .style-veldglas .view:has(.subtopic-panels, .note-cards) > .tabs .tab-menu { margin-left: 0; }
+  .style-veldglas .toc { background: var(--color-soft); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .style-veldglas .scrim { background: rgb(20 18 8 / 0.28); }
+  .style-veldglas .editor-actions {
+    border: 0; background: var(--glass); box-shadow: var(--glass-edge), var(--lift);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
+  }
+  .style-veldglas .editor-actions { left: 0.5rem; right: 0.5rem; bottom: calc(var(--keyboard-offset, 0px) + 0.5rem); border-radius: 1.6rem; }
+}
+
+/* Who asks for less transparency, or has a browser without it, gets solid panes. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.style-veldglas { --glass: var(--color-bg); --map-line: transparent; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.style-veldglas { --glass: var(--color-bg); }
+}

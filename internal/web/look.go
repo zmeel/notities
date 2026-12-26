@@ -88,6 +88,10 @@ func lookFrom(values func(name string) string, name func(lookSetting) string) lo
 func (l look) classes() string {
 	var classes []string
 	for _, setting := range lookSettings() {
+		if setting.Class == styleClass {
+			classes = append(classes, styleClasses(l[styleClass])...)
+			continue
+		}
 		classes = append(classes, setting.Class+"-"+l[setting.Class])
 	}
 	return strings.Join(classes, " ")

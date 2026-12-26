@@ -22,6 +22,17 @@ func TestStyleVeldgidsOnEveryPage(t *testing.T) {
 	}
 }
 
+func TestStyleVeldglasComesOnTopOfVeldgids(t *testing.T) {
+	app := loggedIn(t)
+	status, body := app.post("/settings", url.Values{"preview": {"3"}, "style": {"veldglas"}})
+	expectPage(t, status, body, http.StatusOK, `value="veldglas" checked`)
+	_, body = app.get("/login")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `class="style-veldgids style-veldglas `,
+		`content="#fcf9f1"`, `content="#11120e"`, "fonts/newsreader.woff2")
+	status, body = app.get("/static/img/contours.svg")
+	expectPage(t, status, body, http.StatusOK, "<svg")
+}
+
 func TestStandardStyleLoadsOneFont(t *testing.T) {
 	_, body := loggedIn(t).get("/")
 	expectPage(t, http.StatusOK, body, http.StatusOK, `class="style-standard `, `content="#ffffff"`)
@@ -36,9 +47,9 @@ func TestWindowColoursMatchStylesheet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, style := range []string{styleStandard, styleVeldgids} {
+	for style, variable := range map[string]string{styleStandard: "--color-bg", styleVeldgids: "--color-bg", styleVeldglas: "--map"} {
 		p := &page{Look: look{styleClass: style}}
-		if want := "--color-bg: light-dark(" + p.LightColor() + ", " + p.DarkColor() + ");"; !strings.Contains(string(css), want) {
+		if want := variable + ": light-dark(" + p.LightColor() + ", " + p.DarkColor() + ");"; !strings.Contains(string(css), want) {
 			t.Errorf("app.css has no %q for style %s", want, style)
 		}
 	}

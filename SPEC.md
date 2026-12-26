@@ -662,7 +662,7 @@ De vlakken:
     en grootte van foto's (Klein · Normaal · Groot · Volle breedte, zie 4.16).
     De keuze wordt een class op `<html>` (zoals `leading-loose`); de CSS bepaalt wat die
     doet, zodat er geen opmaak in de templates staat.
-  - **Stijl**: Standaard · Veldgids (zie 8). Ook een class op `<html>` (`style-veldgids`),
+  - **Stijl**: Standaard · Veldgids · Veldglas (zie 8). Ook een class op `<html>` (`style-veldgids`),
     dus alle andere keuzes blijven werken en gaan voor op de stijl. Geldt op elk
     apparaat en ook op de inlogpagina. Een losse notitie heeft geen eigen stijl.
   - **Thema**: Zoals het apparaat (standaard) · Licht · Donker. Dezelfde keuze als de
@@ -1206,6 +1206,13 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
   dezelfde. De stijl is vooral een tweede set waarden voor de variabelen in `app.css`;
   `--radius-scale: 0` maakt alle hoeken recht. De browser laadt alleen de lettertypes
   van de gekozen stijl.
+- **Stijl Veldglas** (te kiezen bij Instellingen) ligt bovenop Veldgids; `<html>` krijgt beide
+  classes. Drie lagen: een landkaart in heel licht crème met hoogtelijnen (vast, de pagina
+  schuift erover), notities en vakken op bijna dekkend papier, en doorzichtig glas voor wat
+  blijft staan: zijbalk, zoekveld, ronde knoppen, inhoudsopgave en tabbladen. De hoogtelijnen
+  zijn één masker (`static/img/contours.svg`, een zelfbedacht landschap), dus hun kleur is een
+  variabele. Wie op het apparaat minder transparantie of meer contrast kiest, krijgt dichte
+  vlakken. De kleuren zijn met de gebruiker gekozen: niet wijzigen zonder te vragen.
 - Alle maten, kleuren en lettertypes zijn CSS-variabelen in `:root`, zodat een nieuw
   ontwerp vooral een nieuw CSS-bestand is.
 
@@ -1318,6 +1325,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Afspraken maken, wijzigen en verwijderen vanuit Notities, behalve herhalende en die met genodigden | Wens van de gebruiker. Eerst is op de NAS gemeten dat Synology Calendar een wijziging op zijn plek laat en een verouderde versie weigert. Bij een herhaling is er te kiezen tussen één keer en de hele reeks, en een wijziging bij genodigden kan mail versturen; dat blijft in Synology. |
 | 2026-12-26 | Vak Vandaag bovenaan de hoofdpagina | Wens van de gebruiker. Het leest de kopie die Notities al heeft, dus de hoofdpagina wacht niet op Synology. Een migratie zet het vak in een opgeslagen indeling, zodat verbergen daarna blijft werken. |
 | 2026-12-26 | Keuze per adresboek; Team Contacts staat eerst uit | Wens van de gebruiker. Team Contacts is de lijst van accounts die Synology zelf bijhoudt; verwijderen of wijzigen weigert de server daar. |
+| 2026-12-26 | Derde stijl **Veldglas** als keuze bij Instellingen | Wens van de gebruiker, die het ontwerp in een aparte sessie heeft gekozen. De stijl gebruikt de regels van Veldgids en voegt alleen toe wat anders is, zodat verbeteringen aan Veldgids ook hier gelden. |
 
 ## 10. Open vragen
 
