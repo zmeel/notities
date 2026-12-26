@@ -39,8 +39,8 @@ type contactForm struct {
 	Note        store.Note
 	Fingerprint string // of the details the form was made from
 	Form        contacts.Form
-	UID         string     // of a new contact, so sending the form twice makes one
-	Books       []dav.Book // for a new contact
+	UID         string          // of a new contact, so sending the form twice makes one
+	Books       []contacts.Book // for a new contact
 	Book        string
 	Problem     string
 	Typed       []contacts.Field // what was filled in when someone else was first
@@ -186,7 +186,7 @@ func (s *Server) showContactForm(w http.ResponseWriter, r *http.Request, form co
 	title, topicID := "Contact bewerken", form.Note.TopicID
 	if form.Note.ID == 0 {
 		status := s.cfg.Contacts.Status()
-		title, topicID, form.Books = "Nieuw contact", status.TopicID, status.Books
+		title, topicID, form.Books = "Nieuw contact", status.TopicID, status.ShownBooks()
 		form.path = topicCrumbs(tree, topicID)
 	} else {
 		form.path = noteCrumbs(tree, form.Note)

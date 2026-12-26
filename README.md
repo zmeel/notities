@@ -457,6 +457,9 @@ er iets mis, dan staat daar ook waarom.
   terug, ook als je het contact in Notities had verwijderd.
 - Verwijder je een contact in Synology of op je telefoon, dan verdwijnt het ook hier. Had je
   er in Notities iets aan toegevoegd of gewijzigd, dan gaat de notitie naar het archief.
+- Heb je in Synology meer adresboeken, dan kies je bij **Instellingen** welke je hier ziet.
+  **Team Contacts**, de lijst die Synology zelf maakt van de gebruikers op de NAS, staat eerst
+  uit: daar weigert Synology elke wijziging.
 - Foto's toont Notities niet; je ziet initialen.
 - De gegevens staan ook in de back-ups en in de export van Notities.
 - Het wachtwoord in `.env` geeft toegang tot je DSM-account. Beter is een aparte

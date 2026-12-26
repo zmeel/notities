@@ -171,3 +171,18 @@ func TestRefusedDeleteNamesTheAddressBook(t *testing.T) {
 	status, body = app.post(noteURL(contact.NoteID)+"/delete", nil)
 	expectPage(t, status, body, http.StatusOK, "Dit contact staat in het adresboek Team. Synology weigert daar deze wijziging")
 }
+
+func TestChooseAddressBooks(t *testing.T) {
+	book := twoBooks{fakeBook{sanneHref: "BEGIN:VCARD\nFN:Sanne\nN:Sanne;;;;\nEND:VCARD\n"}}
+	app := loggedIn(t, func(cfg *Config, st *store.Store) { cfg.Contacts = contacts.NewSyncer(st, book) })
+	app.post("/contacts/sync", nil)
+	status, body := app.get("/settings")
+	expectPage(t, status, body, http.StatusOK, "Adresboeken", `value="/book/" checked>Team`, `value="/mine/" checked>Privé`)
+	status, body = app.post("/settings", url.Values{"preview": {"3"}, "choose-books": {"1"}, "book": {"/mine/"}})
+	expectPage(t, status, body, http.StatusOK, "De instellingen zijn opgeslagen.", `value="/book/">Team`, `value="/mine/" checked>Privé`)
+	app.post("/settings", url.Values{"preview": {"3"}}) // a page without the choice leaves it alone
+	_, body = app.get("/settings")
+	expectPage(t, http.StatusOK, body, http.StatusOK, `value="/book/">Team`)
+	status, body = app.post("/settings/reset", nil)
+	expectPage(t, status, body, http.StatusOK, `value="/book/" checked>Team`)
+}

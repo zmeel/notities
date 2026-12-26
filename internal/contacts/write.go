@@ -40,7 +40,7 @@ func (s *Syncer) refused(href string, err error) error {
 	if !errors.Is(err, dav.ErrReadOnly) {
 		return err
 	}
-	return &ReadOnlyError{Book: s.Status().BookName(href), err: err}
+	return &ReadOnlyError{Book: s.Status().BookOf(href).Name, err: err}
 }
 
 // Save writes the form to the server. The form was made from the vCard with
@@ -86,17 +86,30 @@ func (s *Syncer) current(ctx context.Context, noteID int64) (store.Contact, dav.
 // bookOf is the address book a contact is in.
 func bookOf(href string) string { return path.Dir(href) + "/" }
 
+// keeping stores how a contact is, and then changes it on the server. When
+// that is refused there is nothing to undo, so the version goes again.
+func (s *Syncer) keeping(ctx context.Context, contact store.Contact, current dav.Item, change func() error) error {
+	if err := s.store.KeepContactVersion(ctx, contact.NoteID, current.Data); err != nil {
+		return err
+	}
+	err := s.refused(contact.Href, change())
+	if errors.Is(err, dav.ErrReadOnly) {
+		return errors.Join(err, s.store.DropContactVersion(ctx, contact.NoteID, current.Data))
+	}
+	return err
+}
+
 // replace writes a changed contact, after keeping how it was.
 func (s *Syncer) replace(ctx context.Context, contact store.Contact, current dav.Item, changed string) error {
 	same, err := parseCard(current.Data)
 	if err != nil || same.String() == changed {
 		return err
 	}
-	if err := s.store.KeepContactVersion(ctx, contact.NoteID, current.Data); err != nil {
+	err = s.keeping(ctx, contact, current, func() error {
+		return s.source.Replace(ctx, contact.Href, current.ETag, changed)
+	})
+	if err != nil {
 		return err
-	}
-	if err := s.source.Replace(ctx, contact.Href, current.ETag, changed); err != nil {
-		return s.refused(contact.Href, err)
 	}
 	return s.readBack(ctx, contact.Href, current.ETag, changed)
 }
@@ -154,7 +167,7 @@ func (s *Syncer) checkPlace(book, uid string) error {
 	if !dav.IsUID(uid) {
 		return errUID
 	}
-	if !slices.ContainsFunc(s.Status().Books, func(b dav.Book) bool { return b.Href == book }) {
+	if !slices.ContainsFunc(s.Status().ShownBooks(), func(b Book) bool { return b.Href == book }) {
 		return dav.ErrNoBooks
 	}
 	return nil
@@ -206,11 +219,11 @@ func (s *Syncer) Delete(ctx context.Context, noteID int64) error {
 	if err != nil {
 		return err
 	}
-	if err := s.store.KeepContactVersion(ctx, noteID, current.Data); err != nil {
+	err = s.keeping(ctx, contact, current, func() error {
+		return s.source.Delete(ctx, contact.Href, current.ETag)
+	})
+	if err != nil {
 		return err
-	}
-	if err := s.source.Delete(ctx, contact.Href, current.ETag); err != nil {
-		return s.refused(contact.Href, err)
 	}
 	return s.store.DropContacts(ctx, []string{contact.Href})
 }

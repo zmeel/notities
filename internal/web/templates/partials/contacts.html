@@ -11,7 +11,8 @@
 
 {{/* What the server knows about a contact. */}}
 {{define "contact-details"}}
-{{if .Gone}}<p class="hint">Dit contact staat niet meer in Synology Contacts. De notitie is bewaard. Bij <a href="/notes/{{.NoteID}}/history">Geschiedenis</a> staan eventuele eerdere gegevens, die je kunt terugzetten.</p>{{end}}
+{{if and .Gone .Book.Hidden}}<p class="hint">Dit contact hoort bij het adresboek {{.Book.Name}}, dat Notities niet toont. De notitie is bewaard. Bij <a href="/settings">Instellingen</a> kun je dat adresboek weer tonen.</p>
+{{else if .Gone}}<p class="hint">Dit contact staat niet meer in Synology Contacts. De notitie is bewaard. Bij <a href="/notes/{{.NoteID}}/history">Geschiedenis</a> staan eventuele eerdere gegevens, die je kunt terugzetten.</p>{{end}}
 {{with .Rows}}
 <dl class="contact-details">
   {{range .}}
@@ -22,7 +23,7 @@
   {{end}}
 </dl>
 {{end}}
-{{with .Book}}<p class="hint">Staat in het adresboek {{.}} in Synology.</p>{{end}}
+{{if and .Book.Name (not .Gone)}}<p class="hint">Staat in het adresboek {{.Book.Name}} in Synology.</p>{{end}}
 {{end}}
 
 {{/* The contacts in a topic, by name, with a filter on tags. */}}

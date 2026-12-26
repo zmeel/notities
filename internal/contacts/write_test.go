@@ -194,4 +194,7 @@ func TestRefusedChangeLeavesTheNote(t *testing.T) {
 	if test.note("Anna Bedacht", false).ID != id {
 		t.Error("the note changed")
 	}
+	if versions := test.versions(id); len(versions) != 0 {
+		t.Errorf("%d versions of a contact that did not change", len(versions))
+	}
 }

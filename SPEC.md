@@ -153,7 +153,7 @@ notities van soort `month`.
 
 | Kolom | Type | Toelichting |
 |---|---|---|
-| `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `text_size`, `page_width` of `note_width`. |
+| `key` | TEXT PK | Naam van de instelling: `home_layout`, `preview_seconds`, `line_height`, `text_size`, `page_width`, `note_width` of `contacts_hidden_books`. |
 | `value` | TEXT | De gekozen waarde. De indeling van de hoofdpagina is bijvoorbeeld `today;topics,recent,about;pinned,tasks;security,image`: rijen gescheiden door `;`, vlakken door `,`. |
 
 ### notes_fts
@@ -929,7 +929,7 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   kwartier de contacten op via CardDAV, of meteen met **Nu bijwerken**. Synology blijft de
   bron.
 - Het adres mag dat van een adresboek of van het account zijn; in het laatste geval neemt
-  Notities alle adresboeken. Alleen contacten met een andere ETag worden opgehaald. Groepen
+  Notities alle adresboeken die bij Instellingen aan staan. Alleen contacten met een andere ETag worden opgehaald. Groepen
   worden overgeslagen, foto's niet bewaard.
 - Elk contact is een notitie van de soort `contact`. De titel is de naam; de gegevens staan
   in de tabel `contacts`; de tekst van de notitie is van de gebruiker en gaat niet naar
@@ -954,6 +954,9 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   verwijderen.
 - Zijn er meer adresboeken, dan staat bij een contact in welk adresboek het staat. Weigert
   Synology een wijziging, dan noemt de melding dat adresboek.
+- Bij meer dan een adresboek toont **Instellingen** een keuze per adresboek (`contacts_hidden_books`).
+  Zonder keuze is alleen **Team Contacts** uit. Contacten uit een adresboek dat uit gaat, worden
+  behandeld als contacten die niet meer in Synology staan; aanzetten haalt ze terug.
 - **Nieuw contact** staat boven de lijst. Zijn er meer adresboeken, dan kiest de gebruiker.
 - Nieuwe contacten komen in het onderwerp **Contacten**, dat Notities zelf maakt. Hernoemen
   en verplaatsen mag. Is het verwijderd, dan komt er een nieuw en gaan contacten zonder
@@ -1314,6 +1317,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Herhalende afspraken rekent Notities zelf uit | Of Synology dat zelf kan doen is niet zeker, en zo komt er geen externe package bij. De uitkomst is met 15.000 willekeurige regels vergeleken met python-dateutil. |
 | 2026-12-26 | Afspraken maken, wijzigen en verwijderen vanuit Notities, behalve herhalende en die met genodigden | Wens van de gebruiker. Eerst is op de NAS gemeten dat Synology Calendar een wijziging op zijn plek laat en een verouderde versie weigert. Bij een herhaling is er te kiezen tussen één keer en de hele reeks, en een wijziging bij genodigden kan mail versturen; dat blijft in Synology. |
 | 2026-12-26 | Vak Vandaag bovenaan de hoofdpagina | Wens van de gebruiker. Het leest de kopie die Notities al heeft, dus de hoofdpagina wacht niet op Synology. Een migratie zet het vak in een opgeslagen indeling, zodat verbergen daarna blijft werken. |
+| 2026-12-26 | Keuze per adresboek; Team Contacts staat eerst uit | Wens van de gebruiker. Team Contacts is de lijst van accounts die Synology zelf bijhoudt; verwijderen of wijzigen weigert de server daar. |
 
 ## 10. Open vragen
 

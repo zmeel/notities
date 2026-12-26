@@ -41,21 +41,10 @@ type Source interface {
 
 // Status is how the last sync went.
 type Status struct {
-	Books   []dav.Book
+	Books   []Book
 	TopicID int64     // the topic with the contacts; 0 before the first sync
 	Last    time.Time // the last sync that worked; zero when none did
 	Err     error     // why the latest one failed; nil when it worked
-}
-
-// BookName is the name of the address book a contact is in; empty when it is
-// not known.
-func (s Status) BookName(href string) string {
-	for _, book := range s.Books {
-		if book.Href == bookOf(href) {
-			return book.Name
-		}
-	}
-	return ""
 }
 
 // Syncer copies the contacts of a server into notes, and writes changes made
@@ -126,38 +115,26 @@ type changes struct {
 }
 
 // copyChanges fetches the contacts that are new or changed, and lets go of
-// those that are no longer on the server.
+// those that are no longer on the server, or in an address book that is hidden.
 func (s *Syncer) copyChanges(ctx context.Context, topicID int64) error {
 	known, err := s.store.ContactETags(ctx)
 	if err != nil {
 		return err
 	}
-	books, err := s.books(ctx)
+	status, err := s.books(ctx)
 	if err != nil {
 		return err
 	}
 	c := changes{topicID: topicID, known: known, present: map[string]string{}}
-	for _, book := range books {
+	for _, book := range status.ShownBooks() {
 		if err := s.copyBook(ctx, c, book.Href); err != nil {
 			return err
 		}
 	}
-	if len(c.present) == 0 && len(known) > 0 {
+	if len(c.present) == 0 && status.expects(known) {
 		return errEmpty
 	}
 	return s.dropMissing(ctx, c)
-}
-
-// books finds the address books, and remembers them for new contacts.
-func (s *Syncer) books(ctx context.Context) ([]dav.Book, error) {
-	books, err := s.source.AddressBooks(ctx)
-	if err != nil {
-		return nil, err
-	}
-	s.lock.Lock()
-	defer s.lock.Unlock()
-	s.status.Books = books
-	return books, nil
 }
 
 // copyBook saves the changed contacts of one address book.

@@ -3,10 +3,13 @@ package web
 import (
 	"cmp"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/zmeel/notities/internal/contacts"
 )
 
 // unplaced is the place given to a panel whose place was left empty, so it
@@ -23,6 +26,7 @@ type settingsPage struct {
 	Looks          []lookChoice
 	Theme          string // chosen on this device; "" follows the device
 	Themes         []lookOption
+	Books          []contacts.Book // to show or hide; empty when there is nothing to choose
 	Error          string
 }
 
@@ -50,7 +54,14 @@ func (s *Server) showSettings(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, "settings", "Instellingen", newSettingsPage(settings, themeFrom(r)))
+	s.showSettingsPage(w, r, newSettingsPage(settings, themeFrom(r)))
+}
+
+func (s *Server) showSettingsPage(w http.ResponseWriter, r *http.Request, page settingsPage) {
+	if books := s.contactStatus().Books; len(books) > 1 {
+		page.Books = books
+	}
+	s.render(w, r, "settings", "Instellingen", page)
 }
 
 func newSettingsPage(settings appSettings, theme string) settingsPage {
@@ -85,24 +96,39 @@ func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request) {
 	if problem != "" {
 		page := newSettingsPage(settings, r.FormValue("theme"))
 		page.Error = problem
-		s.render(w, r, "settings", "Instellingen", page)
+		s.showSettingsPage(w, r, page)
 		return
 	}
 	s.setTheme(w, r.FormValue("theme"))
-	s.storeSettings(w, r, settings, "De instellingen zijn opgeslagen.")
+	books := func() error { return nil }
+	if s.cfg.Contacts != nil && r.FormValue("choose-books") != "" {
+		books = func() error { return s.cfg.Contacts.ShowBooks(r.Context(), r.Form["book"]) }
+	}
+	s.storeSettings(w, r, settings, books, "De instellingen zijn opgeslagen.")
 }
 
 func (s *Server) resetSettings(w http.ResponseWriter, r *http.Request) {
 	s.setTheme(w, "")
-	s.storeSettings(w, r, defaultSettings(), "De standaardinstellingen zijn teruggezet.")
+	books := func() error { return nil }
+	if s.cfg.Contacts != nil {
+		books = func() error { return s.cfg.Contacts.ResetBooks(r.Context()) }
+	}
+	s.storeSettings(w, r, defaultSettings(), books, "De standaardinstellingen zijn teruggezet.")
 }
 
-func (s *Server) storeSettings(w http.ResponseWriter, r *http.Request, settings appSettings, message string) {
+// storeSettings saves the settings, and then the choice of address books: that
+// asks the server for its contacts, which can fail.
+func (s *Server) storeSettings(w http.ResponseWriter, r *http.Request, settings appSettings, books func() error, message string) {
 	if err := s.saveSettings(r.Context(), settings); err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.setFlash(w, message)
+	if err := books(); err != nil {
+		slog.Error("change the address books", "error", err)
+		s.setError(w, message+" Alleen het bijwerken van de contacten is niet gelukt. "+syncProblem(err, "NOTITIES_CONTACTS"))
+	} else {
+		s.setFlash(w, message)
+	}
 	redirect(w, r, "/settings")
 }
 

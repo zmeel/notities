@@ -69,6 +69,23 @@
     {{end}}
   </section>
 
+  {{with $s.Books}}
+  <section class="section">
+    <h2>Contacten</h2>
+    <fieldset class="choice-group">
+      <legend>Adresboeken<small>welke adresboeken uit Synology je in Notities ziet; in Synology verandert er niets</small></legend>
+      <input type="hidden" name="choose-books" value="1">
+      <div class="choices">
+        {{range .}}
+          <label class="choice"><input type="checkbox" name="book" value="{{.Href}}"{{if not .Hidden}} checked{{end}}>{{or .Name "Adresboek zonder naam"}}</label>
+        {{end}}
+      </div>
+    </fieldset>
+    <p class="hint">Zet je een adresboek uit, dan verdwijnen die contacten uit Notities. Schreef je er zelf iets bij,
+      dan gaat de notitie naar het archief. Zet je het weer aan, dan komt alles terug.</p>
+  </section>
+  {{end}}
+
   <section class="section">
     <h2>Schrijven</h2>
     <p class="inline-field">

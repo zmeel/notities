@@ -38,6 +38,16 @@ func (s *Store) KeepContactVersion(ctx context.Context, noteID int64, vcard stri
 	})
 }
 
+// DropContactVersion forgets the version of a contact that is the same as how
+// it still is, because the change did not go through.
+func (s *Store) DropContactVersion(ctx context.Context, noteID int64, vcard string) error {
+	const query = `DELETE FROM contact_versions WHERE note_id = ? AND vcard = ?`
+	if _, err := s.db.ExecContext(ctx, query, noteID, vcard); err != nil {
+		return fmt.Errorf("drop a version of contact %d: %w", noteID, err)
+	}
+	return nil
+}
+
 // ContactVersions returns the earlier versions of a contact, newest first.
 func (s *Store) ContactVersions(ctx context.Context, noteID int64) ([]ContactVersion, error) {
 	const query = `SELECT id, vcard, saved_at FROM contact_versions WHERE note_id = ? ORDER BY id DESC`
