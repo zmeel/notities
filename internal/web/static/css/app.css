@@ -869,6 +869,36 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .look-problem { grid-column: 1 / -1; color: var(--color-danger); }
 .look-problem:empty { display: none; }
 
+/* Contacts: a round with initials, the details as pairs, and the list. */
+
+.contact-heading { display: flex; gap: 1rem; align-items: center; margin: 1.4rem 0 1rem; }
+.contact-heading .page-title { margin: 0; }
+.contact-heading p { margin: 0.15rem 0 0; color: var(--color-muted); }
+.contact-initials {
+  display: grid; place-content: center; flex: none; width: 2.4rem; height: 2.4rem;
+  border-radius: calc(50% * var(--radius-scale)); background: var(--color-link-bg); color: var(--color-link);
+  font: 600 0.9rem var(--font-heading);
+}
+.contact-heading .contact-initials { width: 4rem; height: 4rem; font-size: 1.4rem; }
+.contact-hint { margin: -0.6rem 0 1rem; }
+.contact-details { max-width: var(--note-width); margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: 2.5rem; }
+.contact-details > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid var(--color-hairline); }
+.contact-details dt { color: var(--color-muted); font-size: var(--text-small); padding-top: 0.15rem; overflow-wrap: anywhere; }
+.contact-details dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.contact-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-hairline); border-radius: var(--radius-large); }
+.contact-list li {
+  display: grid; grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 0.9rem; align-items: center; min-height: 3.4rem; padding: 0.45rem 1rem; border-top: 1px solid var(--color-hairline);
+}
+.contact-list li:first-child { border-top: 0; }
+.contact-name { overflow-wrap: anywhere; }
+.contact-name a { color: var(--color-text); font-weight: 600; }
+.contact-name small { display: block; color: var(--color-muted); font-size: var(--text-small); }
+.contact-phone { grid-column: 3; }
+.contact-tags { grid-column: 4; text-align: right; font-size: var(--text-small); }
+.contact-sync .hint { margin: 0 0 0.75rem; }
+.contact-problem { color: var(--color-danger); margin: 0 0 0.4rem; }
+
 /* Home page: coloured panels in rows, like the main page of a wiki. Rows
    wrap, so a missing panel or a narrow screen needs no extra rules. */
 
@@ -1440,6 +1470,8 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
   .tabs > span.tab:first-child:not([aria-current]) { display: none; }
   .search kbd { display: none; }
   .editor-actions { margin-left: 0; }
+  .contact-list li { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: 0.75rem; }
+  .contact-tags { display: none; }
   .tabs .tab { padding-inline: 0.4rem; }
   .panel-scroll { flex: none; height: auto; mask-image: none; } /* panels are stacked: show the whole list */
   .js .topic-index:not(.is-open) .topic-extra { display: none; }

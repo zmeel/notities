@@ -417,6 +417,40 @@ Daarna:
 - Verplaats of hernoem je een foto in Photos, dan is de link in de notitie stuk.
 - De foto's zitten niet in de back-up van Notities, wel in de export (in `bijlagen/`).
 
+## Contacten uit Synology Contacts
+
+Notities kan je contacten uit Synology Contacts tonen, met je eigen tekst, tags, links en
+bijlagen erbij. Notities **leest alleen**: in Synology en op je telefoon verandert niets.
+
+1. Open Synology Contacts, klik bij je adresboek op **⋮**, kies **CardDAV** en kopieer het
+   adres.
+2. Zet in `.env`, met je DSM-naam en wachtwoord. De enkele aanhalingstekens zorgen dat
+   tekens zoals `$` in het wachtwoord goed blijven:
+
+   ```sh
+   NOTITIES_CONTACTS_URL='http://192.168.1.10:5000/...'
+   NOTITIES_CONTACTS_USER='<gebruiker>'
+   NOTITIES_CONTACTS_PASSWORD='<wachtwoord>'
+   ```
+
+   Begint het adres met `https://` en het IP-adres van de NAS? Dan past het certificaat er
+   niet bij. Zet er dan `NOTITIES_CONTACTS_CERT_CHECK=off` bij, maar alleen voor een adres in
+   je eigen netwerk.
+3. Start opnieuw: `sudo docker compose up -d`.
+
+Je contacten staan daarna in het onderwerp **Contacten**, dat Notities zelf maakt. Elk
+kwartier haalt Notities de wijzigingen op, of meteen met **Nu bijwerken** boven de lijst. Gaat
+er iets mis, dan staat daar ook waarom.
+
+- De naam en gegevens wijzig je in Synology of op je telefoon. Je eigen tekst en tags blijven
+  in Notities.
+- Verdwijnt een contact uit Synology, dan verdwijnt het ook hier. Had je er zelf iets aan
+  toegevoegd, dan gaat de notitie naar het archief.
+- Foto's neemt Notities niet over.
+- De gegevens staan ook in de back-ups en in de export van Notities.
+- Het wachtwoord in `.env` geeft toegang tot je DSM-account. Beter is een aparte
+  DSM-gebruiker zonder beheerrechten, met wie je het adresboek deelt.
+
 ## Fail2Ban
 
 Draait Fail2Ban op de NAS, dan schrijft Notities elke ochtend om 06:00 een samenvatting
@@ -501,6 +535,10 @@ golangci-lint run
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | Elke dag controleren op bekende kwetsbaarheden |
 | `NOTITIES_VULN_REPOS` | leeg | Andere apps om te controleren, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, gescheiden door komma's |
 | `NOTITIES_GITHUB_TOKEN` | leeg | Alleen nodig als een van die repo's privé is: alleen-lezen GitHub-token |
+| `NOTITIES_CONTACTS_URL` | leeg | Het CardDAV-adres van Synology Contacts; leeg = geen contacten |
+| `NOTITIES_CONTACTS_USER` | leeg | De DSM-gebruiker voor de contacten |
+| `NOTITIES_CONTACTS_PASSWORD` | leeg | Het wachtwoord van die gebruiker |
+| `NOTITIES_CONTACTS_CERT_CHECK` | `on` | `off` = accepteer het certificaat dat de NAS zelf maakte; alleen voor een adres in je eigen netwerk |
 | `NOTITIES_FAIL2BAN_DIR` | leeg | Alleen in `.env`: de map met `fail2ban.sqlite3` van Fail2Ban; leeg = geen samenvatting |
 | `NOTITIES_FAIL2BAN_WATCH` | leeg | Jails waar één ban al onder **Opvallend** komt in de notitie Fail2Ban, gescheiden door komma's |
 | `TZ` | `Europe/Amsterdam` (in `compose.yaml`) | Tijdzone voor datums en tijden |

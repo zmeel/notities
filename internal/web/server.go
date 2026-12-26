@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/zmeel/notities/internal/contacts"
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/linkpreview"
 	"github.com/zmeel/notities/internal/markdown"
@@ -32,6 +33,10 @@ type Config struct {
 	LinksToken   string   // lets the iPhone shortcut use /api/links; empty turns it off
 	LogTokens    []string // let other apps use /api/log, one token per app; none turns it off
 	PhotosDir    string   // a photo library such as Synology Photos, read-only; empty turns it off
+
+	// Contacts copies the contacts of a server such as Synology Contacts
+	// into notes; nil turns it off.
+	Contacts *contacts.Syncer
 
 	// LinkClient fetches the pages behind saved links. Nil means a client
 	// that only reaches public addresses; tests set one that reaches their

@@ -34,20 +34,58 @@ const searchLimit = 100
 // the notes with that tag; when there are none it counts as a normal word,
 // so results also show while a tag is still being typed.
 func (s *Store) Search(ctx context.Context, query string, topicID int64) ([]SearchResult, error) {
-	match := matchExpression(query)
-	if match == "" {
+	if matchExpression(query) == "" {
 		return nil, nil
 	}
 	tags := markdown.Tags(query)
-	results, err := s.search(ctx, match, topicID, tags)
+	results, err := s.searchAll(ctx, query, topicID, tags)
 	if err != nil || len(results) > 0 || len(tags) == 0 {
 		return results, err
 	}
-	return s.search(ctx, match, topicID, nil)
+	return s.searchAll(ctx, query, topicID, nil)
 }
 
-func (s *Store) search(ctx context.Context, match string, topicID int64, tags []string) ([]SearchResult, error) {
-	sql, args := searchQuery(match, topicID, tags)
+// searchAll searches the notes, and then the details of contacts, such as
+// their phone numbers.
+func (s *Store) searchAll(ctx context.Context, query string, topicID int64, tags []string) ([]SearchResult, error) {
+	results, err := s.search(ctx, noteIndex(), matchExpression(query), topicID, tags)
+	if err != nil {
+		return nil, err
+	}
+	contacts, err := s.search(ctx, contactIndex(), contactMatch(query), topicID, tags)
+	return mergeResults(results, contacts), err
+}
+
+// mergeResults adds the contacts that are not in the results yet. For one
+// that is, a snippet with its details says more than an empty one.
+func mergeResults(results, contacts []SearchResult) []SearchResult {
+	place := make(map[int64]int, len(results))
+	for i, result := range results {
+		place[result.ID] = i
+	}
+	for _, contact := range contacts {
+		i, known := place[contact.ID]
+		if !known {
+			results = append(results, contact)
+		} else if results[i].Snippet == "" {
+			results[i].Snippet = contact.Snippet
+		}
+	}
+	return results
+}
+
+// searchIndex is a full-text table whose rows are notes by id.
+type searchIndex struct {
+	table   string
+	column  int    // the column to take the snippet from
+	weights string // of the columns, for the ranking
+}
+
+// noteIndex holds the notes. Titles weigh five times as much as content.
+func noteIndex() searchIndex { return searchIndex{"notes_fts", 1, "5.0, 1.0"} }
+
+func (s *Store) search(ctx context.Context, index searchIndex, match string, topicID int64, tags []string) ([]SearchResult, error) {
+	sql, args := searchQuery(index, match, topicID, tags)
 	rows, err := s.db.QueryContext(ctx, sql, args...)
 	if err != nil {
 		return nil, fmt.Errorf("search notes: %w", err)
@@ -68,13 +106,9 @@ func scanSearchResults(rows *sql.Rows) ([]SearchResult, error) {
 	return results, rows.Err()
 }
 
-// searchQuery builds the SQL for Search. Titles weigh five times as much as
-// content in the ranking.
-func searchQuery(match string, topicID int64, tags []string) (string, []any) {
-	query := `SELECT ` + qualifiedNoteColumns + `,
-			snippet(notes_fts, 1, char(1), char(2), '…', 20)
-		FROM notes_fts JOIN notes ON notes.id = notes_fts.rowid
-		WHERE notes_fts MATCH ?`
+// searchQuery builds the SQL for searching one index.
+func searchQuery(index searchIndex, match string, topicID int64, tags []string) (string, []any) {
+	query := index.selectNotes()
 	args := []any{match}
 	if topicID != 0 {
 		query += ` AND notes.topic_id IN (
@@ -85,8 +119,15 @@ func searchQuery(match string, topicID int64, tags []string) (string, []any) {
 		args = append(args, topicID)
 	}
 	tagFilter, tagArgs := withTags(tags)
-	query += tagFilter + ` ORDER BY bm25(notes_fts, 5.0, 1.0) LIMIT ?`
+	query += tagFilter + ` ORDER BY bm25(` + index.table + `, ` + index.weights + `) LIMIT ?`
 	return query, append(append(args, tagArgs...), searchLimit)
+}
+
+// selectNotes is the start of the query: the notes that match in the index.
+func (i searchIndex) selectNotes() string {
+	return fmt.Sprintf(`SELECT %s, snippet(%[2]s, %[3]d, char(1), char(2), '…', 20)
+		FROM %[2]s JOIN notes ON notes.id = %[2]s.rowid
+		WHERE %[2]s MATCH ?`, qualifiedNoteColumns, i.table, i.column)
 }
 
 // withTags is the part of the query that asks for every one of the tags.

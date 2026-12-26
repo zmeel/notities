@@ -66,9 +66,10 @@ func queryNotes(ctx context.Context, q querier, query string, args ...any) ([]No
 	return notes, rows.Err()
 }
 
-// RecentNotes returns the most recently changed active notes.
+// RecentNotes returns the most recently changed active notes. Contacts are
+// left out: hundreds can arrive at once.
 func (s *Store) RecentNotes(ctx context.Context, limit int) ([]Note, error) {
-	query := `SELECT ` + noteColumns + ` FROM notes WHERE archived = 0
+	query := `SELECT ` + noteColumns + ` FROM notes WHERE archived = 0 AND kind <> '` + KindContact + `'
 		ORDER BY updated_at DESC, id DESC LIMIT ?`
 	return queryNotes(ctx, s.db, query, limit)
 }

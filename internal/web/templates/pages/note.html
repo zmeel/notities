@@ -2,7 +2,7 @@
 {{$n := .Data.Note}}
 {{template "note-tabs" (noteTabs $n "read")}}
 
-<h1 class="page-title">{{.Data.Title}}</h1>
+{{if .Data.Contact}}{{template "contact-heading" .Data}}{{else}}<h1 class="page-title">{{.Data.Title}}</h1>{{end}}
 {{if or $n.Pinned $n.Archived}}
   <p class="status-line">
     {{if $n.Pinned}}<span class="badge">vastgemaakt</span>{{end}}
@@ -11,9 +11,12 @@
 {{end}}
 
 {{template "properties" .}}
+{{with .Data.Contact}}{{template "contact-details" .}}{{end}}
 
 {{if .Data.Links}}
   {{template "link-note" .Data.Links}}
+{{else if and .Data.Contact (not .Data.HTML) (not .Data.Attachments)}}
+  <p class="empty">Nog geen eigen tekst. <a href="/notes/{{$n.ID}}/edit">Schrijf iets over {{.Data.Title}}</a>.</p>
 {{else}}
 <div class="note-layout" data-note-layout>
   <article class="markdown{{if gt $n.Columns 1}} columns-{{$n.Columns}}{{end}}" data-task-url="/notes/{{$n.ID}}/task">{{.Data.HTML}}</article>

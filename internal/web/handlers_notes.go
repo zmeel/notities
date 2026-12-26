@@ -39,6 +39,7 @@ type noteData struct {
 	InText      []store.Attachment // pictures the text already shows, folded away
 	Links       *linkView          // only for a link note
 	Look        *noteLookForm      // not for a link note
+	Contact     *contactView       // only for a contact
 }
 
 func (s *Server) showNote(w http.ResponseWriter, r *http.Request) {
@@ -65,13 +66,22 @@ func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error
 	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
 	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
 	data.Attachments, data.InText = splitInText(note.Content, attachments)
-	var kindErr error
-	if note.Kind == store.KindLinks {
-		data.Links, kindErr = s.linkView(ctx, note)
-	} else {
-		data.Look, kindErr = s.noteLookForm(ctx, note)
+	return data, errors.Join(err, backlinksErr, attachmentsErr, s.addKindView(ctx, &data))
+}
+
+// addKindView adds what only notes of this kind show.
+func (s *Server) addKindView(ctx context.Context, data *noteData) (err error) {
+	if data.Note.Kind == store.KindLinks {
+		data.Links, err = s.linkView(ctx, data.Note)
+		return err
 	}
-	return data, errors.Join(err, backlinksErr, attachmentsErr, kindErr)
+	if data.Note.Kind == store.KindContact {
+		if data.Contact, err = s.contactView(ctx, data.Note.ID); err != nil {
+			return err
+		}
+	}
+	data.Look, err = s.noteLookForm(ctx, data.Note)
+	return err
 }
 
 // splitInText separates the pictures that the text shows from the other
@@ -221,7 +231,7 @@ func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) 
 
 func (s *Server) deleteNote(w http.ResponseWriter, r *http.Request) {
 	note, ok := s.loadNote(w, r)
-	if !ok {
+	if !ok || s.keepsContact(w, r, note) {
 		return
 	}
 	if err := s.store.DeleteNote(r.Context(), note.ID); err != nil {

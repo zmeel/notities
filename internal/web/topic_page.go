@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"html/template"
+	"slices"
 
 	"github.com/zmeel/notities/internal/store"
 )
@@ -16,6 +17,7 @@ type topicData struct {
 	Description   template.HTML
 	Cards         []noteBlock
 	SubtopicNotes map[int64][]store.Note // by subtopic id
+	Contacts      *contactList           // nil in a topic without contacts
 }
 
 // loadTopicPage reads a topic, its rendered description, its notes and
@@ -37,12 +39,13 @@ func (s *Server) loadTopicPage(ctx context.Context, id int64) (topicData, error)
 }
 
 // noteCards returns the notes directly in a topic, each with the start of
-// its text and its first image.
+// its text and its first image. Contacts have a list of their own.
 func (s *Server) noteCards(ctx context.Context, topicID int64) ([]noteBlock, error) {
 	notes, err := s.store.Notes(ctx, store.NoteFilter{TopicID: topicID})
 	if err != nil {
 		return nil, err
 	}
+	notes = slices.DeleteFunc(notes, isContact)
 	images, err := s.store.FirstImagesInTopic(ctx, topicID)
 	cards := make([]noteBlock, len(notes))
 	for i, note := range notes {

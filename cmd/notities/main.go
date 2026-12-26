@@ -20,6 +20,8 @@ import (
 	"unicode"
 
 	"github.com/zmeel/notities/internal/backup"
+	"github.com/zmeel/notities/internal/carddav"
+	"github.com/zmeel/notities/internal/contacts"
 	"github.com/zmeel/notities/internal/fail2ban"
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/store"
@@ -43,6 +45,7 @@ type config struct {
 	backups int
 	vulns   *vulnConfig // nil: no daily vulnerability check
 	f2b     f2bConfig
+	carddav *carddav.Client // nil: no link with Synology Contacts
 	web     web.Config
 }
 
@@ -70,7 +73,7 @@ func run() error {
 		return err
 	}
 	defer st.Close()
-	startDailyJobs(ctx, st, cfg)
+	cfg.web.Contacts = startJobs(ctx, st, cfg)
 	handler, err := web.New(cfg.web, st)
 	if err != nil {
 		return err
@@ -90,13 +93,32 @@ func loadConfig() (config, error) {
 	if err != nil {
 		return config{}, err
 	}
-	vulnCfg, err := loadVulnConfig()
-	if err != nil {
+	vulnCfg, vulnErr := loadVulnConfig()
+	dav, davErr := loadCardDAV()
+	if err := errors.Join(vulnErr, davErr); err != nil {
 		return config{}, err
 	}
 	f2b := f2bConfig{os.Getenv("NOTITIES_FAIL2BAN"), strings.FieldsFunc(os.Getenv("NOTITIES_FAIL2BAN_WATCH"), isListSeparator)}
 	addr := envOr("NOTITIES_ADDR", ":8080")
-	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, f2b: f2b, web: webCfg}, nil
+	return config{addr: addr, data: data, backups: backups, vulns: vulnCfg, f2b: f2b, carddav: dav, web: webCfg}, nil
+}
+
+// loadCardDAV reads where the contacts are; without an address there is no
+// link with Synology Contacts.
+func loadCardDAV() (*carddav.Client, error) {
+	address := os.Getenv("NOTITIES_CONTACTS_URL")
+	if address == "" {
+		return nil, nil
+	}
+	check := envOr("NOTITIES_CONTACTS_CERT_CHECK", "on")
+	if check != "on" && check != "off" {
+		return nil, errors.New("NOTITIES_CONTACTS_CERT_CHECK must be on or off")
+	}
+	client, err := carddav.New(address, os.Getenv("NOTITIES_CONTACTS_USER"), os.Getenv("NOTITIES_CONTACTS_PASSWORD"), check == "on")
+	if err != nil {
+		return nil, fmt.Errorf("NOTITIES_CONTACTS_URL, _USER and _PASSWORD: %w", err)
+	}
+	return client, nil
 }
 
 // loadVulnConfig reads whether to check for known vulnerabilities, and the
@@ -222,11 +244,23 @@ func openStore(ctx context.Context, data, password string) (*store.Store, error)
 	return st, nil
 }
 
-// startDailyJobs starts the work Notities does once a day, until ctx ends.
-func startDailyJobs(ctx context.Context, st *store.Store, cfg config) {
+// startJobs starts the work Notities does by itself, until ctx ends. It
+// returns the job that copies contacts, which the user can also start.
+func startJobs(ctx context.Context, st *store.Store, cfg config) *contacts.Syncer {
 	startBackups(ctx, st, cfg)
 	startVulnChecks(ctx, st, cfg.vulns)
 	startFail2banSummaries(ctx, st, cfg.f2b)
+	return startContacts(ctx, st, cfg.carddav)
+}
+
+// startContacts keeps the contacts up to date until ctx ends.
+func startContacts(ctx context.Context, st *store.Store, client *carddav.Client) *contacts.Syncer {
+	if client == nil {
+		return nil
+	}
+	syncer := contacts.NewSyncer(st, client)
+	go syncer.Run(ctx)
+	return syncer
 }
 
 // startBackups keeps daily copies of the database in data/backups until ctx

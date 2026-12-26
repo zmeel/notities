@@ -1,0 +1,59 @@
+{{/* The name of a contact, with initials in place of a photo. */}}
+{{define "contact-heading"}}
+<header class="contact-heading">
+  <span class="contact-initials" aria-hidden="true">{{.Contact.Initials}}</span>
+  <div>
+    <h1 class="page-title">{{.Title}}</h1>
+    {{with .Contact.About}}<p>{{.}}</p>{{end}}
+  </div>
+</header>
+{{end}}
+
+{{/* What the server knows about a contact. */}}
+{{define "contact-details"}}
+{{if .Gone}}<p class="hint">Dit contact staat niet meer in Synology Contacts. De notitie is bewaard omdat je er zelf iets aan had toegevoegd.</p>{{end}}
+{{with .Rows}}
+<dl class="contact-details">
+  {{range .}}
+    <div>
+      <dt>{{.Label}}</dt>
+      <dd>{{if .Href}}<a href="{{.Href}}"{{if .External}} target="_blank" rel="noopener noreferrer"{{end}}>{{.Value}}</a>{{else}}{{.Value}}{{end}}</dd>
+    </div>
+  {{end}}
+</dl>
+{{end}}
+{{end}}
+
+{{/* The contacts in a topic, by name, with a filter on tags. */}}
+{{define "contact-list"}}
+<section class="section contacts">
+  {{with .Sync}}
+  <form method="post" action="/contacts/sync" class="contact-sync">
+    {{with .Problem}}<p class="contact-problem" role="status">{{.}}</p>{{end}}
+    <p class="hint">{{if .Last.IsZero}}Nog niet bijgewerkt met Synology{{else}}Bijgewerkt met Synology: {{datetime .Last}}{{end}} · <button type="submit" class="link-button">Nu bijwerken</button></p>
+  </form>
+  {{end}}
+  {{if .Tags}}
+  <nav class="filter-pills" aria-label="Filter op tag">
+    <a href="/topics/{{.TopicID}}"{{if not .Tag}} aria-current="page"{{end}}>Alle <span class="count">{{.Total}}</span></a>
+    {{range .Tags}}
+      <a href="/topics/{{$.TopicID}}?tag={{.Tag}}"{{if eq .Tag $.Tag}} aria-current="page"{{end}}>#{{.Tag}} <span class="count">{{.Count}}</span></a>
+    {{end}}
+  </nav>
+  {{end}}
+  {{if .Items}}
+  <ul class="contact-list">
+    {{range .Items}}
+      <li>
+        <span class="contact-initials" aria-hidden="true">{{.Initials}}</span>
+        <span class="contact-name"><a href="/notes/{{.Note.ID}}">{{title .Note}}</a>{{with .Org}}<small>{{.}}</small>{{end}}</span>
+        {{with .Phone}}<a class="contact-phone" href="{{.Href}}">{{.Value}}</a>{{end}}
+        <span class="contact-tags">{{range .Note.Tags}}<span class="tag">#{{.}}</span> {{end}}</span>
+      </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="empty">Nog geen contacten.</p>
+  {{end}}
+</section>
+{{end}}

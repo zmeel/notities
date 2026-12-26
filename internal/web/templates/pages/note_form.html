@@ -11,11 +11,17 @@
 
 <form method="post" action="{{if $n.ID}}/notes/{{$n.ID}}{{else}}/notes{{end}}" class="editor"
       enctype="multipart/form-data" data-note-editor data-preview-delay="{{.Data.PreviewDelay}}">
+  {{if eq $n.Kind "contact"}}
+  <h1 class="page-title">{{$n.Title}}</h1>
+  <input type="hidden" name="title" value="{{$n.Title}}">
+  <p class="hint contact-hint">De naam en gegevens komen uit Synology Contacts en wijzig je daar. Je eigen tekst en tags blijven in Notities.</p>
+  {{else}}
   <label for="note-title" class="visually-hidden">Titel (optioneel: anders wordt de eerste regel de titel)</label>
   <input id="note-title" class="title-input" type="text" name="title" value="{{$n.Title}}"
          placeholder="{{if $n.Content}}{{title $n}}{{else}}Titel (optioneel){{end}}"
          data-title-hint="Titel (optioneel)" aria-describedby="title-hint">
   <p class="title-hint" id="title-hint">Leeg laten: de titel komt dan uit de eerste regel.</p>
+  {{end}}
 
   <div class="editor-row">
     <label for="note-topic">Onderwerp</label>

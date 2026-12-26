@@ -17,7 +17,7 @@ func (d noteDeletion) crumbs() trail { return d.path }
 
 func (s *Server) confirmDeleteNote(w http.ResponseWriter, r *http.Request) {
 	note, ok := s.loadNote(w, r)
-	if !ok {
+	if !ok || s.keepsContact(w, r, note) {
 		return
 	}
 	tree, err := s.store.Tree(r.Context())

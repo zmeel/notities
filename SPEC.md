@@ -126,6 +126,13 @@ opnieuw gevuld, en geeft de lijst "Links naar deze notitie".
 
 Zie 4.27. De app maakt deze lijst uit de foto's zelf.
 
+### contacts
+
+Per contact de gegevens van de CardDAV-server (zie 4.30): `note_id`, `href` (adres op de
+server), `etag`, `vcard` (zonder foto's), `org`, `phone` (voor de lijst), `search`,
+`numbers` (nummers als cijfers) en `gone` (staat niet meer op de server). `contacts_fts` is
+de zoekindex.
+
 ### settings
 
 | Kolom | Type | Toelichting |
@@ -894,6 +901,35 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Getallen en adressen in tabellen van notities breken niet meer midden in een woord;
   een te brede tabel scrollt (geldt voor alle notities).
 
+#### 4.30 Contacten
+
+- Staat `NOTITIES_CONTACTS_URL` ingesteld, dan haalt Notities bij het starten en daarna elk
+  kwartier de contacten op via CardDAV, of meteen met **Nu bijwerken**. Synology blijft de
+  bron. Notities verstuurt alleen `PROPFIND` en `REPORT` en kan daar dus niets wijzigen.
+- Het adres mag dat van een adresboek of van het account zijn; in het laatste geval neemt
+  Notities alle adresboeken. Alleen contacten met een andere ETag worden opgehaald. Groepen
+  worden overgeslagen, foto's niet bewaard.
+- Elk contact is een notitie van de soort `contact`. De titel is de naam; de gegevens staan
+  in de tabel `contacts`; de tekst van de notitie is van de gebruiker en gaat niet naar
+  Synology. De naam is in Notities niet te wijzigen.
+- Nieuwe contacten komen in het onderwerp **Contacten**, dat Notities zelf maakt. Hernoemen
+  en verplaatsen mag. Is het verwijderd, dan komt er een nieuw en gaan contacten zonder
+  onderwerp daarheen.
+- De pagina van een onderwerp toont contacten als lijst op naam, met telefoonnummer en
+  filter op tag, los van de gewone notities.
+- Contacten staan niet bij **Recent gewijzigd** en zijn nooit de uitgelichte notitie.
+- Zoeken vindt ook de gegevens. Een telefoonnummer is te vinden met of zonder spaties en
+  met `06` of `+31 6`.
+- Staat een contact niet meer in Synology, dan wordt de notitie verwijderd. Heeft de
+  gebruiker er tekst of bijlagen aan toegevoegd, haar vastgemaakt of eerder bewerkt, dan
+  gaat ze naar het archief. Komt het contact terug, dan komt die notitie uit het archief.
+- Geeft de server ineens geen enkel contact, dan verandert er niets.
+- Een contact dat nog in Synology staat, is in Notities niet te verwijderen.
+- Weigert de server het wachtwoord, dan wacht Notities tot **Nu bijwerken** of een herstart,
+  zodat de NAS het adres niet blokkeert. De lijst toont in gewone taal wat er mis is.
+- Doorverwijzingen worden niet gevolgd, en het wachtwoord gaat alleen naar het ingestelde
+  adres.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -926,6 +962,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /topics/{id}/edit` | Formulier onderwerp wijzigen of verplaatsen |
 | `POST /topics/{id}` | Onderwerp opslaan |
 | `POST /topics/{id}/delete` | Onderwerp verwijderen |
+| `POST /contacts/sync` | Contacten nu bijwerken met Synology Contacts |
 | `GET /topics/order?parent={id}` | Volgorde van de subonderwerpen (zonder `parent`: de hoofdonderwerpen) |
 | `POST /topics/{id}/order` | Onderwerp één plek omhoog of omlaag (`direction=up` of `down`) |
 | `POST /topics/order` | Onderwerpen onder `parent` weer op alfabet |
@@ -981,6 +1018,9 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `NOTITIES_VULN_CHECK` | `off` (`on` in `compose.yaml`) | `on`: elke dag controleren op bekende kwetsbaarheden (zie 4.24) |
 | `NOTITIES_VULN_REPOS` | (leeg) | Bestanden met de pakketten van andere apps, gescheiden door komma's, als `eigenaar/repo/pad` of `eigenaar/repo/pad@branch`, bijvoorbeeld `zmeel/move/requirements.lock@main` |
 | `NOTITIES_GITHUB_TOKEN` | (leeg) | Fine-grained GitHub-token met alleen *Contents: Read-only* op die repo's; alleen nodig voor privé-repo's, leeg voor openbare |
+| `NOTITIES_CONTACTS_URL` | (leeg) | CardDAV-adres van Synology Contacts. Leeg = geen contacten (zie 4.30) |
+| `NOTITIES_CONTACTS_USER`, `NOTITIES_CONTACTS_PASSWORD` | (leeg) | Naam en wachtwoord voor dat adres |
+| `NOTITIES_CONTACTS_CERT_CHECK` | `on` | `off` = het certificaat van de server niet controleren |
 | `NOTITIES_FAIL2BAN` | (leeg) | De database van Fail2Ban (in `compose.yaml` `/fail2ban/fail2ban.sqlite3`, gekoppeld vanuit `NOTITIES_FAIL2BAN_DIR`). Leeg = geen samenvatting (zie 4.29) |
 | `NOTITIES_FAIL2BAN_WATCH` | (leeg) | Jails waar één ban onder **Opvallend** komt in de notitie Fail2Ban, gescheiden door komma's |
 | `NOTITIES_PHOTOS` | (leeg) | Map met de foto's van Synology Photos (in `compose.yaml` `/photos`, gekoppeld vanuit `NOTITIES_PHOTOS_DIR`). Leeg = uit |
@@ -1175,6 +1215,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-23 | Tags van een link staan achteraan zijn regel in de linknotitie | Wens van de gebruiker (`#lekker` bij een recept). Zo blijft de tekst van de notitie de enige bron: geen extra tabel, en de tags gaan mee bij verplaatsen, exporteren en bewerken. Zoeken op een tag toont de links zelf, want een linknotitie met veel links zegt te weinig. |
 | 2026-12-24 | Weergave van een notitie staat bij **Eigenschappen** in plaats van in de editor | Wens van de gebruiker. Daar zie je het effect meteen op de notitie zelf, zonder eerst te bewerken. De server geeft de classes voor `<html>` terug, zodat de regels voor eigen keuzes en Instellingen op één plek staan. |
 | 2026-12-25 | Eigen Firefox-extensie voor links, in deze repo | Wens van de gebruiker. Ze gebruikt de bestaande `/api/links`, dus de server verandert niet. De gebruiker laat haar zelf ondertekenen bij Mozilla ("On your own"), omdat Firefox niets anders blijvend installeert en ze niet in de openbare winkel hoeft. |
+| 2026-12-26 | Contacten uit Synology Contacts, eerst alleen lezen | Wens van de gebruiker, die in Synology weinig kan bewerken. De iPhone synchroniseert met Synology, dus dat blijft de bron. Een fout bij het schrijven zou ook op de telefoon terechtkomen; daarom komt bewerken pas als lezen goed werkt. |
+| 2026-12-26 | Eigen kleine CardDAV-client en vCard-lezer | Alleen lezen vraagt weinig code, en zo komt er geen externe package bij. |
 
 ## 10. Open vragen
 

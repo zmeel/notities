@@ -18,6 +18,7 @@ func (s *Server) topicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /topics/{id}/edit", s.editTopic)
 	mux.HandleFunc("POST /topics/{id}", s.updateTopic)
 	mux.HandleFunc("POST /topics/{id}/delete", s.deleteTopic)
+	mux.HandleFunc("POST /contacts/sync", s.syncContacts) // the list of contacts is part of a topic
 }
 
 func (s *Server) showTopic(w http.ResponseWriter, r *http.Request) {
@@ -25,6 +26,9 @@ func (s *Server) showTopic(w http.ResponseWriter, r *http.Request) {
 	var data topicData
 	if err == nil {
 		data, err = s.loadTopicPage(r.Context(), id)
+	}
+	if err == nil {
+		data.Contacts, err = s.contactList(r.Context(), id, r.URL.Query().Get("tag"))
 	}
 	if err != nil {
 		s.fail(w, r, err)

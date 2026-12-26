@@ -24,7 +24,7 @@ type Note struct {
 	Tags      []string
 	Columns   int    // 1 to MaxColumns; text in more columns reads like a newspaper
 	Look      string // overrides of the look settings, such as "leading=loose"; the web package reads it
-	Kind      string // "" for an ordinary note, KindLinks for a link note
+	Kind      string // "" for an ordinary note, KindLinks or KindContact
 }
 
 // MaxColumns is the most columns a note can be shown in.
@@ -144,6 +144,9 @@ func (s *Store) UpdateNote(ctx context.Context, id int64, in NoteInput) error {
 func (s *Store) updateNote(ctx context.Context, id int64, in NoteInput, alwaysKeepVersion bool) error {
 	in.Title = strings.TrimSpace(in.Title)
 	return s.inTx(ctx, func(tx *sql.Tx) error {
+		if err := keepContactName(ctx, tx, id, &in); err != nil {
+			return err
+		}
 		if err := keepVersion(ctx, tx, id, in, alwaysKeepVersion); err != nil {
 			return err
 		}
@@ -151,14 +154,20 @@ func (s *Store) updateNote(ctx context.Context, id int64, in NoteInput, alwaysKe
 		if _, err := tx.ExecContext(ctx, update, in.Title, in.Content, now(), id); err != nil {
 			return fmt.Errorf("update note %d: %w", id, err)
 		}
-		if err := saveLinks(ctx, tx, id, in.Title, in.Content); err != nil {
-			return err
-		}
-		if err := replaceTags(ctx, tx, id, in.Tags); err != nil {
-			return err
-		}
-		return saveLinkTags(ctx, tx, id, in.Content)
+		return saveDerived(ctx, tx, id, in)
 	})
+}
+
+// saveDerived stores what follows from the text of a note: its links and
+// its tags.
+func saveDerived(ctx context.Context, tx *sql.Tx, id int64, in NoteInput) error {
+	if err := saveLinks(ctx, tx, id, in.Title, in.Content); err != nil {
+		return err
+	}
+	if err := replaceTags(ctx, tx, id, in.Tags); err != nil {
+		return err
+	}
+	return saveLinkTags(ctx, tx, id, in.Content)
 }
 
 // SetPinned pins a note to the top of its topic, or unpins it.
