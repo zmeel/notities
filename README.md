@@ -469,8 +469,8 @@ Notities toont de afspraken uit Synology Calendar, met per maand één notitie v
 tekst, taken, tags en bijlagen. Notities leest alleen: aan je kalender verandert niets.
 
 1. Open Synology Calendar, klik bij een kalender op het pijltje of **⋮** en kies
-   **CalDAV-account**. Kopieer het adres dat eindigt op je gebruikersnaam; daarmee komen al je
-   kalenders mee. Een adres van één kalender mag ook.
+   **CalDAV-account**. Kopieer het adres. Eindigt het op `/caldav/`, zet er dan de naam van je
+   DSM-gebruiker achter; daarmee komen al je kalenders mee. Een adres van één kalender mag ook.
 2. Zet het in `.env`, met het IP-adres van de NAS in plaats van je domeinnaam:
 
    ```sh
@@ -480,6 +480,7 @@ tekst, taken, tags en bijlagen. Notities leest alleen: aan je kalender verandert
    Naam, wachtwoord en `CERT_CHECK` zijn dezelfde als bij de contacten. Gebruik je die niet, of
    heb je voor de kalender een andere gebruiker, zet dan ook `NOTITIES_CALENDAR_USER`,
    `NOTITIES_CALENDAR_PASSWORD` en zo nodig `NOTITIES_CALENDAR_CERT_CHECK=off` erbij.
+   Een aparte DSM-gebruiker met weinig rechten is het veiligst.
 3. Start opnieuw: `sudo docker compose up -d`.
 
 De maanden staan daarna in het onderwerp **Kalender**, dat Notities zelf maakt. Elk kwartier
