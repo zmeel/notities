@@ -25,6 +25,7 @@ import (
 	"github.com/zmeel/notities/internal/dav"
 	"github.com/zmeel/notities/internal/fail2ban"
 	"github.com/zmeel/notities/internal/files"
+	"github.com/zmeel/notities/internal/filetext"
 	"github.com/zmeel/notities/internal/store"
 	"github.com/zmeel/notities/internal/vulns"
 	"github.com/zmeel/notities/internal/web"
@@ -33,6 +34,13 @@ import (
 const shutdownTimeout = 10 * time.Second
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == filetext.Command { // started by Notities itself
+		if err := filetext.Serve(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		slog.Error("notities stopped", "error", err)
 		os.Exit(1)
@@ -260,6 +268,7 @@ func openStore(ctx context.Context, data, password string) (*store.Store, error)
 func startJobs(ctx context.Context, st *store.Store, cfg *config) {
 	startBackups(ctx, st, *cfg)
 	startVulnChecks(ctx, st, cfg.vulns)
+	go filetext.Indexer{Store: st, Files: files.New(cfg.web.FilesDir)}.Run(ctx)
 	startFail2banSummaries(ctx, st, cfg.f2b)
 	if cfg.contacts != nil {
 		cfg.web.Contacts = contacts.NewSyncer(st, cfg.contacts)

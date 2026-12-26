@@ -106,16 +106,19 @@ func scanSearchResults(rows *sql.Rows) ([]SearchResult, error) {
 	return results, rows.Err()
 }
 
+// inSubtree is the condition that a note is in a topic or its subtopics.
+const inSubtree = `notes.topic_id IN (
+	WITH RECURSIVE subtree(id) AS (
+		SELECT ? UNION ALL
+		SELECT topics.id FROM topics JOIN subtree ON topics.parent_id = subtree.id)
+	SELECT id FROM subtree)`
+
 // searchQuery builds the SQL for searching one index.
 func searchQuery(index searchIndex, match string, topicID int64, tags []string) (string, []any) {
 	query := index.selectNotes()
 	args := []any{match}
 	if topicID != 0 {
-		query += ` AND notes.topic_id IN (
-			WITH RECURSIVE subtree(id) AS (
-				SELECT ? UNION ALL
-				SELECT topics.id FROM topics JOIN subtree ON topics.parent_id = subtree.id)
-			SELECT id FROM subtree)`
+		query += ` AND ` + inSubtree
 		args = append(args, topicID)
 	}
 	tagFilter, tagArgs := withTags(tags)
@@ -162,7 +165,9 @@ func scanSearchResult(rows rowScanner) (SearchResult, error) {
 // matchExpression turns user input into a safe FTS5 query: every word is
 // quoted (so characters like " or - have no special meaning) and gets a
 // prefix wildcard. Words are combined with AND.
-func matchExpression(query string) string {
+func matchExpression(query string) string { return strings.Join(matchTerms(query), " ") }
+
+func matchTerms(query string) []string {
 	words := strings.FieldsFunc(query, func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
 	})
@@ -170,5 +175,5 @@ func matchExpression(query string) string {
 	for _, word := range words {
 		terms = append(terms, `"`+word+`"*`)
 	}
-	return strings.Join(terms, " ")
+	return terms
 }

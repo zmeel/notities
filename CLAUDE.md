@@ -53,6 +53,8 @@ Go-programmeur. Dat betekent:
 - Toegestane externe packages:
   - `modernc.org/sqlite`: SQLite in puur Go (geen cgo), met FTS5 voor zoeken.
   - `github.com/yuin/goldmark`: Markdown naar HTML.
+  - `github.com/ledongthuc/pdf`: pdf's openen, om erin te zoeken. Alleen via
+    `internal/filetext`, dat elk bestand in een apart proces leest.
   - Voeg geen andere dependencies toe zonder dat eerst te vragen.
 - Fouten altijd afhandelen en met context teruggeven: `fmt.Errorf("load topic %d: %w", id, err)`.
 - Geen `panic` buiten `main` en tests.
@@ -99,6 +101,7 @@ internal/backup/       dagelijkse kopie van de database, opruimen van ongebruikt
 internal/fail2ban/     dagelijkse samenvatting van de bans van Fail2Ban (alleen-lezen)
 internal/photos/       Synology Photos (alleen-lezen): mappen, opnamedatum, lijst met datums
 internal/files/        opslag van bijlagen, genoemd naar hun SHA-256
+internal/filetext/     tekst uit bijlagen halen (pdf, docx, odt, tekst), om in te zoeken
 internal/diff/         regel-voor-regel vergelijken van versies
 internal/web/          HTTP-server, handlers, sessies
 internal/web/templates/      layout, pagina's en partials

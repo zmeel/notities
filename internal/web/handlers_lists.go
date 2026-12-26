@@ -42,6 +42,7 @@ type searchData struct {
 	Results []store.SearchResult
 	Links   []linkMatch        // links with the tags in the query
 	Events  []eventMatch       // appointments in the calendar
+	Files   []fileMatch        // attachments with the words
 	Topics  []*store.TopicNode // topics whose name matches the query
 	Roots   []*store.TopicNode // main topics with results, for the filter
 	Back    string
@@ -75,6 +76,9 @@ func (s *Server) addMatches(ctx context.Context, tree *store.Tree, data *searchD
 	if data.Links, err = s.matchingLinks(ctx, tree, data.Query, data.TopicID); err != nil {
 		return err
 	}
+	if data.Files, err = s.matchingFiles(ctx, data.Query, data.TopicID); err != nil {
+		return err
+	}
 	data.Events, err = s.matchingEvents(ctx, data.Query, data.TopicID)
 	return err
 }
@@ -86,6 +90,7 @@ func (s *Server) showSearch(w http.ResponseWriter, r *http.Request, tree *store.
 		data.Topics = data.Topics[:min(quickTopics, len(data.Topics))]
 		data.Links = data.Links[:min(quickLinks, len(data.Links))]
 		data.Events = data.Events[:min(quickEvents, len(data.Events))]
+		data.Files = data.Files[:min(quickFiles, len(data.Files))]
 		data.Results = data.Results[:min(quickNotes, len(data.Results))]
 		s.execute(w, r, "search", "quick", &page{LoggedIn: true, Tree: tree, Data: data}, http.StatusOK)
 	case r.URL.Query().Get("partial") == "1":

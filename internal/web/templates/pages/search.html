@@ -23,7 +23,11 @@
     <h2 class="list-heading">Kalender</h2>
     <ul class="event-matches">{{range .}}{{template "event-match" .}}{{end}}</ul>
   {{end}}
-  {{if or .Data.Topics .Data.Links .Data.Events}}<h2 class="list-heading">Notities</h2>{{end}}
+  {{with .Data.Files}}
+    <h2 class="list-heading">Bijlagen</h2>
+    <ul class="file-matches">{{range .}}{{template "file-match" .}}{{end}}</ul>
+  {{end}}
+  {{if or .Data.Topics .Data.Links .Data.Events .Data.Files}}<h2 class="list-heading">Notities</h2>{{end}}
   {{if or .Data.Results .Data.TopicID}}
   <nav class="filter-pills" aria-label="Zoeken in">
     <a href="/search?q={{.Data.Query}}"{{if not .Data.TopicID}} aria-current="page"{{end}}>Alles</a>
@@ -63,6 +67,8 @@
     <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de links hierboven.</p>
   {{else if .Data.Events}}
     <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de afspraken hierboven.</p>
+  {{else if .Data.Files}}
+    <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de bijlagen hierboven.</p>
   {{else if .Data.Topics}}
     <p class="empty">Geen notities met “{{.Data.Query}}” in de tekst. Bekijk de onderwerpen hierboven.</p>
   {{else}}
@@ -84,6 +90,18 @@
 </li>
 {{end}}
 
+{{/* An attachment with the words in its text or name. */}}
+{{define "file-match"}}
+<li>
+  {{template "icon-file"}}
+  <div>
+    <a class="file-match-name" href="{{.URL}}">{{snippet .Name}}</a>
+    {{with .Snippet}}<p class="result-snippet">{{snippet .}}</p>{{end}}
+    <p class="file-match-place">{{.Kind}}{{with .Page}}, bladzijde {{.}}{{end}} · in <a href="/notes/{{.Note.ID}}">{{title .Note}}</a>{{if .Note.Archived}} · gearchiveerd{{end}}</p>
+  </div>
+</li>
+{{end}}
+
 {{/* The short list under the search field on other pages. */}}
 {{define "quick"}}
 <div class="quick-results" role="listbox" aria-label="Zoekresultaten">
@@ -102,13 +120,18 @@
       <span class="calendar-dot" aria-hidden="true"></span><span class="quick-title">{{.Title}}</span><span class="quick-meta">{{.Date}}</span>
     </a>
   {{end}}
+  {{range .Data.Files}}
+    <a class="quick-item" role="option" href="{{.URL}}">
+      {{template "icon-file"}}<span class="quick-title">{{.Filename}}</span><span class="quick-meta">bijlage bij {{title .Note}}</span>
+    </a>
+  {{end}}
   {{range .Data.Results}}
     <a class="quick-item" role="option" href="/notes/{{.ID}}">
       {{template "topic-mark" (mark $.Tree .TopicID)}}<span class="quick-title">{{title .Note}}</span>
       <span class="quick-meta">{{with $.Tree.PathName .TopicID}}{{.}}{{else}}Ongesorteerd{{end}}</span>
     </a>
   {{end}}
-  {{if not (or .Data.Topics .Data.Links .Data.Events .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
+  {{if not (or .Data.Topics .Data.Links .Data.Events .Data.Files .Data.Results)}}<p class="quick-empty">Niets gevonden voor “{{.Data.Query}}”.</p>{{end}}
   <a class="quick-item quick-all" role="option" href="/search?q={{.Data.Query}}">Alle resultaten voor “{{.Data.Query}}” →</a>
 </div>
 {{end}}

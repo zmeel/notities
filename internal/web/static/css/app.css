@@ -1018,6 +1018,13 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .event-matches li + li { border-top: 1px solid var(--color-hairline); }
 .event-matches a { display: flex; flex-wrap: wrap; align-items: center; min-height: 2.9rem; padding: 0.4rem 1rem; color: var(--color-text); }
 .event-matches a:hover { background: var(--color-soft); text-decoration: none; }
+.file-matches { list-style: none; margin: 0 0 1.25rem; padding: 0; border: 1px solid var(--color-hairline); border-radius: var(--radius-large); overflow: hidden; }
+.file-matches li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; padding: 0.7rem 1rem; }
+.file-matches li + li { border-top: 1px solid var(--color-hairline); }
+.file-matches .icon { width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; color: var(--color-muted); }
+.file-match-name { font-weight: 600; overflow-wrap: anywhere; }
+.file-match-name mark { color: var(--color-text); }
+.file-match-place { margin: 0; color: var(--color-muted); font-size: var(--text-small); overflow-wrap: anywhere; }
 .event-matches .count { margin-left: auto; color: var(--color-muted); font-size: var(--text-small); }
 
 .contact-form { max-width: var(--reading-width); }

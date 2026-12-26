@@ -138,6 +138,13 @@ de zoekindex.
 Hoe een contact op de server was vlak voor een wijziging door Notities: `id`, `note_id`,
 `vcard` (met foto) en `saved_at`.
 
+### file_texts en file_pages
+
+De tekst van bijlagen, om in te zoeken (zie 4.28). `file_texts`: `sha256` en `read_at`, één rij per
+gelezen bestand, ook als er geen tekst in zit. `file_pages`: `sha256`, `number` (0 zonder
+bladzijden) en `text`. `file_pages_fts` en `attachments_fts` (op bestandsnaam) zijn de zoekindexen.
+De tekst gaat weg met de laatste bijlage die het bestand gebruikt.
+
 ### calendars, calendar_events en calendar_months
 
 Een kopie van de kalenders op de CalDAV-server (zie 4.31). `calendars`: `href`, `name` en
@@ -912,6 +919,20 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   of downloadt het bestand), het soort bestand naar de extensie (PDF, DOCX, …), de
   grootte, de datum, de notitie waar het bij hoort, en **Verplaatsen** (zie 4.16).
 - Per keer 100 bijlagen. **Meer bijlagen** werkt zoals **Meer afbeeldingen**.
+- **Zoeken** (4.5) vindt bijlagen op naam en op inhoud, in een lijst **Bijlagen** boven de
+  notities: hoogstens tien, eerst die met alle woorden in de naam, dan de nieuwste. Elk woord mag
+  in de naam of in de tekst staan. Erbij staan het stuk tekst, de bladzijde (de eerste met alle
+  woorden) en de notitie. Een klik opent het bestand, een pdf op die bladzijde als de browser dat
+  kan. Afbeeldingen doen niet mee. Zoeken in een onderwerp geldt ook voor bijlagen.
+- Op inhoud: pdf, `.docx`, `.odt`, `.txt`, `.md`, `.csv` en `.log`; de rest alleen op naam. Net als
+  scans zonder tekst, pdf's met een wachtwoord of 256-bits beveiliging, en beschadigde bestanden.
+- Notities kijkt elke minuut of er nieuwe bijlagen zijn, en leest die één voor één. Een bestand
+  dat niet te lezen is, wordt niet opnieuw geprobeerd. Van een bestand telt hoogstens 5 MB tekst.
+- Elk bestand wordt gelezen in een apart proces (`notities read-file`) met hoogstens 2 minuten tijd,
+  2 GB adresruimte, één processor en zonder omgevingsvariabelen. Een kapot bestand kan
+  Notities zo niet laten vastlopen.
+- In een pdf is een spatie vaak alleen een sprong. Notities leidt spaties en regels daarom af uit de
+  plek en breedte van de letters.
 
 #### 4.29 Fail2Ban
 
@@ -1062,7 +1083,6 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
-- Zoeken in bestandsnamen van bijlagen.
 
 ## 5. Pagina's en routes
 
@@ -1388,6 +1408,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Het jaaroverzicht toont per maand de dagen, met een stip per kalender | Wens van de gebruiker: er was ruimte over, en zo is te zien wanneer er iets is zonder elke maand te openen. |
 | 2026-12-26 | Taken met een datum, geschreven als `@15 maart` in de tekst | Gekozen door de gebruiker uit een paar ideeën. De datum staat in de Markdown, dus er is geen extra tabel en een export houdt hem. Bij het opslaan wordt hij vast, omdat "morgen" elke dag iets anders betekent. |
 | 2026-12-26 | Een notitie bij een afspraak hoort bij de UID, niet bij de rij in `calendar_events` | Gevraagd door de gebruiker. Zo blijft de notitie bij de afspraak als die verschuift of van kalender wisselt, en blijft ze bestaan als de afspraak weg is. Een keer uit een reeks is te herkennen aan de geplande dag, zodat een ander tijdstip voor de hele reeks niets losmaakt. Een bestaande notitie koppelen kan later. |
+| 2026-12-26 | Zoeken in bijlagen, met `github.com/ledongthuc/pdf` als derde dependency | Gevraagd en goedgekeurd door de gebruiker. Klein en in puur Go. De eigen tekstfunctie van het pakket plakt in veel pdf's woorden aan elkaar; de lezer in `internal/filetext` volgt daarom zelf de tekenopdrachten. Op 164 openbare test-pdf's met tekst vindt die gemiddeld 90% van de woorden, tegen 54%. PDFium leest nog meer soorten, maar is vijf keer zo groot en start traag. |
+| 2026-12-26 | Bijlagen lezen in een apart proces | Een van de 1175 test-pdf's bleef hangen en drie lieten het pakket crashen. Een proces is te stoppen, een goroutine niet. |
 
 ## 10. Open vragen
 

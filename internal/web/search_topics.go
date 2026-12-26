@@ -11,9 +11,11 @@ import (
 const (
 	maxTopicMatches = 5
 	maxEventMatches = 10
+	maxFileMatches  = 10
 	quickTopics     = 3
 	quickLinks      = 3
 	quickEvents     = 3
+	quickFiles      = 3
 	quickNotes      = 6
 )
 
