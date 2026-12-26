@@ -42,6 +42,15 @@ func (s Source) String() string {
 	return s.Repo + "/" + s.Path
 }
 
+// sourceList writes sources the way ParseSources reads them.
+func sourceList(sources []Source) string {
+	items := make([]string, len(sources))
+	for i, source := range sources {
+		items[i] = source.String()
+	}
+	return strings.Join(items, ",")
+}
+
 // ParseSources reads a comma-separated list such as
 // "zmeel/move/requirements.lock@main,zmeel/stap/package-lock.json".
 func ParseSources(list string) ([]Source, error) {

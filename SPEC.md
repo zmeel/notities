@@ -767,6 +767,8 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   pakketten van Notities zelf en van andere apps (nu Move, Stap, Kasboek en qPCR-assay-check). Hij vraagt dat
   na bij **OSV.dev**, de open database van Google met meldingen voor Go, PyPI, npm
   en meer.
+- Verandert `NOTITIES_VULN_REPOS`, dan controleert Notities na de herstart meteen, ook als dat die
+  dag al gebeurd was.
 - **Notities zelf**: de Go-versie en de pakketten waarmee de binary gebouwd is
   (`runtime/debug.ReadBuildInfo`): precies wat er draait.
 - **Andere apps** (in `NOTITIES_VULN_REPOS` in `.env`; nu `zmeel/move/requirements.lock@main`,

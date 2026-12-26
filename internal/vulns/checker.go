@@ -49,13 +49,14 @@ func (c Checker) Run(ctx context.Context) {
 	}
 }
 
-// CheckToday checks unless that already happened today.
+// CheckToday checks unless that already happened today for the same apps, so
+// an app that was just added does not wait until tomorrow.
 func (c Checker) CheckToday(ctx context.Context) error {
 	settings, err := c.Store.Settings(ctx)
 	if err != nil {
 		return err
 	}
-	if settings[settingDay] == c.Now().Format(time.DateOnly) {
+	if settings[settingDay] == c.Now().Format(time.DateOnly) && settings[settingSources] == sourceList(c.Sources) {
 		return nil
 	}
 	return c.Check(ctx)

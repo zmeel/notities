@@ -15,8 +15,9 @@ const NoteTitle = "Beveiligingsmeldingen"
 
 // Settings the checker keeps between runs.
 const (
-	settingNote = "vulns_note"       // the id of the note
-	settingDay  = "vulns_checked_on" // the day of the last check, as 2006-01-02
+	settingNote    = "vulns_note"       // the id of the note
+	settingDay     = "vulns_checked_on" // the day of the last check, as 2006-01-02
+	settingSources = "vulns_sources"    // the apps of the last check, as in NOTITIES_VULN_REPOS
 )
 
 // save writes the report in its note. A changed report is a new version of
@@ -34,6 +35,7 @@ func (c Checker) save(ctx context.Context, report Report) error {
 	}
 	return c.Store.SaveSettings(ctx, map[string]string{
 		settingNote: strconv.FormatInt(id, 10), settingDay: now.Format(time.DateOnly),
+		settingSources: sourceList(c.Sources),
 	})
 }
 

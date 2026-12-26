@@ -95,6 +95,16 @@ func TestCheckerChecksOncePerDay(t *testing.T) {
 	}
 }
 
+func TestCheckerChecksAgainWhenTheAppsChange(t *testing.T) {
+	tc := newTestChecker(t)
+	tc.checkOn(18)
+	tc.fake.files["/repos/zmeel/nieuw/contents/pyproject.toml"] = testPyproject
+	tc.Sources = append(tc.Sources, Source{Repo: "zmeel/nieuw", Path: "pyproject.toml"})
+	tc.checkOn(18) // same day, one more app
+	note, _ := tc.note()
+	contains(t, note.Content, "## move", "## nieuw")
+}
+
 func TestCheckerOnlyChangesTheTimeOfAnUnchangedReport(t *testing.T) {
 	tc := newTestChecker(t)
 	tc.fake.addVuln(EcosystemGo, "stdlib", "1.26.0", "GO-2026-0001", "CVE-2026-0001", "", "1.26.2")
