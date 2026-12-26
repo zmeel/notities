@@ -4,6 +4,11 @@ Een persoonlijke notitie-app met een wiki-achtige opbouw: notities staan in
 onderwerpen, en onderwerpen kunnen subonderwerpen hebben. Gemaakt als vervanger
 van Memos, met een import van je Memos-database.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/liquid-glass-dark.webp">
+  <img src="docs/liquid-glass-light.webp" width="100%" alt="Een notitie met een tabel en taken, links het menu met onderwerpen, in de stijl Liquid Glass">
+</picture>
+
 Wat de app moet kunnen staat in [SPEC.md](SPEC.md); hoe we hem bouwen in
 [CLAUDE.md](CLAUDE.md).
 
