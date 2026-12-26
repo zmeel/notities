@@ -431,9 +431,11 @@ inhoud, dus de importer gebruikt die direct.
 - De app staat op de NAS in `/volume1/docker/notities`; de data in de submap
   `data/` daarvan (`./data` in `compose.yaml`, genegeerd door git).
 - Back-ups staan in `data/backups/` (zie 4.13), bijlagen in `data/files/` (zie 4.16).
-- `compose.yaml` als voorbeeld. Omdat de map van root is, draait de container
-  als root (`user: "0:0"`). Wie dat niet wil, geeft `data/` eenmalig aan
-  uid 65532 (de `nonroot`-gebruiker van de image) en haalt die regel weg.
+- `compose.yaml` als voorbeeld. De map is van root, de foto's zijn van een
+  DSM-gebruiker en de database van Fail2Ban is van root. Daarom draait de container als root
+  (`user: "0:0"`), maar zonder de speciale rechten die Docker root standaard geeft
+  (`cap_drop: ALL`). Alleen `DAC_OVERRIDE` blijft: bestanden lezen en schrijven, van welke
+  eigenaar ook. Met `no-new-privileges` komen er geen rechten bij.
 
 ### Fase 2: wiki en gemak
 
@@ -1326,6 +1328,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Vak Vandaag bovenaan de hoofdpagina | Wens van de gebruiker. Het leest de kopie die Notities al heeft, dus de hoofdpagina wacht niet op Synology. Een migratie zet het vak in een opgeslagen indeling, zodat verbergen daarna blijft werken. |
 | 2026-12-26 | Keuze per adresboek; Team Contacts staat eerst uit | Wens van de gebruiker. Team Contacts is de lijst van accounts die Synology zelf bijhoudt; verwijderen of wijzigen weigert de server daar. |
 | 2026-12-26 | Derde stijl **Veldglas** als keuze bij Instellingen | Wens van de gebruiker, die het ontwerp in een aparte sessie heeft gekozen. De stijl gebruikt de regels van Veldgids en voegt alleen toe wat anders is, zodat verbeteringen aan Veldgids ook hier gelden. |
+| 2026-12-26 | De container blijft als root draaien, maar houdt van de speciale rechten alleen `DAC_OVERRIDE` | Een lek in de app kan zo minder schade doen. Een gewone gebruiker (uid 65532) kan niet bij de foto's en de database van Fail2Ban zonder die mappen op de NAS voor meer accounts open te zetten; de app start dan zelfs niet. |
 
 ## 10. Open vragen
 

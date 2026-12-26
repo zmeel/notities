@@ -2,11 +2,14 @@ services:
   notities:
     build: .
     restart: unless-stopped
-    # The app folder on the NAS belongs to root, so the container runs as root
-    # to be able to write in ./data. Prefer a non-root user? Run once:
-    #   chown -R 65532:65532 ./data
-    # and remove this line.
+    # The app folder on the NAS belongs to root, the photos to a DSM user and the
+    # database of Fail2Ban to root, so the container runs as root. Of all special
+    # rights Docker gives root it keeps one: reading and writing files of any
+    # owner. It can never gain more.
     user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
     ports:
       # Port 5231 of the NAS, for the reverse proxy on the NAS itself only: without
       # HTTPS the password and tokens would cross the home network readable. Other
