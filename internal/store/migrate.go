@@ -14,7 +14,7 @@ import (
 var migrationFiles embed.FS
 
 // migrate applies every migration that has not run yet, in order.
-func (s *Store) migrate(ctx context.Context) error {
+func (s *Store) migrate(ctx context.Context, keep BackupFunc) error {
 	const create = `CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY)`
 	if _, err := s.db.ExecContext(ctx, create); err != nil {
 		return fmt.Errorf("create schema_version: %w", err)
@@ -23,10 +23,34 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	if err := s.keepBefore(ctx, names[len(names)-1], keep); err != nil {
+		return err
+	}
 	for _, name := range names {
 		if err := s.applyMigration(ctx, name); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// keepBefore calls keep when the database has data and misses the last
+// migration.
+func (s *Store) keepBefore(ctx context.Context, last string, keep BackupFunc) error {
+	newest, err := migrationVersion(last)
+	if err != nil {
+		return err
+	}
+	var current int
+	const query = `SELECT COALESCE(MAX(version), 0) FROM schema_version`
+	if err := s.db.QueryRowContext(ctx, query).Scan(&current); err != nil {
+		return fmt.Errorf("read the version of the database: %w", err)
+	}
+	if keep == nil || current == 0 || current >= newest {
+		return nil
+	}
+	if err := keep(ctx, s, current); err != nil {
+		return fmt.Errorf("copy the database before the update: %w", err)
 	}
 	return nil
 }

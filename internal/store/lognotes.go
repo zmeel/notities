@@ -17,7 +17,7 @@ const logSource = "api"
 // case, or ErrNotFound.
 func (s *Store) LogNoteByTitle(ctx context.Context, title string) (int64, error) {
 	var id int64
-	const query = `SELECT id FROM notes WHERE source = ? AND source_id = ?`
+	const query = `SELECT id FROM notes WHERE source = ? AND source_id = ? AND source <> ''`
 	err := s.db.QueryRowContext(ctx, query, logSource, markdown.TitleKey(title)).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, ErrNotFound

@@ -78,7 +78,7 @@ func run() error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	st, err := openStore(ctx, cfg.data, cfg.web.Password)
+	st, err := openStore(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -245,22 +245,31 @@ func envOr(name, fallback string) string {
 // openStore opens the database in the data directory and clears expired
 // sessions, which only matter at login. After a password change it ends
 // all sessions.
-func openStore(ctx context.Context, data, password string) (*store.Store, error) {
-	if err := os.MkdirAll(data, 0o700); err != nil {
+func openStore(ctx context.Context, cfg config) (*store.Store, error) {
+	if err := os.MkdirAll(cfg.data, 0o700); err != nil {
 		return nil, fmt.Errorf("create data directory: %w", err)
 	}
-	st, err := store.Open(ctx, filepath.Join(data, "notities.db"))
+	st, err := store.OpenWithBackup(ctx, filepath.Join(cfg.data, "notities.db"), beforeUpdate(cfg))
 	if err != nil {
 		return nil, err
 	}
 	if err := st.DeleteExpiredSessions(ctx); err != nil {
 		slog.Warn("delete expired sessions", "error", err)
 	}
-	if err := web.LogOutAfterPasswordChange(ctx, st, password); err != nil {
+	if err := web.LogOutAfterPasswordChange(ctx, st, cfg.web.Password); err != nil {
 		_ = st.Close()
 		return nil, err
 	}
 	return st, nil
+}
+
+// beforeUpdate keeps a copy of the database before an update changes it,
+// unless backups are off.
+func beforeUpdate(cfg config) store.BackupFunc {
+	if cfg.backups == 0 {
+		return nil
+	}
+	return backup.BeforeUpdate(cfg.web.BackupDir)
 }
 
 // startJobs starts the work Notities does by itself, until ctx ends. What

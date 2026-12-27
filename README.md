@@ -58,7 +58,8 @@ De database staat in `/volume1/docker/notities/data/notities.db`. Git negeert
 `data/` en `.env`, dus `git pull` raakt ze niet aan.
 
 **Back-ups.** De app maakt elke dag zelf een kopie van de database in
-`data/backups/` en bewaart de nieuwste 7. Die staan wel op dezelfde schijf: neem
+`data/backups/` en bewaart de nieuwste 7. Vóór een update die de database verandert,
+maakt hij ook een kopie: `voor-update-….db`, waarvan de nieuwste 2 blijven. Die staan wel op dezelfde schijf: neem
 de map `data/` daarom ook mee in de back-up van de NAS (bijv. Hyper Backup).
 Terugzetten: `sudo docker compose stop`, kopieer een bestand uit `data/backups/`
 over `data/notities.db`, verwijder `data/notities.db-wal` en `data/notities.db-shm`
@@ -621,7 +622,7 @@ golangci-lint run
 | `NOTITIES_PASSWORD` | verplicht | Wachtwoord om in te loggen |
 | `NOTITIES_SECURE_COOKIE` | `true` | `false` om zonder HTTPS te testen |
 | `NOTITIES_MAX_UPLOAD_MB` | `200` | Maximale grootte van een importbestand of van de bijlagen per keer |
-| `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit |
+| `NOTITIES_BACKUPS` | `7` | Aantal dagelijkse back-ups; `0` zet ze uit, ook die voor een update |
 | `NOTITIES_LINKS_TOKEN` | leeg | Token van de iPhone-opdracht voor `/api/links` (min. 32 tekens, 10 verschillende); leeg = uit |
 | `NOTITIES_LOG_TOKENS` | leeg | Tokens voor `/api/log`, één per app, gescheiden door komma's (elk min. 32 tekens, 10 verschillende); leeg = uit |
 | `NOTITIES_BIND` | `127.0.0.1` | Alleen in `compose.yaml`: waar poort 5231 open staat. `0.0.0.0` = voor het hele netwerk |

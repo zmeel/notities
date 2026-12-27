@@ -34,7 +34,7 @@ func (im *Importer) CheckTopic(ctx context.Context, topicID int64) error {
 // anything, when a note with the same Source and SourceID already exists.
 func (im *Importer) AddNote(ctx context.Context, note Note) (bool, error) {
 	var count int
-	const query = `SELECT COUNT(*) FROM notes WHERE source = ? AND source_id = ?`
+	const query = `SELECT COUNT(*) FROM notes WHERE source = ? AND source_id = ? AND source <> ''`
 	if err := im.tx.QueryRowContext(ctx, query, note.Source, note.SourceID).Scan(&count); err != nil {
 		return false, fmt.Errorf("look up imported note: %w", err)
 	}
@@ -54,7 +54,7 @@ func (im *Importer) AddAttachment(ctx context.Context, a Attachment, noteSourceI
 	if known, err := im.HasAttachment(ctx, a.Source, a.SourceID); err != nil || known {
 		return false, err
 	}
-	const note = `SELECT id FROM notes WHERE source = ? AND source_id = ?`
+	const note = `SELECT id FROM notes WHERE source = ? AND source_id = ? AND source <> ''`
 	err := im.tx.QueryRowContext(ctx, note, a.Source, noteSourceID).Scan(&a.NoteID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
@@ -69,7 +69,7 @@ func (im *Importer) AddAttachment(ctx context.Context, a Attachment, noteSourceI
 // HasAttachment reports whether an attachment was imported before.
 func (im *Importer) HasAttachment(ctx context.Context, source, sourceID string) (bool, error) {
 	var count int
-	const known = `SELECT COUNT(*) FROM attachments WHERE source = ? AND source_id = ?`
+	const known = `SELECT COUNT(*) FROM attachments WHERE source = ? AND source_id = ? AND source <> ''`
 	if err := im.tx.QueryRowContext(ctx, known, source, sourceID).Scan(&count); err != nil {
 		return false, fmt.Errorf("look up imported attachment: %w", err)
 	}

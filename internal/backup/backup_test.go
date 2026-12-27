@@ -94,3 +94,35 @@ func TestLatestIsTheNewestCopy(t *testing.T) {
 		t.Errorf("latest = %v, want %v", got, newest)
 	}
 }
+
+func TestBeforeUpdateKeepsItsFiles(t *testing.T) {
+	st, dir := openStore(t)
+	fileStore, copies := files.New(dir+"/files"), dir+"/backups"
+	hash, _, _ := fileStore.Save(strings.NewReader("foto"))
+	noteID, _ := st.CreateNote(t.Context(), store.NoteInput{Content: "x"})
+	id, _ := st.AddAttachment(t.Context(), store.Attachment{NoteID: noteID, Filename: "f", SHA256: hash})
+	for _, version := range []int{7, 19, 20, 20} {
+		if err := BeforeUpdate(copies)(t.Context(), st, version); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = st.DeleteAttachment(t.Context(), id)
+	if err := (Daily{Store: st, Files: fileStore, Dir: copies, Keep: 1, Now: inTwoHours}).EnsureToday(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	checkUpdateCopies(t, copies)
+	if hashes, _ := fileStore.Hashes(); len(hashes) != 1 {
+		t.Errorf("files left: %v, want the one a copy uses", hashes)
+	}
+}
+
+// inTwoHours is late enough to clean up files that are not used.
+func inTwoHours() time.Time { return time.Now().Add(2 * time.Hour) }
+
+func checkUpdateCopies(t *testing.T, dir string) {
+	t.Helper()
+	names, _ := filepath.Glob(filepath.Join(dir, "voor-*"))
+	if len(names) != 2 || filepath.Base(names[0]) != "voor-update-0019.db" {
+		t.Errorf("copies = %v, want those of 19 and 20", names)
+	}
+}

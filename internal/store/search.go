@@ -122,15 +122,17 @@ func searchQuery(index searchIndex, match string, topicID int64, tags []string) 
 		args = append(args, topicID)
 	}
 	tagFilter, tagArgs := withTags(tags)
-	query += tagFilter + ` ORDER BY bm25(` + index.table + `, ` + index.weights + `) LIMIT ?`
+	query += tagFilter + ` ORDER BY rank LIMIT ?`
 	return query, append(append(args, tagArgs...), searchLimit)
 }
 
 // selectNotes is the start of the query: the notes that match in the index.
+// With "rank" the index sorts by itself, so only the notes that are shown
+// get a snippet.
 func (i searchIndex) selectNotes() string {
 	return fmt.Sprintf(`SELECT %s, snippet(%[2]s, %[3]d, char(1), char(2), '…', 20)
 		FROM %[2]s JOIN notes ON notes.id = %[2]s.rowid
-		WHERE %[2]s MATCH ?`, qualifiedNoteColumns, i.table, i.column)
+		WHERE %[2]s MATCH ? AND rank MATCH 'bm25(%[4]s)'`, qualifiedNoteColumns, i.table, i.column, i.weights)
 }
 
 // withTags is the part of the query that asks for every one of the tags.

@@ -20,11 +20,14 @@ const featuredMinLength = 200
 // pinned notes, or one of the longer notes when nothing is pinned. A
 // contact is never the note of the day. It returns ErrNotFound when there is no such note.
 func (s *Store) FeaturedNote(ctx context.Context, day int64) (Note, error) {
-	query := `SELECT ` + noteColumns + ` FROM notes WHERE archived = 0 AND ` + written + ` AND (pinned = 1
-		OR (length(content) >= ? AND NOT EXISTS
-			(SELECT 1 FROM notes AS p WHERE p.pinned = 1 AND p.archived = 0 AND p.kind <> '` + KindContact + `')))` +
-		dailyOrder + ` LIMIT 1`
-	note, err := scanNote(s.db.QueryRowContext(ctx, query, featuredMinLength, day))
+	pinned := `SELECT ` + noteColumns + ` FROM notes
+		WHERE pinned = 1 AND archived = 0 AND ` + written + dailyOrder + ` LIMIT 1`
+	note, err := scanNote(s.db.QueryRowContext(ctx, pinned, day))
+	if errors.Is(err, sql.ErrNoRows) {
+		long := `SELECT ` + noteColumns + ` FROM notes WHERE id = (SELECT id FROM notes
+			WHERE archived = 0 AND ` + written + ` AND length(content) >= ?` + dailyOrder + ` LIMIT 1)`
+		note, err = scanNote(s.db.QueryRowContext(ctx, long, featuredMinLength, day))
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return Note{}, ErrNotFound
 	}

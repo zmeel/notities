@@ -510,7 +510,13 @@ Onderaan elke notitie staat welke notities ernaar linken.
   terwijl de app gewoon doorwerkt. Hij wordt eerst onder een tijdelijke naam
   geschreven, zodat een halve kopie nooit voor een back-up wordt aangezien.
 - De nieuwste 7 kopieën blijven bewaard (`NOTITIES_BACKUPS`; 0 zet het uit).
-- Terugzetten: stop de container en kopieer een back-up over `data/notities.db`.
+- Verandert een update de database, dan maakt de app eerst `data/backups/voor-update-NNNN.db`
+  (het nummer van de laatste migratie die er al in zat). De nieuwste 2 blijven bewaard, los van
+  de dagelijkse kopieën. Lukt de kopie niet, dan start de app niet en verandert er niets. Met
+  `NOTITIES_BACKUPS=0` is er ook geen kopie voor een update.
+- Terugzetten: stop de container, kopieer een back-up over `data/notities.db` en verwijder
+  `data/notities.db-wal` en `data/notities.db-shm` als die er nog staan. Een kopie van voor een
+  update hoort bij de vorige versie van de app; een nieuwere versie werkt haar weer bij.
 
 #### 4.14 Installeerbaar als app
 
@@ -1410,6 +1416,8 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Een notitie bij een afspraak hoort bij de UID, niet bij de rij in `calendar_events` | Gevraagd door de gebruiker. Zo blijft de notitie bij de afspraak als die verschuift of van kalender wisselt, en blijft ze bestaan als de afspraak weg is. Een keer uit een reeks is te herkennen aan de geplande dag, zodat een ander tijdstip voor de hele reeks niets losmaakt. Een bestaande notitie koppelen kan later. |
 | 2026-12-26 | Zoeken in bijlagen, met `github.com/ledongthuc/pdf` als derde dependency | Gevraagd en goedgekeurd door de gebruiker. Klein en in puur Go. De eigen tekstfunctie van het pakket plakt in veel pdf's woorden aan elkaar; de lezer in `internal/filetext` volgt daarom zelf de tekenopdrachten. Op 164 openbare test-pdf's met tekst vindt die gemiddeld 90% van de woorden, tegen 54%. PDFium leest nog meer soorten, maar is vijf keer zo groot en start traag. |
 | 2026-12-26 | Bijlagen lezen in een apart proces | Een van de 1175 test-pdf's bleef hangen en drie lieten het pakket crashen. Een proces is te stoppen, een goroutine niet. |
+| 2026-12-27 | Indexen voor de lijsten op de hoofdpagina, taken en foto's, en zoekindexen op de eerste één tot drie letters | Uit een review van de database. Met 10.000 notities en 200 pdf's: hoofdpagina 3 keer zo snel of meer, taken 10 keer, zoeken tijdens het typen ruim 1,5 keer. De database en de back-ups worden ongeveer een kwart groter. Een index met een voorwaarde werkt alleen als de query letterlijk dezelfde voorwaarde heeft; `plan_test.go` bewaakt dat. |
+| 2026-12-27 | Een kopie van de database vóór elke update die haar verandert | Een migratie is niet terug te draaien, en de dagelijkse back-up liep pas daarna. |
 
 ## 10. Open vragen
 

@@ -32,14 +32,29 @@ type querier interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
+// maxIdle is how many connections stay open. Opening one again takes longer
+// than most queries.
+const maxIdle = 8
+
 // Open opens or creates the database at path and applies pending migrations.
 func Open(ctx context.Context, path string) (*Store, error) {
+	return OpenWithBackup(ctx, path, nil)
+}
+
+// BackupFunc keeps a copy of a database that is about to change. The version
+// is that of the last migration it has.
+type BackupFunc func(ctx context.Context, s *Store, version int) error
+
+// OpenWithBackup is Open that calls keep before migrations change a database
+// that is already in use. When keep fails, nothing changes.
+func OpenWithBackup(ctx context.Context, path string, keep BackupFunc) (*Store, error) {
 	db, err := sql.Open("sqlite", dataSourceName(path))
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
+	db.SetMaxIdleConns(maxIdle)
 	s := &Store{db: db}
-	if err := s.prepare(ctx); err != nil {
+	if err := s.prepare(ctx, keep); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
@@ -59,8 +74,8 @@ func dataSourceName(path string) string {
 
 // prepare brings the database up to date: the schema first, then data
 // that newer versions derive from the notes.
-func (s *Store) prepare(ctx context.Context) error {
-	if err := s.migrate(ctx); err != nil {
+func (s *Store) prepare(ctx context.Context, keep BackupFunc) error {
+	if err := s.migrate(ctx, keep); err != nil {
 		return err
 	}
 	return s.backfillLinks(ctx)

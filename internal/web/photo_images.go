@@ -15,7 +15,7 @@ func (s *Server) linkedPhotos(ctx context.Context) ([]imageBlock, error) {
 	if s.photos == nil {
 		return nil, nil
 	}
-	notes, err := s.store.NotesContaining(ctx, "]("+photos.URLPrefix)
+	notes, err := s.store.NotesWithPhotos(ctx)
 	if err != nil {
 		return nil, err
 	}

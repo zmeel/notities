@@ -1,4 +1,5 @@
-// Package backup keeps a daily copy of the database next to it.
+// Package backup keeps copies of the database next to it: one every day, and
+// one before an update changes it.
 package backup
 
 import (
@@ -17,6 +18,16 @@ import (
 // checkInterval is how often Run looks whether today's copy exists. Checking
 // hourly instead of sleeping a day means a restart never skips a day.
 const checkInterval = time.Hour
+
+// The names of the copies: one for every day, and one from before an update
+// that changes the database. The names sort by age.
+const (
+	dailyCopies  = "notities-*.db"
+	updateCopies = "voor-update-*.db"
+)
+
+// keepUpdates is how many copies from before an update stay.
+const keepUpdates = 2
 
 // Database is what a backup needs of the database; store.Store is one.
 type Database interface {
@@ -68,30 +79,42 @@ func (d Daily) EnsureToday(ctx context.Context) error {
 	if _, err := os.Stat(path); err == nil {
 		return nil
 	}
-	if err := d.copyTo(ctx, path); err != nil {
+	if err := copyTo(ctx, d.Store, path); err != nil {
 		return err
 	}
-	slog.Info("backup made", "path", path)
-	if err := d.prune(); err != nil {
+	if err := prune(d.Dir, dailyCopies, d.Keep); err != nil {
 		return err
 	}
 	return d.removeUnusedFiles(ctx)
 }
 
+// BeforeUpdate returns what keeps a copy in dir before an update changes the
+// database. The number in the name is the version of the database.
+func BeforeUpdate(dir string) store.BackupFunc {
+	return func(ctx context.Context, st *store.Store, version int) error {
+		path := filepath.Join(dir, fmt.Sprintf("voor-update-%04d.db", version))
+		if err := copyTo(ctx, st, path); err != nil {
+			return err
+		}
+		return prune(dir, updateCopies, keepUpdates)
+	}
+}
+
 // copyTo writes the copy under a temporary name first, so a half-written
 // file never looks like a backup.
-func (d Daily) copyTo(ctx context.Context, path string) error {
-	if err := os.MkdirAll(d.Dir, 0o700); err != nil {
+func copyTo(ctx context.Context, db Database, path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return fmt.Errorf("create backup folder: %w", err)
 	}
 	temporary := path + ".tmp"
 	_ = os.Remove(temporary) // left over from an interrupted backup
-	if err := d.Store.Backup(ctx, temporary); err != nil {
+	if err := db.Backup(ctx, temporary); err != nil {
 		return err
 	}
 	if err := os.Rename(temporary, path); err != nil {
 		return fmt.Errorf("finish backup: %w", err)
 	}
+	slog.Info("backup made", "path", path)
 	return nil
 }
 
@@ -118,8 +141,12 @@ func (d Daily) usedHashes(ctx context.Context) (map[string]bool, error) {
 	if err != nil {
 		return nil, err
 	}
-	copies, err := filepath.Glob(filepath.Join(d.Dir, "notities-*.db"))
-	for _, path := range copies {
+	daily, err := filepath.Glob(filepath.Join(d.Dir, dailyCopies))
+	if err != nil {
+		return nil, err
+	}
+	updates, err := filepath.Glob(filepath.Join(d.Dir, updateCopies))
+	for _, path := range append(daily, updates...) {
 		inCopy, err := store.AttachmentHashesIn(ctx, path)
 		if err != nil {
 			return nil, err
@@ -129,15 +156,14 @@ func (d Daily) usedHashes(ctx context.Context) (map[string]bool, error) {
 	return keep, err
 }
 
-// prune removes the oldest copies. Names contain the date, so sorting them
-// sorts by age.
-func (d Daily) prune() error {
-	copies, err := filepath.Glob(filepath.Join(d.Dir, "notities-*.db"))
+// prune removes the oldest copies of one kind.
+func prune(dir, kind string, keep int) error {
+	copies, err := filepath.Glob(filepath.Join(dir, kind))
 	if err != nil {
 		return err
 	}
 	sort.Strings(copies)
-	for len(copies) > d.Keep {
+	for len(copies) > keep {
 		if err := os.Remove(copies[0]); err != nil {
 			return fmt.Errorf("remove old backup: %w", err)
 		}
@@ -146,11 +172,11 @@ func (d Daily) prune() error {
 	return nil
 }
 
-// Latest returns when the newest copy in dir was made. It returns the zero
+// Latest returns when the newest daily copy in dir was made. It returns the zero
 // time when there is no copy, or when dir cannot be read: the answer is
 // only shown to the user, never acted on.
 func Latest(dir string) time.Time {
-	copies, err := filepath.Glob(filepath.Join(dir, "notities-*.db"))
+	copies, err := filepath.Glob(filepath.Join(dir, dailyCopies))
 	if err != nil || len(copies) == 0 {
 		return time.Time{}
 	}
