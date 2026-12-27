@@ -131,6 +131,9 @@ func (x xmlPoint) point() (Point, bool) {
 	if latErr != nil || lonErr != nil || !(math.Abs(lat) <= maxLat && math.Abs(lon) <= 180) {
 		return Point{}, false
 	}
+	if lat == 0 && lon == 0 { // in the sea near Africa; programs write it for "not known"
+		return Point{}, false
+	}
 	p := Point{Lat: lat, Lon: lon, Height: math.NaN()}
 	if height, err := strconv.ParseFloat(strings.TrimSpace(x.Height), 64); err == nil && math.Abs(height) < 10000 {
 		p.Height = height

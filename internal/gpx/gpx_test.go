@@ -10,11 +10,13 @@ import (
 
 const walk = `<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1">
 <wpt lat="52.01" lon="5.005"><name> Koffie & taart </name></wpt>
+<wpt lat="0" lon="0.0"><name>Hotel</name></wpt>
 <rte><rtept lat="1" lon="1"/><rtept lat="2" lon="2"/></rte>
 <trk><trkseg>
 <trkpt lat="52" lon="5"><ele>10</ele><time>2026-05-01T10:00:00Z</time></trkpt>
 <trkpt lat="52.01" lon="5"><ele>12</ele></trkpt>
 <trkpt lat="x" lon="5"><ele>900</ele></trkpt>
+<trkpt lat="0" lon="0"><ele>800</ele></trkpt>
 </trkseg><trkseg>
 <trkpt lat="52.01" lon="5.01"><ele>30</ele></trkpt>
 <trkpt lat="52.02" lon="5.01"><ele>20.5</ele><time>2026-05-01T11:30:00Z</time></trkpt>

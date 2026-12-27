@@ -1095,7 +1095,7 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   weggelaten. Stijging telt pas vanaf 3 meter verschil, want een gps schommelt altijd iets.
 - Opgenomen tracks (`trk`) gaan voor geplande routes (`rte`): een bestand met beide heeft dezelfde
   weg twee keer. Punten met een naam (`wpt`) staan erbij; bij meer dan 25 staan de namen er alleen
-  als je ze aanwijst.
+  als je ze aanwijst. Punten op 0,0 tellen niet mee: zo schrijven programma's "plek onbekend".
 - De server tekent de kaart als SVG, dus hij werkt zonder JavaScript. Met `static/js/route.js` kun je
   schuiven, zoomen en de kaart schermvullend maken. In de pagina scrolt één vinger de pagina en
   opent een tik de schermvullende kaart; daar schuift één vinger de kaart. Twee vingers zoomen altijd.
