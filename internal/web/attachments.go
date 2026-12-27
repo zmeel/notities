@@ -25,6 +25,7 @@ func (s *Server) attachmentRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /attachments/{id}/move", s.attachmentMovePage)
 	mux.HandleFunc("POST /attachments/{id}/move", s.moveAttachment)
 	mux.HandleFunc("POST /notes/{id}/attachments", s.addAttachments)
+	mux.HandleFunc("GET /tiles/{zoom}/{x}/{y}", s.mapTile)
 }
 
 // errTooLarge is shown when an upload is bigger than NOTITIES_MAX_UPLOAD_MB.

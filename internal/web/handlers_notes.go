@@ -37,6 +37,7 @@ type noteData struct {
 	HTML        template.HTML      // the text below the title
 	Backlinks   []store.Note       // notes that link to this one
 	Attachments []store.Attachment // the files below the note
+	Routes      []routeCard        // the files that are a route, with their map
 	InText      []store.Attachment // pictures the text already shows, folded away
 	Links       *linkView          // only for a link note
 	Look        *noteLookForm      // not for a link note
@@ -69,6 +70,7 @@ func (s *Server) noteView(ctx context.Context, note store.Note) (noteData, error
 	attachments, attachmentsErr := s.store.Attachments(ctx, note.ID)
 	data := noteData{Note: note, Title: title, HTML: html, Backlinks: backlinks}
 	data.Attachments, data.InText = splitInText(note.Content, attachments)
+	data.Routes, data.Attachments = s.splitRoutes(data.Attachments)
 	var eventErr error
 	data.Event, eventErr = s.eventCardOf(ctx, note.ID)
 	return data, errors.Join(err, backlinksErr, attachmentsErr, eventErr, s.addKindView(ctx, &data))

@@ -17,6 +17,7 @@ import (
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/photos"
 	"github.com/zmeel/notities/internal/store"
+	"github.com/zmeel/notities/internal/tiles"
 )
 
 //go:embed templates static
@@ -43,6 +44,9 @@ type Config struct {
 	// nil turns it off.
 	Calendar *calendar.Syncer
 
+	// Tiles fetches the map under a route; nil shows routes without a map.
+	Tiles *tiles.Store
+
 	// LinkClient fetches the pages behind saved links. Nil means a client
 	// that only reaches public addresses; tests set one that reaches their
 	// own test server.
@@ -62,6 +66,8 @@ type Server struct {
 	linkLock sync.Mutex // see linkNoteNamed
 	fetcher  linkpreview.Fetcher
 	photos   *photos.Library // nil when there is no photo library
+
+	routeViews routeCache // the routes that were shown lately
 
 	photoDates *photos.Index // when the photos were taken; nil without a library
 

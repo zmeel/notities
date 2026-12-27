@@ -101,6 +101,8 @@ internal/backup/       dagelijkse kopie van de database, opruimen van ongebruikt
 internal/fail2ban/     dagelijkse samenvatting van de bans van Fail2Ban (alleen-lezen)
 internal/photos/       Synology Photos (alleen-lezen): mappen, opnamedatum, lijst met datums
 internal/files/        opslag van bijlagen, genoemd naar hun SHA-256
+internal/gpx/          routes uit gpx-bestanden lezen, meten en tekenen
+internal/tiles/        stukjes kaart van OpenStreetMap ophalen en bewaren
 internal/filetext/     tekst uit bijlagen halen (pdf, docx, odt, tekst), om in te zoeken
 internal/diff/         regel-voor-regel vergelijken van versies
 internal/web/          HTTP-server, handlers, sessies

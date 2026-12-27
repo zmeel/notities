@@ -1541,6 +1541,62 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .attachment-actions a { color: var(--color-muted); }
 .attachment-actions a:hover { color: var(--color-link); }
 
+/* A route: the map with its line, the numbers and the heights. The map has
+   its own light colours, also in the dark. */
+.route {
+  --route-line: #d3341f;
+  margin-bottom: 1rem; border: 1px solid var(--color-hairline); border-radius: var(--radius-large); overflow: hidden;
+}
+.route-map { position: relative; overflow: hidden; background: #eeeae3; color: #1f2328; touch-action: pan-x pan-y; }
+.route-map > svg { display: block; width: 100%; height: auto; }
+.route-map.is-live { height: clamp(15rem, 42vh, 24rem); }
+.route-map.is-live > svg { height: 100%; cursor: grab; }
+.route-map.is-live > svg:active { cursor: grabbing; }
+.route-path, .route-dot { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.route-casing, .route-line { fill: none; stroke: #fff; stroke-width: 8px; }
+.route-line { stroke: var(--route-line, #d3341f); stroke-width: 4px; }
+.route-dot { stroke-width: 13px; }
+.route-dot-edge { stroke: #fff; stroke-width: 18px; }
+.route-start { stroke: #1f8a43; }
+.route-end { stroke: #1f2328; }
+.route-place { stroke: #1f5fd3; }
+.route-places text {
+  font-family: var(--font-sans); font-weight: 600; fill: #1b3f8f;
+  stroke: #fff; stroke-width: 0.25em; stroke-linejoin: round; paint-order: stroke;
+}
+.route-places.is-crowded g:not(:hover) text { display: none; }
+.route-buttons { position: absolute; top: 0.6rem; right: 0.6rem; display: grid; gap: 0.4rem; }
+.route-buttons[hidden] { display: none; }
+.route-buttons button {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  border: 0; border-radius: var(--radius); background: #fff; color: #1f2328; box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+.route-buttons button:hover { background: #eef0f3; }
+.route-map .icon-close, .route-dialog .icon-expand { display: none; }
+.route-dialog .icon-close { display: block; }
+.route-source { position: absolute; right: 0; bottom: 0; padding: 0.1rem 0.45rem; background: rgb(255 255 255 / 0.85); color: #33383e; font-size: 0.75rem; }
+.route-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #eeeae3; }
+.route-dialog .route-map { height: 100%; touch-action: none; }
+.route-dialog .route-buttons {
+  top: calc(0.6rem + env(safe-area-inset-top)); right: calc(0.6rem + env(safe-area-inset-right));
+}
+.route-dialog .route-source { bottom: env(safe-area-inset-bottom); }
+
+.route-info { padding: 0.8rem 1rem 0.9rem; }
+.route-name { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1.5rem; margin: 0; }
+.route-name > a { font-weight: 600; overflow-wrap: anywhere; }
+.route-name form { display: flex; margin: 0; }
+.route-name .attachment-actions { align-items: center; }
+.route-name .attachment-actions :is(a, .link-button) { font-size: var(--text-small); color: var(--color-muted); }
+.route-name .link-button:hover { color: var(--color-danger); }
+.route-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin: 0.6rem 0 0; }
+.route-facts dt { color: var(--color-muted); font-size: var(--text-small); }
+.route-facts dd { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.route-profile { display: block; width: 100%; height: 5rem; margin-top: 0.8rem; }
+.route-profile path { fill: none; stroke: var(--route-line); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.route-profile .route-profile-area { fill: var(--route-line); fill-opacity: 0.15; stroke: none; }
+.route-scale { display: flex; justify-content: space-between; gap: 0.5rem; margin: 0.25rem 0 0; color: var(--color-muted); font-size: var(--text-small); }
+
 /* The page that moves an attachment: the file, a search, and the notes
    with a button each. */
 .move-file { display: flex; gap: 1rem; align-items: center; max-width: var(--reading-width); }

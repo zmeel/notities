@@ -25,6 +25,13 @@
   <aside class="toc" data-toc hidden aria-label="Inhoud"></aside>
 </div>
 
+{{with .Data.Routes}}
+<section class="section routes" aria-label="Routes">
+  {{range .}}{{template "route" .}}{{end}}
+  <script type="module" src="{{asset "js/route.js"}}"></script>
+</section>
+{{end}}
+
 {{if or .Data.Attachments .Data.InText}}
 <section class="section attachments" id="bijlagen">
   {{with .Data.Attachments}}
@@ -59,11 +66,15 @@
   </a>
   <span class="attachment-name"><a href="{{fileURL .}}">{{.Filename}}</a></span>
   <span class="attachment-meta">{{fileSize .Size}}</span>
-  <span class="attachment-actions">
-    <a href="/attachments/{{.ID}}/move">Verplaatsen</a>
-    <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
-      <button type="submit" class="link-button">Verwijderen</button>
-    </form>
-  </span>
+  {{template "attachment-actions" .}}
 </li>
+{{end}}
+
+{{define "attachment-actions"}}
+<span class="attachment-actions">
+  <a href="/attachments/{{.ID}}/move">Verplaatsen</a>
+  <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
+    <button type="submit" class="link-button">Verwijderen</button>
+  </form>
+</span>
 {{end}}

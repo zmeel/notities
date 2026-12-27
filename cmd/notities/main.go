@@ -27,6 +27,7 @@ import (
 	"github.com/zmeel/notities/internal/files"
 	"github.com/zmeel/notities/internal/filetext"
 	"github.com/zmeel/notities/internal/store"
+	"github.com/zmeel/notities/internal/tiles"
 	"github.com/zmeel/notities/internal/vulns"
 	"github.com/zmeel/notities/internal/web"
 )
@@ -169,6 +170,7 @@ func loadWebConfig(data string) (web.Config, error) {
 	cfg.SecureCookie = envOr("NOTITIES_SECURE_COOKIE", "true") != "false"
 	cfg.UploadDir = filepath.Join(data, "uploads")
 	cfg.FilesDir = filepath.Join(data, "files")
+	cfg.Tiles = tiles.New(filepath.Join(data, "tiles"))
 	cfg.MemosDir = filepath.Join(data, "memos")
 	cfg.BackupDir = filepath.Join(data, "backups")
 	cfg.PhotosDir = os.Getenv("NOTITIES_PHOTOS") // empty: no link with Synology Photos
@@ -278,6 +280,7 @@ func startJobs(ctx context.Context, st *store.Store, cfg *config) {
 	startBackups(ctx, st, *cfg)
 	startVulnChecks(ctx, st, cfg.vulns)
 	go filetext.Indexer{Store: st, Files: files.New(cfg.web.FilesDir)}.Run(ctx)
+	go cfg.web.Tiles.Run(ctx)
 	startFail2banSummaries(ctx, st, cfg.f2b)
 	if cfg.contacts != nil {
 		cfg.web.Contacts = contacts.NewSyncer(st, cfg.contacts)

@@ -366,6 +366,11 @@ langzaam vol.
   en tekstbestanden ook op wat erin staat. Een nieuwe bijlage is na ongeveer een minuut te vinden. Gescande
   pdf's zonder tekst en pdf's met een wachtwoord vind je alleen op naam. Afbeeldingen doen
   niet mee.
+- **Routes**: een `.gpx`-bestand bij een notitie zie je als route op de kaart, met de afstand,
+  de stijging en een hoogteprofiel. Schermvullend maak je de kaart met de knop, of op de telefoon
+  met een tik op de kaart. De kaart komt van OpenStreetMap: de NAS haalt de stukjes op en
+  bewaart ze een tijd in `data/tiles/`. OpenStreetMap ziet het adres van je NAS en welk gebied je
+  bekijkt, niet je route. Een back-up van `data/tiles/` is niet nodig.
 - Bijlagen staan in `data/files/`. Ze zitten niet in de dagelijkse back-up van de
   database, dus neem de hele map `data/` mee in de back-up van de NAS.
 - Stop je 3 seconden met tikken in de editor, dan zie je hoe de notitie eruit komt

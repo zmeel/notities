@@ -13,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/zmeel/notities/internal/due"
+	"github.com/zmeel/notities/internal/gpx"
 	"github.com/zmeel/notities/internal/markdown"
 	"github.com/zmeel/notities/internal/photos"
 	"github.com/zmeel/notities/internal/store"
@@ -87,6 +88,7 @@ func textFuncs() template.FuncMap {
 		"datetime": longDate,
 		"ago":      ago,
 		"fileSize": fileSize,
+		"number":   gpx.Number,
 		"day":      func(t time.Time) int { return t.Local().Day() },
 		"month":    func(t time.Time) string { return shortMonths[t.Local().Month()-1] },
 		"dayLabel": dayLabel,

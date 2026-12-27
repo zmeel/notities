@@ -1,0 +1,37 @@
+{{/* A route on the map. The whole route shows without JavaScript too;
+     static/js/route.js makes the map move and zoom. */}}
+{{define "route"}}
+<div class="route">
+  <div class="route-map" data-route-map>
+    <svg viewBox="{{.ViewBox}}" data-origin="{{.Origin}}" data-size="{{.Size}}" data-tiles="{{.HasMap}}" role="img" aria-label="Kaart met {{.File.Filename}}">
+      <defs><path id="route-{{.File.ID}}" class="route-path" d="{{.Path}}"/></defs>
+      <g class="route-tiles">{{range .Tiles}}<image href="{{.URL}}" x="{{.X}}" y="{{.Y}}" width="{{.Side}}" height="{{.Side}}"/>{{end}}</g>
+      <use href="#route-{{.File.ID}}" class="route-casing"/>
+      <use href="#route-{{.File.ID}}" class="route-line"/>
+      <g class="route-places{{if .Crowded}} is-crowded{{end}}" font-size="{{.FontSize}}">
+        {{range .Spots}}<g><path class="route-dot route-dot-edge" d="M{{.XY}}h0"/><path class="route-dot route-place" d="M{{.XY}}h0"/><text x="{{number .X}}" y="{{number .Y}}" dx="0.8em" dy="0.35em">{{.Name}}</text>{{with .Name}}<title>{{.}}</title>{{end}}</g>{{end}}
+      </g>
+      {{if .HasLine}}
+      <path class="route-dot route-dot-edge" d="M{{.End}}h0"/><path class="route-dot route-end" d="M{{.End}}h0"><title>Einde</title></path>
+      <path class="route-dot route-dot-edge" d="M{{.Start}}h0"/><path class="route-dot route-start" d="M{{.Start}}h0"><title>Begin</title></path>
+      {{end}}
+    </svg>
+    <div class="route-buttons" hidden>
+      <button type="button" data-route="in" aria-label="Inzoomen" title="Inzoomen">{{template "icon-plus"}}</button>
+      <button type="button" data-route="out" aria-label="Uitzoomen" title="Uitzoomen">{{template "icon-minus"}}</button>
+      <button type="button" data-route="full" aria-label="Schermvullend" title="Schermvullend">{{template "icon-expand"}}{{template "icon-close"}}</button>
+    </div>
+    {{if .HasMap}}<a class="route-source" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>{{end}}
+  </div>
+  <div class="route-info">
+    <div class="route-name"><a href="{{fileURL .File}}" download>{{.File.Filename}}</a>{{template "attachment-actions" .File}}</div>
+    {{with .Facts}}<dl class="route-facts">{{range .}}<div><dt>{{.Name}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>{{end}}
+    {{with .Profile}}
+    <svg class="route-profile" viewBox="0 0 {{.Width}} {{.Height}}" preserveAspectRatio="none" role="img" aria-label="Hoogteprofiel, van {{.Low}} tot {{.High}}">
+      <path class="route-profile-area" d="{{.Line}}V{{.Height}}H0Z"/><path class="route-profile-line" d="{{.Line}}"/>
+    </svg>
+    <p class="route-scale"><span>0 km</span><span>hoogte {{.Low}} tot {{.High}}</span><span>{{.Distance}}</span></p>
+    {{end}}
+  </div>
+</div>
+{{end}}

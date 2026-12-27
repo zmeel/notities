@@ -1086,6 +1086,24 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
 - Vóór elke wijziging en verwijdering bewaart Notities de afspraak in `calendar_versions` (de
   laatste 100). Op **Eerdere wijzigingen** is die terug te zetten.
 
+#### 4.32 Routes
+
+- Een bijlage die op `.gpx` eindigt, staat onder de notitie als kaart met de route, niet als tegel.
+  Een bestand dat niet te lezen is, blijft een gewone bijlage.
+- Onder de kaart: de naam (downloadt het bestand), **Verplaatsen** en **Verwijderen**, de afstand, de
+  stijging, het hoogste punt, de duur en een hoogteprofiel. Wat niet in het bestand staat, wordt
+  weggelaten. Stijging telt pas vanaf 3 meter verschil, want een gps schommelt altijd iets.
+- Opgenomen tracks (`trk`) gaan voor geplande routes (`rte`): een bestand met beide heeft dezelfde
+  weg twee keer. Punten met een naam (`wpt`) staan erbij; bij meer dan 25 staan de namen er alleen
+  als je ze aanwijst.
+- De server tekent de kaart als SVG, dus hij werkt zonder JavaScript. Met `static/js/route.js` kun je
+  schuiven, zoomen en de kaart schermvullend maken. In de pagina scrolt één vinger de pagina en
+  opent een tik de schermvullende kaart; daar schuift één vinger de kaart. Twee vingers zoomen altijd.
+- De kaart komt van `tile.openstreetmap.org`, via `/tiles/{zoom}/{x}/{y}`. De server haalt alleen op
+  wat iemand bekijkt, met hoogstens twee verbindingen en een eigen naam, zonder adres van de
+  gebruiker of van Notities. Stukjes blijven minstens 7 dagen in `data/tiles/`; een ouder stukje is goed
+  genoeg als ophalen niet lukt. Wat 60 dagen verouderd is, gaat weg. De bron staat op de kaart.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -1162,6 +1180,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /images?count={n}` | Alle afbeeldingen, de nieuwste eerst; `count` is hoeveel (60, 120, …) |
 | `GET /photos/{pad}` | Map in Synology Photos (met `picker=1` alleen de inhoud, voor het venster in de editor; `count` voor meer foto's; `from` en `to`, als `2026-12-20`, voor de foto's uit die periode in de map en alles eronder), of een foto: `size=small`, `medium` of `original`, standaard groot |
 | `GET /unsorted?tag={tag}` | Ongesorteerd, optioneel gefilterd op tag |
+| `GET /tiles/{zoom}/{x}/{y}` | Een stukje van de kaart onder een route (zie 4.32) |
 | `GET /search?q={q}&topic={id}` | Zoekresultaten (met `partial=1` alleen de lijst, voor live zoeken; met `quick=1` de korte lijst onder het zoekveld) |
 | `GET /import` | Importpagina |
 | `POST /import/preview` | Memos-bestand uploaden en voorbeeld tonen |
@@ -1418,6 +1437,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-26 | Bijlagen lezen in een apart proces | Een van de 1175 test-pdf's bleef hangen en drie lieten het pakket crashen. Een proces is te stoppen, een goroutine niet. |
 | 2026-12-27 | Indexen voor de lijsten op de hoofdpagina, taken en foto's, en zoekindexen op de eerste één tot drie letters | Uit een review van de database. Met 10.000 notities en 200 pdf's: hoofdpagina 3 keer zo snel of meer, taken 10 keer, zoeken tijdens het typen ruim 1,5 keer. De database en de back-ups worden ongeveer een kwart groter. Een index met een voorwaarde werkt alleen als de query letterlijk dezelfde voorwaarde heeft; `plan_test.go` bewaakt dat. |
 | 2026-12-27 | Een kopie van de database vóór elke update die haar verandert | Een migratie is niet terug te draaien, en de dagelijkse back-up liep pas daarna. |
+| 2026-12-27 | Routes uit gpx-bestanden op een kaart van OpenStreetMap, zonder kaartpakket | Gevraagd door de gebruiker. Een SVG waarvan alleen het zichtbare deel verandert, is genoeg voor schuiven en zoomen, en werkt ook zonder JavaScript. De kaart loopt via de eigen server: de browser praat dan alleen met Notities, en OpenStreetMap hoeft minder te sturen. OpenStreetMap ziet wel het adres van de NAS en welk gebied wordt bekeken. |
 
 ## 10. Open vragen
 
