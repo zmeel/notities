@@ -9,6 +9,7 @@ const DRAFT_PREFIX = "notities.draft.";
 const FLASH_SECONDS = 4;
 const TITLE_HINT_LENGTH = 80;
 const FAB_SCROLL_STEP = 8; // pixels of scrolling before the + button reacts
+const COPIED_SECONDS = 2;
 const PHOTO_FOLDER_KEY = "notities.photoFolder";
 const PHOTO_TOP = "/photos/";
 
@@ -885,6 +886,46 @@ function setupImageZoom() {
   });
 }
 
+// setupCopyButtons puts a button on every code block that copies it. The
+// block scrolls sideways, so the button hangs in a box around it.
+function setupCopyButtons() {
+  const template = document.getElementById("copy-button");
+  if (!template) return;
+  for (const block of document.querySelectorAll(".markdown:not(.note-preview, [data-preview-content]) pre")) {
+    const box = document.createElement("div");
+    box.className = "code-block";
+    block.replaceWith(box);
+    box.append(block, template.content.cloneNode(true));
+    box.querySelector("button").addEventListener("click", () => copyBlock(box, block));
+  }
+}
+
+// copyBlock leaves out the last line break: with it, a terminal would run
+// a pasted command at once.
+async function copyBlock(box, block) {
+  const copied = await copyText(block, block.textContent.replace(/\n$/, ""));
+  const status = box.querySelector("[role=status]");
+  status.textContent = copied ? "Gekopieerd" : "Kopiëren lukt niet. De code is geselecteerd.";
+  box.classList.toggle("is-copied", copied);
+  clearTimeout(box.copyTimer);
+  box.copyTimer = setTimeout(() => {
+    box.classList.remove("is-copied");
+    status.textContent = "";
+  }, COPIED_SECONDS * 1000);
+}
+
+// copyText falls back to the old way, which also works without HTTPS. If
+// that fails too, the code is at least selected.
+async function copyText(block, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    window.getSelection().selectAllChildren(block);
+    return document.execCommand("copy");
+  }
+}
+
 // loadPhotoFolder shows a folder in the dialog and remembers it for the
 // next time. A folder that is gone falls back to the top of the library.
 async function loadPhotoFolder(body, url, keepScroll = false) {
@@ -961,4 +1002,5 @@ setupFabScroll();
 setupMenuDismiss();
 setupPhotoPicker();
 setupImageZoom();
+setupCopyButtons();
 registerServiceWorker();

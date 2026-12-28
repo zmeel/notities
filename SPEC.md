@@ -249,6 +249,8 @@ gebruiker zijn Memos-notities kan importeren en indelen.
   de melding onderaan boven de pagina, zodat de pagina niet naar beneden schuift.
 - Ondersteunde Markdown: koppen, vet, cursief, lijsten, afvinklijstjes
   (`- [ ]`), links, citaten, code en tabellen (GitHub-stijl).
+- Een icoon rechtsboven in een codeblok kopieert de hele code, zonder de laatste regelovergang: een
+  geplakte opdracht start zo niet vanzelf. Alleen met JavaScript, en niet in kaarten en de editor.
 - Codeblokken krijgen kleuren voor commentaar, tekst tussen aanhalingstekens,
   getallen, sleutelwoorden en sleutels (YAML, JSON) als de taal achter de backticks
   staat: `sh` (ook `bash`, `shell`, `zsh`), `yaml`/`yml`, `go`, `python`/`py`,

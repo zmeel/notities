@@ -587,6 +587,7 @@ Notities zelf het aantal per dag bij, voor de regel met de afgelopen week.
 - Typ `[[` in een notitie en kies een titel om naar een andere notitie te linken.
   Een rode link wijst naar een notitie die nog niet bestaat; klik erop om hem te
   maken. Onderaan elke notitie zie je welke notities ernaar linken.
+- Kopieer een codeblok met het icoon rechtsboven in het blok.
 - Zet de taal achter de backticks van een codeblok, zoals ```` ```sh ```` of
   ```` ```yaml ````, en het blok krijgt kleuren. Dat kan voor `sh`, `yaml`, `go`,
   `python`, `js`, `json`, `sql` en `dockerfile`.

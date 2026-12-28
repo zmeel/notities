@@ -800,6 +800,20 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .markdown code { font-size: 0.88em; background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 1px 5px; border-radius: calc(5px * var(--radius-scale)); }
 .markdown pre { background: var(--color-soft); border: 1px solid var(--color-hairline); padding: 0.9rem 1rem; border-radius: var(--radius); overflow-x: auto; }
 .markdown pre code { background: none; border: 0; padding: 0; }
+/* The button that copies a block. There is room for it at the end of a long
+   line, so scrolling shows everything. */
+.code-block { position: relative; }
+.code-block pre { padding-right: 3.25rem; }
+.copy-button {
+  position: absolute; top: 0.4rem; right: 0.4rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+  padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: var(--color-soft); color: var(--color-muted); cursor: pointer;
+  box-shadow: 0 0 0 calc(0.4rem - 1px) var(--color-soft); /* no half letters beside it */
+}
+.copy-button:hover { border-color: var(--color-border); color: var(--color-text); }
+.copy-button .icon { width: 1.15rem; height: 1.15rem; }
+.icon-copied, .is-copied .icon-copy { display: none; }
+.is-copied .icon-copied { display: block; }
+.is-copied .copy-button { color: var(--color-green); }
 .hl-comment { color: var(--code-comment); font-style: italic; }
 .hl-string { color: var(--code-string); }
 .hl-keyword { color: var(--code-keyword); }
@@ -817,7 +831,7 @@ input.title-input::placeholder { color: var(--color-muted); opacity: 0.5; font-w
 .markdown.columns-3 { columns: var(--column-min) 3; }
 .markdown:is(.columns-2, .columns-3) { column-gap: 2.5rem; column-rule: 1px solid var(--color-hairline); margin-bottom: 1.5rem; }
 .markdown:is(.columns-2, .columns-3) :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
-.markdown:is(.columns-2, .columns-3) :is(li, blockquote, pre, table, img, tr) { break-inside: avoid; }
+.markdown:is(.columns-2, .columns-3) :is(li, blockquote, pre, .code-block, table, img, tr) { break-inside: avoid; }
 
 .description { margin-bottom: 1rem; }
 
