@@ -1,6 +1,7 @@
 package web
 
 import (
+	"cmp"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -35,12 +36,20 @@ func (s *Server) requireLogin(next http.Handler) http.Handler {
 				return
 			}
 		}
-		redirect(w, r, "/login")
+		redirect(w, r, loginURL(r))
 	})
 }
 
+// loginData feeds the login page: what went wrong, and where to go next.
+type loginData struct{ Error, Back string }
+
 func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
-	s.execute(w, r, "login", "layout.html", &page{Title: "Inloggen"}, http.StatusOK)
+	s.showLogin(w, r, "", http.StatusOK)
+}
+
+func (s *Server) showLogin(w http.ResponseWriter, r *http.Request, problem string, status int) {
+	data := loginData{Error: problem, Back: pageAfterLogin(r)}
+	s.execute(w, r, "login", "layout.html", &page{Title: "Inloggen", Data: data}, status)
 }
 
 // login checks the password and starts a session. The form is read before
@@ -51,11 +60,11 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	ip := clientIP(r)
 	attempt, ok := s.limiter.reserve(ip)
 	if !ok {
-		s.loginError(w, r, "Te veel pogingen. Wacht een minuut en probeer het opnieuw.", http.StatusTooManyRequests)
+		s.showLogin(w, r, "Te veel pogingen. Wacht een minuut en probeer het opnieuw.", http.StatusTooManyRequests)
 		return
 	}
 	if !s.passwordMatches(password) {
-		s.loginError(w, r, "Dat wachtwoord klopt niet.", http.StatusUnauthorized)
+		s.showLogin(w, r, "Dat wachtwoord klopt niet.", http.StatusUnauthorized)
 		return
 	}
 	s.limiter.forgive(ip, attempt)
@@ -63,7 +72,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	redirect(w, r, "/")
+	redirect(w, r, cmp.Or(pageAfterLogin(r), "/"))
 }
 
 // loginPassword reads the password from the form. A login is a few bytes;
@@ -71,10 +80,6 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 func loginPassword(w http.ResponseWriter, r *http.Request) string {
 	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBody)
 	return r.PostFormValue("password")
-}
-
-func (s *Server) loginError(w http.ResponseWriter, r *http.Request, message string, status int) {
-	s.execute(w, r, "login", "layout.html", &page{Title: "Inloggen", Data: message}, status)
 }
 
 // passwordMatches compares hashes in constant time, so the time an answer

@@ -532,7 +532,7 @@ button.tab { cursor: pointer; }
 
 .link-button { background: none; border: 0; padding: 0; color: var(--color-link); cursor: pointer; font: inherit; }
 
-input[type="text"], .move-search input, input[type="password"], input[type="number"], input[type="date"], input[type="time"], input[type="file"], select, textarea {
+input[type="text"], input[type="url"], .move-search input, input[type="password"], input[type="number"], input[type="date"], input[type="time"], input[type="file"], select, textarea {
   font: inherit; font-size: 1rem;
   min-height: var(--control-height);
   padding: 0.45rem 0.65rem;
@@ -1297,8 +1297,10 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 }
 .link-notes > a:hover { border-color: var(--color-link); color: var(--color-link); text-decoration: none; }
 .link-notes > a[aria-current="page"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
-.link-notes .count { font-weight: 400; opacity: 0.7; }
-.new-link-note summary { list-style: none; cursor: pointer; border-style: dashed; color: var(--color-link); }
+.link-notes .count { color: inherit; font-weight: 400; opacity: 0.75; }
+.new-link-note summary { list-style: none; cursor: pointer; }
+.link-notes > .add-link, .new-link-note summary { border-style: dashed; color: var(--color-link); }
+.link-page-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .new-link-note summary::-webkit-details-marker { display: none; }
 .new-link-note[open] { flex-basis: 100%; }
 .new-link-note form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }

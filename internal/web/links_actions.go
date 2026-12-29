@@ -14,6 +14,8 @@ import (
 
 func (s *Server) linkRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /links", s.openLinkInbox)
+	mux.HandleFunc("GET "+addLinkPath, s.addLinkPage)
+	mux.HandleFunc("POST "+addLinkPath, s.addLink)
 	mux.HandleFunc("POST /links/new", s.newLinkNote)
 	mux.HandleFunc("GET /links/image/{hash}", s.linkImage)
 	mux.HandleFunc("POST /notes/{id}/links/read", s.markLinkRead)

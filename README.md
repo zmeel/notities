@@ -185,6 +185,17 @@ bij dezelfde extensie. Het token staat leesbaar in je Firefox-profiel; gebruik d
 dus alleen op je eigen computer. Staat Cloudflare Access voor Notities, dan is dezelfde
 uitzondering voor `/api/links` nodig als bij de iPhone.
 
+## Links bewaren vanuit Edge, Chrome of een andere browser
+
+Op een computer zonder Firefox, bijvoorbeeld op je werk, gebruik je een knop in de
+favorietenbalk. Je installeert niets en er komt geen token op die computer; je moet wel
+ingelogd zijn bij Notities.
+
+1. Open Notities in die browser, ga naar **Nieuwe links** en klik op **+ Link toevoegen**.
+2. Sleep de knop **Bewaar in Notities** naar de favorietenbalk (Ctrl + Shift + B toont de balk).
+3. Klik op die knop als je een pagina wilt bewaren. Er gaat een klein venster open met de link
+   erin. Zet er zo nodig een opmerking en tags bij en klik op **Bewaren**.
+
 ## API voor andere apps
 
 Andere apps, zoals Move en Stap, kunnen een regel toevoegen aan een notitie,

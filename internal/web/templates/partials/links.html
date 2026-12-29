@@ -5,6 +5,7 @@
   {{range .Notes}}
     <a href="/notes/{{.Note.ID}}"{{if .Current}} aria-current="page"{{end}}>{{title .Note}} <span class="count">{{.Unread}}</span></a>
   {{end}}
+  <a class="add-link" href="/links/add">+ Link toevoegen</a>
   <details class="new-link-note">
     <summary>+ Nieuwe linknotitie</summary>
     <form method="post" action="/links/new">
@@ -26,7 +27,7 @@
   {{with .Unread}}
     <ul class="link-list">{{range .}}{{template "link-card" (linkCard $ .)}}{{end}}</ul>
   {{else}}
-    <p class="empty">Niets meer te lezen. Nieuwe links komen binnen met de opdracht ‘Save to Notities’ op je iPhone.</p>
+    <p class="empty">Niets meer te lezen. Nieuwe links komen binnen met de opdracht ‘Save to Notities’ op je iPhone, of met <a href="/links/add">de knop voor je browser</a>.</p>
   {{end}}
 </section>
 

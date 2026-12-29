@@ -23,20 +23,20 @@ const (
 
 // saveLink adds a link to the inbox with a preview of its page. A link that
 // a link note already has is not added again; added is false then.
-func (s *Server) saveLink(ctx context.Context, address, comment string) (title string, added bool, err error) {
-	if existing, found, err := s.savedLink(ctx, address); err != nil || found {
+func (s *Server) saveLink(ctx context.Context, entry linkEntry) (title string, added bool, err error) {
+	if existing, found, err := s.savedLink(ctx, entry.URL); err != nil || found {
 		return existing.Title, false, err
 	}
 	inbox, err := s.linkNoteNamed(ctx, linkInboxTitle)
 	if err != nil {
 		return "", false, err
 	}
-	preview := s.fetchPreview(ctx, address)
+	preview := s.fetchPreview(ctx, entry.URL)
 	if err := s.store.SaveLinkPreview(ctx, preview); err != nil {
 		return "", false, err
 	}
-	title = cmp.Or(preview.Title, shortAddress(address))
-	link := linknote.Link{URL: address, Title: title, Comment: comment, Added: time.Now()}
+	title = cmp.Or(entry.Title, preview.Title, shortAddress(entry.URL))
+	link := linknote.Link{URL: entry.URL, Title: title, Comment: entry.Comment, Added: time.Now()}
 	err = s.store.EditContents(ctx, []int64{inbox}, func(texts []string) ([]string, error) {
 		return []string{linknote.Append(texts[0], link)}, nil
 	})

@@ -1,0 +1,28 @@
+{{define "content"}}
+{{with .Data}}
+<div class="tabs"><span class="tab" aria-current="page">Link bewaren</span></div>
+<h1 class="page-title">Link bewaren</h1>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<form method="post" action="/links/add" class="form" data-link-form>
+  {{with .Title}}<p class="link-page-title">{{.}}</p><input type="hidden" name="title" value="{{.}}">{{end}}
+  <label for="link-url">Link</label>
+  <input id="link-url" type="url" name="url" value="{{.URL}}" required placeholder="https://" autocomplete="off"{{if not .URL}} autofocus{{end}}>
+  <label for="link-comment">Opmerking</label>
+  <input id="link-comment" type="text" name="comment" value="{{.Comment}}" maxlength="300" placeholder="Mag leeg blijven" autocomplete="off"{{if .URL}} autofocus{{end}}>
+  <label for="link-tags">Tags</label>
+  <input id="link-tags" type="text" name="tags" value="{{.Tags}}" maxlength="150" placeholder="#lekker #snel" autocomplete="off" autocapitalize="none">
+  <p class="actions"><button type="submit" class="button primary">Bewaren</button></p>
+</form>
+
+{{with .Button}}
+<section class="section bookmark-help">
+  <h2>Knop voor je browser</h2>
+  <p class="lead">Sleep deze knop op je computer naar de favorietenbalk van je browser. Bekijk je daarna
+    een pagina die je wilt bewaren, klik dan op de knop in de balk. Dit scherm gaat open met de link erin.</p>
+  <p><a class="button" href="{{.}}">Bewaar in Notities</a></p>
+  <p class="hint">Zie je geen favorietenbalk? Druk op Ctrl + Shift + B, of op een Mac op ⌘ + Shift + B.
+    Klikken op de knop doet hier niets; hij werkt pas in de balk.</p>
+</section>
+{{end}}
+{{end}}
+{{end}}

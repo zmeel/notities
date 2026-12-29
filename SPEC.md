@@ -416,6 +416,8 @@ inhoud, dus de importer gebruikt die direct.
 
 - Eén wachtwoord, ingesteld via `NOTITIES_PASSWORD`.
 - Na inloggen een sessie van 30 dagen.
+- Na inloggen opent de hoofdpagina. Alleen wie een link wilde bewaren (`/links/add`) komt daar
+  weer uit; elk ander adres in `back` wordt genegeerd.
 - Na 5 foute pogingen per minuut vanaf hetzelfde IP-adres volgt een korte pauze. Een
   poging telt al mee zodra het wachtwoord gecontroleerd wordt, en pas een goed wachtwoord
   wordt weer afgetrokken; zo komen ook veel pogingen tegelijk niet langs de limiet.
@@ -427,8 +429,8 @@ inhoud, dus de importer gebruikt die direct.
   krijgt 30 minuten voor een upload.
 - Elke pagina krijgt een Content-Security-Policy: alleen de eigen scripts (plus het
   ene inline script, op hash), geen frames door andere sites, formulieren alleen naar
-  Notities zelf, afbeeldingen van Notities of via https. Verder `nosniff` en
-  `Referrer-Policy: same-origin`. Pdf-bijlagen krijgen geen policy, omdat de
+  Notities zelf, afbeeldingen van Notities of via https. Verder `nosniff`,
+  `Referrer-Policy: same-origin` en `Cross-Origin-Opener-Policy: same-origin`. Pdf-bijlagen krijgen geen policy, omdat de
   pdf-viewer van de browser daar niet mee werkt.
 - Cookies (sessie en melding) zijn `HttpOnly`, `SameSite=Lax` en met HTTPS ook
   `Secure`, met het voorvoegsel `__Host-`: een andere app op hetzelfde domein kan ze
@@ -786,6 +788,12 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   (ongetekend; de gebruiker tekent hem op een Mac met `shortcuts sign`). Bij het
   importeren vraagt Opdrachten om het adres en het token. De opdracht toont `message`
   uit het antwoord; daarom staat bij een fout de reden ook in `message`.
+- **Link bewaren** (`/links/add`): een formulier met link, opmerking en tags, te openen met
+  **+ Link toevoegen** bij de linknotities. Daar staat ook een knop om naar de favorietenbalk van
+  een browser op de computer te slepen. Die knop (een bookmarklet) opent het formulier in een klein
+  venster, met het adres en de titel van de pagina ingevuld. Zo is er geen extensie of token nodig,
+  bijvoorbeeld op een werk-pc; je moet wel ingelogd zijn. De titel uit de browser gaat voor die
+  van de opgehaalde pagina, want die kan achter een inlog zitten.
 - De **Firefox-extensie** staat in `extensions/firefox` (Manifest V3, geen buildstap, geen
   packages). De knop in de werkbalk bewaart de pagina in dit tabblad, met een opmerking en
   tags; de tags gaan achteraan `comment` mee, dus de API is gelijk aan die van de iPhone.
@@ -1128,6 +1136,7 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `GET /settings`, `POST /settings` | Instellingen bekijken en opslaan |
 | `POST /settings/reset` | Instellingen terug naar de standaard |
 | `POST /api/log` | Regel toevoegen aan een notitie, voor andere apps (token, geen sessie) |
+| `GET /links/add`, `POST /links/add` | Link bewaren in "Nieuwe links" vanuit de browser |
 | `POST /api/links` | Link bewaren in "Nieuwe links", voor de iPhone-opdracht en de Firefox-extensie (token, geen sessie) |
 | `GET /links` | Naar de linknotitie "Nieuwe links" |
 | `POST /links/new` | Nieuwe linknotitie maken |
@@ -1450,6 +1459,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-27 | Routes uit gpx-bestanden op een kaart van OpenStreetMap, zonder kaartpakket | Gevraagd door de gebruiker. Een SVG waarvan alleen het zichtbare deel verandert, is genoeg voor schuiven en zoomen, en werkt ook zonder JavaScript. De kaart loopt via de eigen server: de browser praat dan alleen met Notities, en OpenStreetMap hoeft minder te sturen. OpenStreetMap ziet wel het adres van de NAS en welk gebied wordt bekeken. |
 | 2026-12-29 | Ook Beveiligingsmeldingen krijgt het label "Opvallend", bij elke ernst en ook als een app niet te controleren was | Wens van de gebruiker. Een controle die niet lukt, zou anders op "alles in orde" lijken. |
 | 2026-12-29 | Kalender begint met deze maand groot; de vorige en de elf volgende maanden staan er klein onder | Wens van de gebruiker. Een kalenderjaar zou in december vooral maanden tonen die voorbij zijn. Het jaaroverzicht blijft achter een link. |
+| 2026-12-29 | Knop voor de favorietenbalk in plaats van een extensie voor Edge | Wens van de gebruiker: links bewaren op een werk-pc met alleen Edge. Een werkgever kan eigen extensies blokkeren, en een extensie zou het token leesbaar op die pc zetten. De knop werkt in elke browser op de computer en gebruikt de gewone inlog. |
 
 ## 10. Open vragen
 

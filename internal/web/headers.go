@@ -30,7 +30,7 @@ func contentSecurityPolicy() string {
 	}, "; ")
 }
 
-// securityHeaders adds the policy and two other protective headers to
+// securityHeaders adds the policy and the other protective headers to
 // every answer. Handlers may replace them, as attachments do.
 func securityHeaders(next http.Handler) http.Handler {
 	policy := contentSecurityPolicy()
@@ -39,6 +39,7 @@ func securityHeaders(next http.Handler) http.Handler {
 		h.Set("Content-Security-Policy", policy)
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin") // a site that opens Notities cannot steer its window
 		next.ServeHTTP(w, r)
 	})
 }

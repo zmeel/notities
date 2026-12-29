@@ -926,6 +926,20 @@ async function copyText(block, text) {
   }
 }
 
+// setupLinkForm shows that a link is being saved: Notities reads its page
+// first, which can take some seconds.
+function setupLinkForm() {
+  const form = document.querySelector("[data-link-form]");
+  if (!form) return;
+  const button = form.querySelector("button");
+  const show = (busy) => {
+    button.disabled = busy;
+    button.textContent = busy ? "Bezig met bewaren…" : "Bewaren";
+  };
+  form.addEventListener("submit", () => show(true));
+  window.addEventListener("pageshow", () => show(false)); // also after "back"
+}
+
 // loadPhotoFolder shows a folder in the dialog and remembers it for the
 // next time. A folder that is gone falls back to the top of the library.
 async function loadPhotoFolder(body, url, keepScroll = false) {
@@ -1003,4 +1017,5 @@ setupMenuDismiss();
 setupPhotoPicker();
 setupImageZoom();
 setupCopyButtons();
+setupLinkForm();
 registerServiceWorker();

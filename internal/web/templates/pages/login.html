@@ -4,8 +4,8 @@
     <img class="logo-mark" src="{{asset "icons/logo.svg"}}" alt="">
     <span><b>Notities</b><small>Persoonlijke wiki</small></span>
   </p>
-  {{with .Data}}<p class="error" role="alert">{{.}}</p>{{end}}
-  <form method="post" action="/login" class="form">
+  {{with .Data.Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+  <form method="post" action="/login{{with .Data.Back}}?back={{.}}{{end}}" class="form">
     <label for="password">Wachtwoord</label>
     <input id="password" type="password" name="password" autocomplete="current-password" required autofocus>
     <p class="actions"><button type="submit" class="button primary">Inloggen</button></p>

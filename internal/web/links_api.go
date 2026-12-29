@@ -20,6 +20,7 @@ const (
 type linkEntry struct {
 	URL     string `json:"url"`
 	Comment string `json:"comment"`
+	Title   string `json:"-"` // what the browser calls the page; it can be behind a login
 }
 
 // apiLinks saves a link in the link note "Nieuwe links", with a preview of
@@ -30,7 +31,7 @@ func (s *Server) apiLinks(w http.ResponseWriter, r *http.Request) {
 		apiError(w, http.StatusBadRequest, problem)
 		return
 	}
-	title, added, err := s.saveLink(r.Context(), entry.URL, entry.Comment)
+	title, added, err := s.saveLink(r.Context(), entry)
 	if err != nil {
 		slog.Error("api link failed", "error", err)
 		apiError(w, http.StatusInternalServerError, "De link kon niet worden bewaard.")
