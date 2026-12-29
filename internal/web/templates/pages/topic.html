@@ -34,7 +34,7 @@
 {{end}}
 
 {{with .Data.Contacts}}{{template "contact-list" .}}{{end}}
-{{with .Data.Calendar}}{{template "calendar-year" .}}{{end}}
+{{with .Data.Calendar}}{{template "calendar-page" .}}{{end}}
 
 {{if or .Data.Cards (not (or .Data.Contacts .Data.Calendar))}}
 <section class="section">

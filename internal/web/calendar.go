@@ -54,7 +54,7 @@ func (s *Server) showMonth(w http.ResponseWriter, r *http.Request) {
 		redirect(w, r, noteURL(noteID))
 		return
 	}
-	view, err := s.monthView(r.Context(), month)
+	view, err := s.monthPage(r.Context(), month)
 	tree, treeErr := s.store.Tree(r.Context())
 	if err = errors.Join(err, treeErr); err != nil {
 		s.fail(w, r, err)

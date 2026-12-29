@@ -86,7 +86,7 @@ func (s *Server) addKindView(ctx context.Context, data *noteData) (err error) {
 	case store.KindContact:
 		data.Contact, err = s.contactView(ctx, data.Note.ID)
 	case store.KindMonth:
-		data.Month, err = s.monthViewOf(ctx, data.Note.ID)
+		data.Month, err = s.monthOfNote(ctx, data.Note)
 	}
 	if err != nil {
 		return err

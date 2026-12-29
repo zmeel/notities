@@ -17,8 +17,7 @@ type calendarYear struct {
 	Year      int
 	Months    []yearMonth
 	Calendars []calendarName // empty when there is only one
-	Last      time.Time      // when the last sync was
-	Problem   string
+	Topic     int64
 }
 
 func (y *calendarYear) PreviousYear() int { return y.Year - 1 }
@@ -38,6 +37,8 @@ func (y *calendarYear) Past() int {
 
 type yearMonth struct {
 	Name    string
+	Year    int
+	NewYear bool // among the small months: the first one of its year
 	URL     string
 	Count   int
 	Written bool // the user wrote something
@@ -65,19 +66,19 @@ type yearEntries struct {
 	today     time.Time
 }
 
-// calendarYear returns the months of a year, or nil when this is not the
-// topic of the calendar.
-func (s *Server) calendarYear(ctx context.Context, topicID int64, year string) (*calendarYear, error) {
-	if !s.isCalendarTopic(topicID) {
-		return nil, nil
-	}
-	status := s.cfg.Calendar.Status()
-	view := &calendarYear{Year: time.Now().Year(), Last: status.Last, Problem: syncProblem(status.Err, "NOTITIES_CALENDAR")}
+func yearURL(topicID int64, year int) string {
+	return fmt.Sprintf("%s?year=%d", topicURL(topicID), year)
+}
+
+// calendarYear returns the months of a year; this year when the text is not
+// a year.
+func (s *Server) calendarYear(ctx context.Context, year string) (*calendarYear, error) {
+	view := &calendarYear{Year: time.Now().Year(), Topic: s.cfg.Calendar.Status().TopicID}
 	if number, err := strconv.Atoi(year); err == nil && number >= 1900 && number < 9999 {
 		view.Year = number
 	}
 	january := calendar.Month{Year: view.Year, Month: time.January}
-	data, err := s.yearEntries(ctx, january)
+	data, err := s.yearEntries(ctx, january, 12)
 	if err != nil {
 		return nil, err
 	}
@@ -88,8 +89,9 @@ func (s *Server) calendarYear(ctx context.Context, topicID int64, year string) (
 	return view, nil
 }
 
-func (s *Server) yearEntries(ctx context.Context, january calendar.Month) (*yearEntries, error) {
-	entries, err := calendar.Between(ctx, s.store, january.Start(), january.Add(12).Start())
+// yearEntries reads what a number of months is made from.
+func (s *Server) yearEntries(ctx context.Context, first calendar.Month, months int) (*yearEntries, error) {
+	entries, err := calendar.Between(ctx, s.store, first.Start(), first.Add(months).Start())
 	if err != nil {
 		return nil, err
 	}
@@ -101,13 +103,9 @@ func (s *Server) yearEntries(ctx context.Context, january calendar.Month) (*year
 	return &yearEntries{entries, written, calendars, calendarNames(calendars), startOfDay(time.Now())}, err
 }
 
-func (s *Server) isCalendarTopic(id int64) bool {
-	return s.cfg.Calendar != nil && s.cfg.Calendar.Status().TopicID == id
-}
-
 func (y *yearEntries) month(month calendar.Month) yearMonth {
 	current := calendar.MonthOf(y.today)
-	m := yearMonth{Name: month.Name(), URL: monthURL(month), Written: y.written[month.String()],
+	m := yearMonth{Name: month.Name(), Year: month.Year, URL: monthURL(month), Written: y.written[month.String()],
 		Current: month == current, Past: month.Year == current.Year && month.Month < current.Month, Days: y.days(month)}
 	for _, e := range y.entries {
 		if e.Start.Before(month.Add(1).Start()) && !lastDayOf(e).Before(month.Start()) {

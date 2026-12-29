@@ -16,6 +16,7 @@ import (
 // monthView is what the page of a month shows above the user's own text.
 type monthView struct {
 	Title     string
+	URL       string
 	Write     string // the address of the editor, for a month without a note
 	Previous  monthLink
 	Next      monthLink
@@ -24,6 +25,7 @@ type monthView struct {
 	Rows      []monthRow
 	Calendars []calendarName // empty when there is only one
 	New       string         // the address of the form for a new appointment; empty: no server
+	Others    *otherMonths   // nil in an export and without a calendar
 
 	path trail
 }
@@ -76,7 +78,7 @@ type monthRow struct {
 
 const maxDayItems = 3 // appointments and tasks in one square
 
-// monthViewOf returns the view for the note of a month.
+// monthViewOf returns the view for the note of a month, for an export.
 func (s *Server) monthViewOf(ctx context.Context, noteID int64) (*monthView, error) {
 	name, err := s.store.MonthOf(ctx, noteID)
 	if err != nil {
@@ -121,7 +123,7 @@ func loadAgenda(ctx context.Context, st *store.Store, from, to time.Time) (agend
 
 func newMonthView(month calendar.Month) *monthView {
 	before, after := month.Add(-1), month.Add(1)
-	return &monthView{Title: month.Title(), Write: monthURL(month) + "/write",
+	return &monthView{Title: month.Title(), URL: monthURL(month), Write: monthURL(month) + "/write",
 		Previous: monthLink{before.Name(), monthURL(before)}, Next: monthLink{after.Name(), monthURL(after)}}
 }
 

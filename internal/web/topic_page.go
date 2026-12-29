@@ -18,7 +18,7 @@ type topicData struct {
 	Cards         []noteBlock
 	SubtopicNotes map[int64][]store.Note // by subtopic id
 	Contacts      *contactList           // nil in a topic without contacts
-	Calendar      *calendarYear          // nil except in the topic of the calendar
+	Calendar      *calendarPage          // nil except in the topic of the calendar
 }
 
 // loadTopicPage reads a topic, its rendered description, its notes and

@@ -13,7 +13,7 @@
 {{template "properties" .}}
 {{with .Data.Contact}}{{template "contact-details" .}}{{end}}
 {{with .Data.Event}}{{template "event-card" .}}{{end}}
-{{with .Data.Month}}{{template "month-details" .}}{{end}}
+{{with .Data.Month}}<div class="month-page">{{template "month-details" .}}{{end}}
 
 {{if .Data.Links}}
   {{template "link-note" .Data.Links}}
@@ -47,6 +47,8 @@
 </section>
 {{end}}
 {{end}}
+
+{{if .Data.Month}}</div>{{end}}
 
 {{with .Data.Backlinks}}
   <section class="section backlinks">

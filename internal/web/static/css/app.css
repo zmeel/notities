@@ -967,6 +967,23 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .day-item.is-task { border: 0; padding-left: 0.1rem; background: none; }
 .day-item.is-task::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border: 1px solid currentColor; border-radius: 2px; vertical-align: -0.05rem; }
 .day-more { color: var(--color-muted); font-size: 0.75rem; }
+/* The other months, drawn small below the one that is shown. */
+.month-others { container-type: inline-size; margin-bottom: 1.75rem; }
+.month-others .section-heading { margin-top: 0; }
+.small-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; list-style: none; margin: 0; padding: 0; }
+/* Twelve months in full rows. */
+@container (min-width: 26rem) { .small-months { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 36rem) { .small-months { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 52rem) { .small-months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.small-months a { display: block; height: 100%; padding: 0.5rem 0.45rem 0.35rem; border: 1px solid var(--color-hairline); border-radius: var(--radius); color: var(--color-text); }
+.small-months a:hover { border-color: var(--color-link); text-decoration: none; }
+.small-months a[aria-current] { border-color: var(--color-link); }
+.small-months .year-month { display: block; font-size: 0.85rem; }
+.small-months .year-days { margin-top: 0.2rem; font-size: 0.7rem; }
+.small-months .year-weekday { display: none; }
+.small-months .year-day { height: 1.5rem; padding-top: 0.1rem; }
+.small-months .year-number { min-width: 1.05rem; height: 1rem; }
+.small-months .year-dots span { width: 0.25rem; height: 0.25rem; }
 .month-list { max-width: var(--note-width); }
 .event-list, .event-matches { list-style: none; margin: 0; padding: 0; }
 .event-list li {
@@ -998,7 +1015,7 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .month-earlier { margin-bottom: 0.75rem; }
 .month-earlier > summary { padding: 0.55rem 0.5rem; color: var(--color-muted); cursor: pointer; }
 .year-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: 0.8rem; list-style: none; margin: 0; padding: 0; }
-.calendar-year .calendar-legend { margin-bottom: 0.9rem; }
+.calendar-page .month-page .calendar-legend { margin-bottom: 0.75rem; }
 .year-months a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; height: 100%; align-content: start; padding: 0.7rem 0.8rem 0.6rem; border: 1px solid var(--color-hairline); border-radius: var(--radius); color: var(--color-text); }
 .year-months a:hover { border-color: var(--color-link); text-decoration: none; }
 .year-months a[aria-current] { border-color: var(--color-link); }
@@ -1712,7 +1729,22 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
   .editor-actions { margin-left: 0; }
   .contact-list li { grid-template-columns: auto auto minmax(0, 1fr) auto; padding-inline: 0.75rem; }
   .contact-tags { display: none; }
-  .month-grid { display: none; }
+  /* No room for words in the grid: an appointment is a dot and a task a
+     small box. The list comes right after it. */
+  .month-page { display: flex; flex-direction: column; }
+  .month-page > * { min-width: 0; }
+  .month-others { order: 1; margin: 1.25rem 0 0; }
+  .month-grid { margin-bottom: 0.75rem; }
+  .month-grid th { text-align: center; }
+  .month-grid td { height: 3rem; border: 0; }
+  .month-grid .outside { background: none; }
+  .month-grid .outside .month-day { visibility: hidden; }
+  .month-grid .day-add, .day-more { display: none; }
+  .month-day { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 3px; min-height: 3rem; padding: 0.2rem 0; border-radius: var(--radius); }
+  .month-day .day-number { min-width: 1.9rem; height: 1.8rem; margin: 0 calc(50% - 0.95rem); font-size: 1rem; }
+  .day-item { width: 0.36rem; height: 0.36rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--calendar-color); font-size: 0; }
+  .day-item.is-task { padding: 0; border: 1px solid currentColor; border-radius: 1px; }
+  .day-item.is-task::before { content: none; }
   .event-list li { grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) auto; }
   .event-body { grid-column: 1 / 3; }
   .event-note { position: relative; }

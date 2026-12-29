@@ -32,7 +32,7 @@ func (s *Server) showTopic(w http.ResponseWriter, r *http.Request) {
 		data.Contacts, err = s.contactList(r.Context(), id, r.URL.Query().Get("tag"))
 	}
 	if err == nil {
-		data.Calendar, err = s.calendarYear(r.Context(), id, r.URL.Query().Get("year"))
+		data.Calendar, err = s.calendarPage(r.Context(), id, r.URL.Query().Get("year"))
 	}
 	if err != nil {
 		s.fail(w, r, err)

@@ -1046,22 +1046,26 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   wachtwoord, dan probeert Notities het pas weer na **Nu bijwerken**.
 - Het adres mag van één kalender zijn of van het account; dan komen alle kalenders mee.
   Takenlijsten worden overgeslagen.
-- Het onderwerp **Kalender** maakt Notities zelf. Het toont een jaar met twaalf maanden, het
-  aantal afspraken per maand, en of er eigen tekst bij staat.
+- Het onderwerp **Kalender** maakt Notities zelf. Het toont deze maand, met daaronder **Andere
+  maanden**: twaalf kleine maanden, de vorige en de elf die volgen. Een klik daarop opent die maand,
+  met weer de kleine maanden eromheen. Achter **Heel jaar 2026** staat een jaar met twaalf maanden,
+  het aantal afspraken per maand, en of er eigen tekst bij staat (`?year=2026`).
 - Open taken met een datum (4.11) staan in de maand op hun dag, na de afspraken, met een vakje in
   plaats van een kleur. In de lijst zijn ze af te vinken. Ze tellen niet mee in het jaar en staan
   niet in de export van de maand, want ze staan al in hun eigen notitie.
-- Elke maand in het jaar toont haar dagen. Onder een dag met een afspraak staat een stip in de
+- Elke maand in het jaar en elke kleine maand toont haar dagen. Onder een dag met een afspraak staat een stip in de
   kleur van die kalender, één per kalender en hoogstens drie; een afspraak van meer dagen heeft op elke
-  dag een stip. Een klik op het vak opent de maand. Op een telefoon (tot 600px) staan de maanden onder
+  dag een stip. Een klik op het vak opent de maand. In het jaar staan de maanden op een telefoon (tot 600px) onder
   elkaar en zijn in het huidige jaar de voorbije maanden verborgen achter **Eerdere maanden**.
   Dat gaat met `:target`, dus zonder JavaScript. Een schermlezer leest alleen de maand en het aantal.
 - Een maand heeft één notitie, met een vaste titel zoals "December 2026". Deze maand en de
   volgende krijgen er vanzelf een. Een andere maand is te bekijken zonder notitie; die ontstaat
   pas als de gebruiker er iets schrijft. Lege maanden staan niet bij de recente notities.
-- De pagina van een maand toont een overzicht met een vak per dag (alleen op een breed scherm)
-  en een lijst met dag, tijd, naam, plaats en uitklapbare omschrijving. In de huidige maand zijn
-  de voorbije dagen ingeklapt. Een afspraak tot na middernacht hoort bij de dag waarop die begint.
+- De pagina van een maand toont een overzicht met een vak per dag, de kleine maanden en een lijst.
+  Tot 780px is een afspraak in het overzicht een stip en een taak een vakje, staat de lijst er direct
+  onder en komen de kleine maanden als laatste. De lijst heeft
+  dag, tijd, naam, plaats en uitklapbare omschrijving. In de huidige maand zijn de voorbije
+  dagen ingeklapt. Een afspraak tot na middernacht hoort bij de dag waarop die begint.
 - Elke kalender krijgt een van acht vaste kleuren: de vrije kleur die het meest lijkt op die in
   Synology. Zo is alles leesbaar in licht en donker.
 - Herhalingen rekent Notities zelf uit: per dag, week, maand of jaar, met uitzonderingen en
@@ -1445,6 +1449,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-27 | Een kopie van de database vóór elke update die haar verandert | Een migratie is niet terug te draaien, en de dagelijkse back-up liep pas daarna. |
 | 2026-12-27 | Routes uit gpx-bestanden op een kaart van OpenStreetMap, zonder kaartpakket | Gevraagd door de gebruiker. Een SVG waarvan alleen het zichtbare deel verandert, is genoeg voor schuiven en zoomen, en werkt ook zonder JavaScript. De kaart loopt via de eigen server: de browser praat dan alleen met Notities, en OpenStreetMap hoeft minder te sturen. OpenStreetMap ziet wel het adres van de NAS en welk gebied wordt bekeken. |
 | 2026-12-29 | Ook Beveiligingsmeldingen krijgt het label "Opvallend", bij elke ernst en ook als een app niet te controleren was | Wens van de gebruiker. Een controle die niet lukt, zou anders op "alles in orde" lijken. |
+| 2026-12-29 | Kalender begint met deze maand groot; de vorige en de elf volgende maanden staan er klein onder | Wens van de gebruiker. Een kalenderjaar zou in december vooral maanden tonen die voorbij zijn. Het jaaroverzicht blijft achter een link. |
 
 ## 10. Open vragen
 
