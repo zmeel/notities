@@ -674,7 +674,8 @@ De vlakken:
   opgeslagen indeling met het oude vak "Wist je nog …" krijgt op die plek Beveiliging.
   Een notitie met een kop **Opvallend** (van elk niveau) krijgt achter haar titel een
   rood label "Opvallend", ook onder Recent gewijzigd. Fail2Ban schrijft die kop alleen
-  op een dag met iets opvallends (4.29); een eigen notitie kan hem ook gebruiken.
+  op een dag met iets opvallends (4.29), Beveiligingsmeldingen zolang er iets te doen is (4.24);
+  een eigen notitie kan hem ook gebruiken.
 - **Afbeeldingen**: elke dag andere afbeeldingen uit de bijlagen van niet-gearchiveerde
   notities, als vierkante tegels: vier (2 × 2) in een gewoon vlak, zes op een rij als
   het vlak minstens ca. 34 rem breed is. Een tegel opent de notitie; onderaan staat
@@ -829,6 +830,9 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   van één regel per pakket: welke app, welke versie, naar welke versie bijwerken alles
   oplost en hoeveel meldingen dat zijn. Die versie is per melding de eerste oplossing
   na de gebruikte versie, en daarvan de hoogste (testversies zoals `-rc` tellen niet).
+- Is er een kwetsbaarheid gevonden, van welke ernst ook, of kon een app niet worden gecontroleerd,
+  dan staat dat overzicht onder een kop **Opvallend**. Daardoor krijgt de notitie op de hoofdpagina
+  het rode label (4.20). Is alles in orde, dan zijn kop en label weg.
 - Daarna per app een kop, en per pakket een kop met de meldingen, de ernstigste
   eerst: ernst, link naar OSV.dev, CVE-nummer, de versie waarin het is opgelost en
   een korte omschrijving. De inhoudsopgave van de notitie toont zo apps en pakketten.
@@ -1440,6 +1444,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-27 | Indexen voor de lijsten op de hoofdpagina, taken en foto's, en zoekindexen op de eerste één tot drie letters | Uit een review van de database. Met 10.000 notities en 200 pdf's: hoofdpagina 3 keer zo snel of meer, taken 10 keer, zoeken tijdens het typen ruim 1,5 keer. De database en de back-ups worden ongeveer een kwart groter. Een index met een voorwaarde werkt alleen als de query letterlijk dezelfde voorwaarde heeft; `plan_test.go` bewaakt dat. |
 | 2026-12-27 | Een kopie van de database vóór elke update die haar verandert | Een migratie is niet terug te draaien, en de dagelijkse back-up liep pas daarna. |
 | 2026-12-27 | Routes uit gpx-bestanden op een kaart van OpenStreetMap, zonder kaartpakket | Gevraagd door de gebruiker. Een SVG waarvan alleen het zichtbare deel verandert, is genoeg voor schuiven en zoomen, en werkt ook zonder JavaScript. De kaart loopt via de eigen server: de browser praat dan alleen met Notities, en OpenStreetMap hoeft minder te sturen. OpenStreetMap ziet wel het adres van de NAS en welk gebied wordt bekeken. |
+| 2026-12-29 | Ook Beveiligingsmeldingen krijgt het label "Opvallend", bij elke ernst en ook als een app niet te controleren was | Wens van de gebruiker. Een controle die niet lukt, zou anders op "alles in orde" lijken. |
 
 ## 10. Open vragen
 

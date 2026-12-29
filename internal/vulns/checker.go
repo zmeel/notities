@@ -56,11 +56,15 @@ func (c Checker) CheckToday(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if settings[settingDay] == c.Now().Format(time.DateOnly) && settings[settingSources] == sourceList(c.Sources) {
+	if settings[settingDay] == c.Now().Format(time.DateOnly) && settings[settingSources] == c.checked() {
 		return nil
 	}
 	return c.Check(ctx)
 }
+
+// checked says what a check covers. The number goes up when the note gets
+// another layout, so an update shows it at once.
+func (c Checker) checked() string { return "2 " + sourceList(c.Sources) }
 
 // Check looks up all packages and updates the note. When OSV.dev cannot be
 // reached the note stays as it is, and the next hour tries again.

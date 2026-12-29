@@ -289,7 +289,8 @@ HTTPS, dus via het https-adres (Cloudflare of de reverse proxy).
 Elke dag kijkt Notities bij [OSV.dev](https://osv.dev) of er bekende kwetsbaarheden
 zijn in de pakketten van Notities zelf, Move, Stap, Kasboek en qPCR-assay-check. De
 uitkomst staat in de notitie **Beveiligingsmeldingen**, die eindigt met de tag `#beveiliging`: op de
-hoofdpagina staat ze in het vak **Beveiliging**. Van elke app worden de exacte versies gecontroleerd die
+hoofdpagina staat ze in het vak **Beveiliging**. Is er iets gevonden, of kon een app niet worden
+gecontroleerd, dan krijgt ze daar een rood label "Opvallend". Van elke app worden de exacte versies gecontroleerd die
 in zijn image zitten: uit `requirements.lock` (Move, Kasboek, qPCR-assay-check) en
 `package-lock.json` (Stap).
 

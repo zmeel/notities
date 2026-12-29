@@ -23,7 +23,7 @@ var severityLabels = []struct{ Severity, Label string }{
 // the check: it only changes when the findings change.
 func (r Report) Markdown() string {
 	var b strings.Builder
-	b.WriteString(r.summary())
+	b.WriteString(r.overview())
 	for _, app := range r.Apps {
 		r.writeApp(&b, app)
 	}
@@ -44,6 +44,19 @@ const notChecked = "\n## Wat niet gecontroleerd wordt\n\n" +
 	"De Docker-images van de apps: hun Python- of Node-versie en de Linux-pakketten in de " +
 	"images. Die blijven bij door de apps elke week opnieuw te bouwen " +
 	"met `--pull` (zie \"Elke week opnieuw bouwen\" in de README van Notities).\n"
+
+// overview is the top of the note. When there is something to do it has a
+// heading, which gives the note its label on the home page.
+func (r Report) overview() string {
+	text := r.summary()
+	if n := len(r.Problems); n > 0 {
+		text += fmt.Sprintf("\n**%s niet worden gecontroleerd.** Waarom staat onderaan.\n", countWord(n, "app kon", "apps konden"))
+	}
+	if len(r.Findings)+len(r.Problems) == 0 {
+		return text
+	}
+	return "## Opvallend\n\n" + text
+}
 
 // summary counts the findings and lists, per package, what to update to.
 func (r Report) summary() string {
