@@ -1122,6 +1122,21 @@ iPhone-opdracht en worden kaartjes met een voorbeeld van de pagina.
   gebruiker of van Notities. Stukjes blijven minstens 7 dagen in `data/tiles/`; een ouder stukje is goed
   genoeg als ophalen niet lukt. Wat 60 dagen verouderd is, gaat weg. De bron staat op de kaart.
 
+#### 4.33 Notities naast elkaar
+
+- Bij een notitie opent **Naast elkaar** een pagina om een tweede notitie te kiezen: de laatst bewerkte,
+  of zoeken. De eerste staat links, de gekozen rechts. Het adres noemt beide, dus een paar is als
+  favoriet te bewaren.
+- Vanaf 1000 pixels breed staan ze naast elkaar en scrolt elke helft apart. Op een smaller scherm staan
+  ze onder elkaar.
+- Elke helft toont de notitie met de bijlagen, routes, contactgegevens of maand. Afvinken kan aan beide
+  kanten. Eigenschappen en acties staan op de eigen pagina; een klik op de titel gaat daarheen.
+- **Bewerken** opent de gewone editor in die helft; de andere blijft staan. Er is steeds één editor
+  open, en wisselen met tekst die nog niet is opgeslagen geeft de gewone vraag van de browser.
+  Opslaan en Annuleren gaan terug naar het paar.
+- Het kruisje sluit die notitie; de andere opent op haar eigen pagina.
+- Linknotities doen niet mee: die hebben hun eigen knoppen en de hele breedte nodig.
+
 ### Later
 
 - Kleinere voorbeeldafbeeldingen (nu wordt het origineel verkleind getoond).
@@ -1172,6 +1187,8 @@ Server-gerenderde HTML. URL's in het Engels, teksten op de pagina in het Nederla
 | `POST /topics/{id}/order` | Onderwerp één plek omhoog of omlaag (`direction=up` of `down`) |
 | `POST /topics/order` | Onderwerpen onder `parent` weer op alfabet |
 | `GET /notes/{id}` | Notitie bekijken |
+| `GET /notes/{id}/beside` | Een tweede notitie kiezen om ernaast te openen (`?q=` zoekt) |
+| `GET /notes/{id}/beside/{ander}` | Twee notities naast elkaar; `?edit={id}` bewerkt een van de twee |
 | `GET /notes/new?topic={id}&title={titel}` | Formulier nieuwe notitie (titel ingevuld bij een rode link) |
 | `GET /notes/{id}/history` | Geschiedenis van een notitie |
 | `GET /notes/{id}/history/{versie}` | Eerdere versie: verschillen en de oude tekst |
@@ -1460,6 +1477,7 @@ Een moderne wiki-look, gebaseerd op het prototype `mijn-wiki.html`.
 | 2026-12-29 | Ook Beveiligingsmeldingen krijgt het label "Opvallend", bij elke ernst en ook als een app niet te controleren was | Wens van de gebruiker. Een controle die niet lukt, zou anders op "alles in orde" lijken. |
 | 2026-12-29 | Kalender begint met deze maand groot; de vorige en de elf volgende maanden staan er klein onder | Wens van de gebruiker. Een kalenderjaar zou in december vooral maanden tonen die voorbij zijn. Het jaaroverzicht blijft achter een link. |
 | 2026-12-29 | Knop voor de favorietenbalk in plaats van een extensie voor Edge | Wens van de gebruiker: links bewaren op een werk-pc met alleen Edge. Een werkgever kan eigen extensies blokkeren, en een extensie zou het token leesbaar op die pc zetten. De knop werkt in elke browser op de computer en gebruikt de gewone inlog. |
+| 2027-01-01 | Twee notities naast elkaar als eigen pagina, met één editor tegelijk en zonder linknotities | Wens van de gebruiker. De server maakt de pagina, dus het werkt zonder JavaScript en het adres is te bewaren. Met twee editors tegelijk zou opslaan aan de ene kant de tekst aan de andere kant kwijtraken. |
 
 ## 10. Open vragen
 

@@ -110,8 +110,9 @@
 </nav>
 {{end}}
 
-{{/* Pin and archive a note; on a phone they sit in the "more" menu. */}}
+{{/* Open a second note, pin and archive; on a phone they sit in the "more" menu. */}}
 {{define "note-actions"}}
+{{if ne .Kind "links"}}<a class="tab-action" href="/notes/{{.ID}}/beside" title="Een tweede notitie ernaast openen">{{template "icon-beside"}}<span>Naast elkaar</span></a>{{end}}
 <form method="post" action="/notes/{{.ID}}/pin">
   <input type="hidden" name="value" value="{{if .Pinned}}0{{else}}1{{end}}">
   <button type="submit" class="tab-action" title="{{if .Pinned}}Losmaken van de hoofdpagina{{else}}Vastmaken op de hoofdpagina{{end}}">
@@ -119,7 +120,7 @@
 </form>
 <form method="post" action="/notes/{{.ID}}/archive">
   <input type="hidden" name="value" value="{{if .Archived}}0{{else}}1{{end}}">
-  <button type="submit" class="tab-action">
+  <button type="submit" class="tab-action" title="{{if .Archived}}Uit het archief halen{{else}}Naar het archief{{end}}">
     {{template "icon-archive"}}<span>{{if .Archived}}Uit archief halen{{else}}Archiveren{{end}}</span></button>
 </form>
 {{end}}

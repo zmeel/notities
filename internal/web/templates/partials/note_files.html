@@ -1,0 +1,45 @@
+{{/* The files of a note: routes on a map, then the attachments. */}}
+{{define "note-files"}}
+{{with .Routes}}
+<section class="section routes" aria-label="Routes">
+  {{range .}}{{template "route" .}}{{end}}
+  <script type="module" src="{{asset "js/route.js"}}"></script>
+</section>
+{{end}}
+
+{{if or .Attachments .InText}}
+<section class="section attachments">
+  {{with .Attachments}}
+  <h2>Bijlagen</h2>
+  <ul class="attachment-grid">{{range .}}{{template "attachment" .}}{{end}}</ul>
+  {{end}}
+  {{with .InText}}
+  <details class="attachments-in-text">
+    <summary>{{len .}} {{if eq (len .) 1}}afbeelding staat{{else}}afbeeldingen staan{{end}} in de tekst</summary>
+    <ul class="attachment-grid">{{range .}}{{template "attachment" .}}{{end}}</ul>
+  </details>
+  {{end}}
+</section>
+{{end}}
+{{end}}
+
+{{/* One attachment: a preview, its name and size, and ways to move or delete it. */}}
+{{define "attachment"}}
+<li class="attachment">
+  <a class="attachment-preview" href="{{fileURL .}}">
+    {{if isImage .}}<img src="{{fileURL .}}" alt="" loading="lazy">{{else}}{{template "icon-file"}}{{end}}
+  </a>
+  <span class="attachment-name"><a href="{{fileURL .}}">{{.Filename}}</a></span>
+  <span class="attachment-meta">{{fileSize .Size}}</span>
+  {{template "attachment-actions" .}}
+</li>
+{{end}}
+
+{{define "attachment-actions"}}
+<span class="attachment-actions">
+  <a href="/attachments/{{.ID}}/move">Verplaatsen</a>
+  <form method="post" action="/files/{{.ID}}/delete" data-confirm="Bijlage “{{.Filename}}” verwijderen?">
+    <button type="submit" class="link-button">Verwijderen</button>
+  </form>
+</span>
+{{end}}

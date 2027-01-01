@@ -587,6 +587,7 @@ async function showPreview(form, preview, state, asked = false) {
   preview.hidden = false;
   markPreviewButton(form, true);
   window.scrollBy(0, pointAt(preview, ratio) - before);
+  preview.scrollTop = ratio * preview.scrollHeight - preview.clientHeight / 2; // next to another note
 }
 
 // pointAt is the place on screen that lies ratio of the way down el; it

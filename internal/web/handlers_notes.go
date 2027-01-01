@@ -22,6 +22,8 @@ func (s *Server) noteRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /notes/move", s.moveNotes)
 	mux.HandleFunc("GET /notes/{id}", s.showNote)
 	mux.HandleFunc("GET /notes/{id}/edit", s.editNote)
+	mux.HandleFunc("GET /notes/{id}/beside", s.chooseBeside)
+	mux.HandleFunc("GET /notes/{id}/beside/{other}", s.showBeside)
 	mux.HandleFunc("POST /notes/{id}", s.updateNote)
 	mux.HandleFunc("GET /notes/{id}/delete", s.confirmDeleteNote)
 	mux.HandleFunc("POST /notes/{id}/delete", s.deleteNote)
@@ -149,6 +151,8 @@ func (f noteForm) Action() string {
 // Back is where the link to cancel goes.
 func (f noteForm) Back() string {
 	switch {
+	case f.Return != "":
+		return f.Return
 	case f.Note.ID != 0 || f.Month != "":
 		return f.Action()
 	case f.Event != nil:
@@ -165,6 +169,7 @@ type noteForm struct {
 	Note         store.Note
 	Month        string     // for a new note of a month, such as "2026-12"
 	Event        *eventCard // for a new note of an appointment
+	Return       string     // where to go afterwards, when not to the note itself
 	PreviewDelay int
 }
 
@@ -262,7 +267,7 @@ func (s *Server) updateNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.setFlash(w, "Opgeslagen.")
-	redirect(w, r, noteURL(note.ID))
+	redirect(w, r, localPath(r.FormValue("back"), noteURL(note.ID)))
 }
 
 func (s *Server) saveNote(r *http.Request, note store.Note, in store.NoteInput) error {

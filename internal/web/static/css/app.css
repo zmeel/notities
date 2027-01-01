@@ -1648,6 +1648,50 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 .move-target-name { display: grid; min-width: 0; }
 .move-target-name a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .move-target-place { font-size: var(--text-small); color: var(--color-muted); }
+
+/* Two notes next to each other. On a wide screen each half scrolls by
+   itself, so the other note stays where it is; elsewhere, and on paper,
+   the second one comes below the first. */
+.beside { margin-top: 1rem; }
+.beside-note { position: relative; min-width: 0; scroll-margin-top: calc(var(--topbar-height) + 0.5rem); }
+.beside-note + .beside-note { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-hairline); }
+.beside-header { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.9rem; }
+.beside-header h2 {
+  flex: 1; min-width: 0; margin: 0; padding: 0.25rem 0 0; border: 0; overflow-wrap: anywhere;
+  font: 600 1.5rem/var(--leading-tight) var(--font-heading); letter-spacing: -0.01em;
+}
+.beside-header h2 a { color: inherit; }
+.beside-close { flex: none; display: inline-grid; place-items: center; width: var(--control-height); padding: 0; }
+.beside-close .icon { width: 1.1rem; height: 1.1rem; }
+.is-editing > .beside-close { position: absolute; z-index: 1; top: 0; right: 0; }
+.beside-note + .is-editing > .beside-close { top: 1.5rem; }
+.is-editing .title-input, .is-editing .page-title { width: calc(100% - var(--control-height) - 0.75rem); margin-top: 0; }
+.beside-note .attachment-actions { display: none; } /* these lead away from the pair */
+.beside-scroll > .markdown > :first-child { margin-top: 0; }
+
+@media screen and (min-width: 1000px) {
+  html .view:has(> .beside) { padding-bottom: 3rem; }
+  .beside {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: calc(100vh - var(--topbar-height) - 8.5rem); height: calc(100dvh - var(--topbar-height) - 8.5rem);
+    min-height: 24rem;
+  }
+  .beside-note { display: flex; flex-direction: column; min-height: 0; padding-right: 1.5rem; scroll-margin-top: 100vh; }
+  .beside-note + .beside-note { margin: 0; padding: 0 0 0 1.5rem; border-top: 0; border-left: 1px solid var(--color-hairline); }
+  .beside-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0.5rem 1.5rem 0; }
+  .beside-note:first-child > .beside-close { right: 1.5rem; }
+  .beside-note + .is-editing > .beside-close { top: 0; }
+  /* While editing, the text field scrolls, so the buttons stay in view. */
+  .beside-note > .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .beside-note > .editor > * { flex: none; }
+  .beside-note > .editor > :is(textarea:not(.is-previewing), .editor-preview:not([hidden])) { flex: 1 1 0; min-height: 10rem; overflow-y: auto; resize: none; }
+  /* Half the width: the topic and the buttons share a row, and the help
+     with Markdown makes room for the text. */
+  .beside-note .editor-row label, .beside-note .file-field ~ .hint { display: none; }
+  .beside-note .editor-row select { flex: 1 1 6rem; min-width: 0; }
+  .beside-note .editor-actions { gap: 0.6rem; }
+}
+
 .upload-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.9rem; margin-top: 0.6rem; }
 .js [data-auto-submit] .upload-button { display: none; } /* choosing a file uploads it */
 
@@ -1718,6 +1762,14 @@ a.month-day:hover { background: var(--color-hover); text-decoration: none; }
 
 @media (min-width: 781px) {
   .topic-toggle { display: none; }
+}
+
+/* Between a phone and a wide screen the row of tabs has room for the
+   icons of the actions only. Their names stay for screen readers. */
+@media (min-width: 781px) and (max-width: 1100px) {
+  .tabs .tab-actions span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabs .tab-actions .tab-action { position: relative; }
+  .tabs:has(> .tab-actions) > span.tab:first-child { display: none; }
 }
 
 @media (max-width: 780px) {

@@ -626,6 +626,9 @@ Notities zelf het aantal per dag bij, voor de regel met de afgelopen week.
   wordt dat aangemaakt.
 - Ook vanuit zoekresultaten en vanuit een onderwerp kun je zo verplaatsen.
 - Druk op `/` om te zoeken.
+- **Naast elkaar** bij een notitie opent er een tweede notitie naast. Je kunt in beide
+  afvinken, en in de ene schrijven terwijl de andere blijft staan. Op een smal scherm
+  staan ze onder elkaar.
 - Onderwerpen staan op alfabet. Met **Volgorde aanpassen** (op de startpagina en
   bij subonderwerpen) zet je ze met ↑ en ↓ in je eigen volgorde.
 

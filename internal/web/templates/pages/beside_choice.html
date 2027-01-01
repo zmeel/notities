@@ -1,0 +1,32 @@
+{{define "content"}}
+{{with .Data}}
+<div class="tabs"><span class="tab" aria-current="page">Naast elkaar</span></div>
+<h1 class="page-title">Welke notitie ernaast?</h1>
+<p class="lead">Ze komt rechts van <a href="/notes/{{.From.ID}}">{{title .From}}</a> te staan; op een smal scherm eronder.</p>
+
+<form method="get" action="/notes/{{.From.ID}}/beside" class="move-search" role="search">
+  <label for="beside-query">Zoek een notitie</label>
+  <div class="move-search-row">
+    <input id="beside-query" type="search" name="q" value="{{.Query}}" placeholder="Woorden uit de titel of tekst" autocomplete="off">
+    <button type="submit" class="button">Zoeken</button>
+  </div>
+</form>
+
+<h2 class="list-heading">{{if .Query}}Gevonden{{else}}Laatst bewerkt{{end}}</h2>
+{{if .Notes}}
+  <ul class="move-targets">
+    {{range .Notes}}
+      <li>
+        <span class="move-target-name">
+          <a href="{{$.Data.URL .Note}}">{{title .Note}}</a>
+          <span class="move-target-place">{{.Place}}{{if .Note.Archived}} · gearchiveerd{{end}}</span>
+        </span>
+        <a class="button" href="{{$.Data.URL .Note}}" aria-label="{{title .Note}} ernaast openen">Ernaast</a>
+      </li>
+    {{end}}
+  </ul>
+{{else}}
+  <p class="empty">Geen andere notities gevonden{{with .Query}} met “{{.}}”{{end}}.</p>
+{{end}}
+{{end}}
+{{end}}

@@ -72,6 +72,7 @@ func noteFuncs() template.FuncMap {
 		"isImage":      isImage,
 		"weekDays":     func() []string { return slices.Concat(shortDays[1:], shortDays[:1]) },
 		"noteTabs":     newNoteTabs,
+		"pageWith":     pageWith,
 		"versionTitle": func(v store.Version) string { return markdown.DisplayTitle(v.Title, v.Content) },
 	}
 }
@@ -114,6 +115,14 @@ type noteTabs struct {
 
 func newNoteTabs(note store.Note, current string) noteTabs {
 	return noteTabs{Note: note, Current: current}
+}
+
+// pageWith is the same page about something else, for a partial that shows
+// one part of the page.
+func pageWith(p *page, data any) *page {
+	part := *p
+	part.Data = data
+	return &part
 }
 
 // noteTitle is the title shown for a note, also when it has no text at all.

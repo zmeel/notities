@@ -1,0 +1,30 @@
+{{define "content"}}
+<h1 class="visually-hidden">{{.Title}}</h1>
+<div class="beside">
+  {{range .Data.Sides}}
+  <section class="beside-note{{if .Form}} is-editing{{end}}" id="notitie-{{.Note.ID}}" aria-label="{{.Title}}">
+    {{if .Form}}
+      <a class="button beside-close" href="{{.Close}}" aria-label="{{.Title}} sluiten" title="Sluiten">{{template "icon-close"}}</a>
+      {{template "note-editor" (pageWith $ .Form)}}
+    {{else}}
+      <header class="beside-header">
+        <h2><a href="/notes/{{.Note.ID}}" title="Alleen deze notitie openen">{{.Title}}</a></h2>
+        <a class="button" href="{{.Edit}}" aria-label="{{.Title}} bewerken">{{if eq .Note.Kind "contact"}}Tekst{{else}}Bewerken{{end}}</a>
+        <a class="button beside-close" href="{{.Close}}" aria-label="{{.Title}} sluiten" title="Sluiten">{{template "icon-close"}}</a>
+      </header>
+      <div class="beside-scroll" tabindex="0" role="group" aria-label="Tekst van {{.Title}}">{{template "beside-body" .}}</div>
+    {{end}}
+  </section>
+  {{end}}
+</div>
+{{end}}
+
+{{/* The note as on its own page, without what there is to do about it. */}}
+{{define "beside-body"}}
+{{with .Contact}}{{template "contact-details" .}}{{end}}
+{{with .Event}}{{template "event-card" .}}{{end}}
+{{with .Month}}<div class="month-page">{{template "month-details" .}}</div>{{end}}
+{{with .HTML}}<article class="markdown" data-task-url="/notes/{{$.Note.ID}}/task">{{.}}</article>
+{{else}}{{if not (or .Contact .Month .Attachments .Routes)}}<p class="empty">Deze notitie heeft nog geen tekst.</p>{{end}}{{end}}
+{{template "note-files" .}}
+{{end}}
