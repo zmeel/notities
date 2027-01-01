@@ -25,6 +25,16 @@ echo 'NOTITIES_PASSWORD=kies-een-lang-wachtwoord' | sudo tee .env
 sudo chmod 600 .env
 sudo docker network create --subnet 172.16.90.0/24 notities-api   # eenmalig, zie "API voor andere apps"
 sudo docker compose up -d --build
+sudo chmod -R go-rwx data   # alleen de beheerder mag je notities lezen
+```
+
+Die laatste regel is nodig op een Synology: nieuwe bestanden in `/volume1/docker` kunnen
+daar leesbaar zijn voor elk DSM-account, ook je database, back-ups en bijlagen. Notities
+zelf draait als beheerder en kan er gewoon bij. Controleer het zo:
+
+```sh
+sudo ls -ld data data/notities.db                          # drwx------ en -rw-------
+sudo /usr/syno/bin/synoacltool -get data/notities.db       # hoort "It's Linux mode" te melden
 ```
 
 Bijwerken:
